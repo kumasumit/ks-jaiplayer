@@ -120,7 +120,7 @@ Owner-approved feasibility trial: show video without the app copying, converting
 
 **Go / no-go:** A **go** (lowest GPU, app CPU 30–45 % lower, same start, macOS HDR and tone mapping, system PiP, stops drawing when hidden, bundled libVLC unchanged). B **go as a fallback** only if the tone mapping must be our own: more memory, keeps drawing when hidden. C **no-go**: least CPU and memory, but SDR only (libVLC 3 has no EDR output), and it needs extra libVLC plugins (caopengllayer, glconv_cvpx, OpenGL, which Apple has deprecated). It also needs fragile workarounds (moving a view's layer, Retina override), slower start-up, and no fill mode.
 
-**Recommended:** route A for SDR and HDR alike. What remains copied is libVLC's one copy of each VideoToolbox frame into the IOSurface (no conversion, no upload). Removing that too would need libVLC 4 or a decoder of our own.
+**Recommended:** route A for SDR and HDR alike (approved by the owner on 2026-11-29, Gate 3). What remains copied is libVLC's one copy of each VideoToolbox frame into the IOSurface (no conversion, no upload). Removing that too would need libVLC 4 or a decoder of our own.
 
 **Full implementation, size and risk** (about 1–2 weeks):
 - Build the helper in packaging (xcrun clang on the macOS runner), or call the Objective-C runtime through JNA to avoid a native build.

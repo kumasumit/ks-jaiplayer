@@ -1,3 +1,7 @@
+# 2026-11-29
+
+* **Update**: [Playback plan](plan-playback.md), [macOS playback](plan-macos-playback.md), [Progress](progress.md): Gate 3 go, the owner approved route A of the native video layer trial for the full macOS implementation.
+
 # 2026-11-28
 
 * **Update**: [Audio codec compatibility](plan-audio-codecs.md): the Dolby decoder tested on the Pixel 11 (20-minute run) and emulators.

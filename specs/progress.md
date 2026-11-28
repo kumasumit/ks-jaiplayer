@@ -33,7 +33,7 @@ From the [Playback plan](plan-playback.md).
 |---|---|---|---|
 | 1 | HDR colour correct | open | Desktop tone mapping done, close to VLC; files without colour metadata, real HDR films, Windows still open ([macOS](plan-macos-playback.md)) |
 | 2 | AC-3/E-AC-3 resolved, codec matrix validated | open | AC-3/E-AC-3 sound on Pixel 11 and emulators (`881a024`); [matrix](plan-audio-codecs.md); Windows, real Google TV and passthrough open |
-| 3 | Native video view trial and approved solution | open | macOS trial done, route A (AVSampleBufferDisplayLayer) recommended, waits for the owner's approval ([macOS](plan-macos-playback.md)) |
+| 3 | Native video view trial and approved solution | open | macOS trial done; route A (AVSampleBufferDisplayLayer) approved by the owner 2026-11-29 (Gate 3), full implementation not started ([macOS](plan-macos-playback.md)) |
 | 4 | CPU, GPU, memory, battery optimized from measurements | open | Part: [macOS](plan-macos-playback.md), [Android](plan-android-cpu.md); battery not proven |
 | 5 | Android 4× investigation | open | Not started (P1-D) |
 | 6 | Audio enhancement presets validated | open | Automated tests and emulator only; owner listening test pending |

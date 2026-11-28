@@ -112,6 +112,9 @@ Media3's FFmpeg extension with only those four codecs' decoders, size to be meas
   picture, dropped frames, stability. Verify VideoToolbox decoding independently of drawing.
 - **P1-C Native video view trial.** Stop before it and ask the owner to switch to Opus High; its
   prompt comes separately. **Gate 3:** go or no-go.
+  **Gate 3 result (2026-11-29):** go. The owner approved route A (an `AVSampleBufferDisplayLayer` fed
+  IOSurface-backed frames, macOS doing HDR and tone mapping) for the full macOS implementation; the
+  trial and the work it needs are in [macOS playback](plan-macos-playback.md).
 - **P1-D Android CPU:** compare with VLC at equal frame delivery and decoder configuration, with a
   per-process breakdown (app, mediaserver, codec service, surfaceflinger) and the display refresh
   rate during playback; then 4× against VLC and MX Player without losing speed accuracy or frames.
