@@ -37,6 +37,50 @@ Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **Playback engine frozen here (2026-11-29, the owner via the suite):** it moves to ks-utility as `playback-engine`; no changes in `shared/playback` or `shared/ffmpeg`. A playback bug is reproduced here; an engine cause goes to ks-utility with steps, device, file and logs, and its fix is tried in a DEV build; app causes are fixed here. Engine items above that are open are ks-utility's. JaiPlayer switches after StreamFlix's phase 1 release, with a DEV retest and the owner's approval.
 - **Next action:** none until the owner names new work.
 
+## Test files on devices
+
+Owner's rule (2026-11-29, via the suite): keep test files while JaiPlayer or StreamFlix development
+is going on. **Delete nothing** from the Mac, Pixel or TV until the owner says development of both
+is complete; then delete only the files listed here. A file that was on a device before the tests, or
+is not listed, stays; when unsure, ask. Add every file a test creates or pushes, when it does so.
+
+**Pixel 11 and Lumio TV:** no JaiPlayer test file on them (checked 2026-11-29; the ones pushed
+earlier under `/sdcard/Movies` were removed before this rule).
+
+**Mac** (169 files, checked 2026-11-29; the date is the file's). `S-<id>` is the temporary folder of
+the Claude session `<id>` (`/private/tmp/claude-501/<project>/<id>.../scratchpad`): a restart or
+macOS cleanup can empty it. Installer downloads and the media folders are listed; build outputs,
+logs and screenshots in the session folders are not test files.
+
+| Folder | Added | Files |
+|---|---|---|
+| `S-72448779` | 2026-11-28 | trial.srt |
+| `S-72448779/runs` | 2026-11-28 | L8sub-side.srt |
+| `S-d738d573/media` | 2026-11-28 | L8sub.mkv, L_hd8.mp4, L_uhd10.mp4, L_uhd10sub.mkv, bd60.mkv, bluray1080.mkv, hd1080.mp4, hd8.mp4, long.srt, sub.srt, two10.mkv, two8.mkv, uhd10.mp4, uhd10sub.mkv, uhd4k.mkv, uhd60.mkv |
+| `S-d738d573/phone` | 2026-11-28 | bd48.mkv, bdaac.mkv, bluray1080.mkv, hd1080.mp4, uhd48.mkv, uhd4k.mkv, uhdaac.mkv |
+| `S-f3461f0c` | 2026-11-28 | sintel90_ac3.mkv, sintel90_eac3.mkv, sintel_two.mkv |
+| `S-f3461f0c/codecs` | 2026-11-28 | a_aac.mka, a_ac3.mka, a_dts.mka, a_eac3.mka, a_flac.mka, a_mp3.mka, a_opus.mka, a_truehd.mka, aac.mkv, ac3.mkv, ac3_stereo.mkv, dts.mkv, eac3.mkv, eac3_stereo.mkv, flac.mkv, mp3.mkv, opus.mkv, sintel_ac3_30min.mkv, truehd.mkv, video.mkv |
+| `S-f3461f0c/emu` | 2026-11-28 | dolby_ac3.mkv, dolby_eac3.mkv |
+| `S-f3461f0c/final/files` | 2026-11-28 | aac.mkv, ac3.mkv, ac3_stereo.mkv, bdaac.mkv, dts.mkv, eac3.mkv, eac3_stereo.mkv, hd1080.mp4, hdr1080.mp4, hdr4k.mp4, sintel.mkv, sintel_ac3aac.mkv, truehd.mkv, uhdaac.mkv |
+| `S-f3461f0c/final/mac/media` | 2026-11-28 | Sintel-ac3+aac-2min.mkv, Sintel-eac3.mkv, Sintel.2010.1080p.mkv, jellyfin-1080p-hdr10-10M.mp4, jellyfin-4k-hdr10-40M.mp4, uhd4k.mkv |
+| `S-f3461f0c/final/mac/media` | 2026-11-29 | bluray1080.mkv, hd1080.mp4, hdr4k.mp4 |
+| `S-f3461f0c/final/mac/subs` | 2026-11-29 | hdr1080_subs.mkv, image.sup, sintel_subs.mkv, text.srt |
+| `S-f3461f0c/mac/media` | 2026-11-28 | 1080p-hdr10-10M.mp4, 4k-hdr10-40M.mp4, sintel-sdr.mkv |
+| `S-f3461f0c/media` | 2026-11-28 | Sintel-ac3+aac-2min.mkv, Sintel-eac3.mkv, Sintel.2010.1080p.mkv, jellyfin-1080p-hdr10-10M.mp4, jellyfin-4k-hdr10-40M.mp4 |
+| `S-f3461f0c/part2/www` | 2026-11-28 | film.mkv |
+| `S-f3461f0c/part2/www` | 2026-11-29 | film.m3u8, film0.ts, film1.ts, film10.ts, film11.ts, film12.ts, film13.ts, film14.ts, film15.ts, film2.ts, film3.ts, film4.ts, film5.ts, film6.ts, film7.ts, film8.ts, film9.ts, multi.m3u8, multi0.ts, multi1.ts, multi2.ts, multi3.ts, multi4.ts, multi5.ts, multi6.ts, multi7.ts, subs.srt |
+| `S-f3461f0c/perf/media` | 2026-11-28 | p4k.mkv |
+| `S-f3461f0c/perf/media` | 2026-11-29 | p1080.mp4, subs.mkv |
+| `S-f3461f0c/pin/www` | 2026-11-29 | film.mp4, index.m3u8, seg00.ts, seg01.ts, seg02.ts, seg03.ts, seg04.ts, seg05.ts, seg06.ts, seg07.ts, seg08.ts, seg09.ts, seg10.ts, seg11.ts, seg12.ts, seg13.ts, seg14.ts, seg15.ts |
+| `S-f3461f0c/rc2` | 2026-11-29 | sub_image.mkv, sub_text.mkv |
+| `S-f3461f0c/speed` | 2026-11-29 | d_aac_1.wav, d_aac_2.wav, d_aac_4.wav, d_ac3_1.wav, d_ac3_2.wav, d_ac3_4.wav, d_ac3_stereo_1.wav, d_ac3_stereo_2.wav, d_ac3_stereo_4.wav, o_aac_1.wav, o_aac_2.wav, o_aac_4.wav, o_ac3_1.wav, o_ac3_2.wav, o_ac3_4.wav, o_ac3_stereo_1.wav, o_ac3_stereo_2.wav, o_ac3_stereo_4.wav, t.wav |
+| `S-f3461f0c/v113` | 2026-11-29 | hd10min.mp4 |
+| `~/Downloads/ks-jaiplayer-dev-fe14942/dev-android` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-android.aab, ks-jaiplayer-dev-1.12.0-dev+fe14942-android.apk, ks-jaiplayer-dev-1.12.0-dev+fe14942-google-tv.aab, ks-jaiplayer-dev-1.12.0-dev+fe14942-google-tv.apk |
+| `~/Downloads/ks-jaiplayer-dev-fe14942/dev-macos-arm64` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-macos-arm64.dmg |
+| `~/Downloads/ks-jaiplayer-dev-fe14942/dev-macos-x64` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-macos-x64.dmg |
+| `~/Downloads/ks-jaiplayer-dev-fe14942/dev-windows` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-windows-x64.msi |
+| `~/Downloads/ks-test-films` | 2026-11-28 | Sintel-ac3+aac-2min.mkv, Sintel-eac3.mkv, Sintel.2010.1080p.mkv, Sintel.2010.1080p.mkv.md5, jellyfin-1080p-hdr10-10M.mp4, jellyfin-4k-hdr10-40M.mp4 |
+
 ## Completion criteria
 
 From the [Playback plan](plan-playback.md).
