@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md), [Release 1.13 plan](plan-release-1.13.md), [macOS playback](plan-macos-playback.md), [Android playback CPU](plan-android-cpu.md): the 1.13.0 candidate checked on the Mac, Pixel 11 and Lumio TV against 1.12.1; the Android 4× check closed.
 * **Update**: [Playback contract](playback-contract.md): desktop plays pinned streams through a loopback proxy (owner's approval); [Playback module](playback-module.md), [Release 1.13 plan](plan-release-1.13.md) and [Progress](progress.md) updated.
 * **Update**: [Playback contract](playback-contract.md): request headers for pinned servers, semver rules, the desktop evaluation and sizes (StreamFlix hand-off); [Release 1.13 plan](plan-release-1.13.md): the module tag comes with this release.
 * **Update**: [Progress](progress.md): checkpoint for the 1.13.0 candidate.

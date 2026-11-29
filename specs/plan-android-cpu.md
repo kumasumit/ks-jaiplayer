@@ -221,8 +221,32 @@ CPU is its app plus `mediaserver`.
   The E-AC-3 file is a conversion of the AC-3 one, not an original. No real Google TV tested.
 - **Still open:** these files have no sound on the Pixel 11 (a decoder choice, P1-A).
 
-## Next (Job 3 of the brief)
+## 4× check (P1-D, 2026-11-29, `1f2fb25`)
 
-Measure JaiPlayer and MX Player at 4× on the Pixel 11 with the whole-device method (device, app,
-`mediaserver`), both compiled, report, and continue to profiling and fixes only if JaiPlayer is
-meaningfully worse or a profile shows clear waste.
+Pixel 11, 1080p60 H.264 with AAC (a 10-minute loop), JaiPlayer DEV and MX Player both compiled
+`speed-profile`, 3 rounds alternated, 10 s each, speed set in each player's own menu and confirmed by
+the position shown in the picture (about 4 s of film per second). Percent of one core, medians:
+
+| | Whole device (rounds) | Player process | `mediaserver` |
+|---|---|---|---|
+| JaiPlayer 1.13.0 DEV | **341** (296, 344, 341) | 118 | 35 |
+| MX Player | **360** (353, 402, 360) | 31 | 119 |
+
+JaiPlayer is not meaningfully worse (about 5 % lower on the whole device), so no profiling or change
+follows. **Job 3 is closed.**
+
+## 1.13.0 candidate against 1.12.1 (2026-11-29, `1f2fb25` against `ff8d93c`)
+
+DEV builds, one after the other on the same files. Pixel 11, medians, 1.12.1 → 1.13.0: app CPU
+1080p60 51.3 → 52.8 %, 1080p 38.0 → 39.2 %, 4K 39.7 → 40.4 %, 4K HDR 43.6 → 44.6 %, 1080p HDR
+44.1 → 46.6 % (one run); memory 133–150 → 129–147 MB; activity start 138/143 → 145/147 ms; sound
+starts after 0.37/0.46 s in both. The new build ran uncompiled there. Lumio TV: app CPU 41.7 → 40.0,
+28.4 → 27.4, 30.5 → 29.1 % with both fully compiled; activity start 524/509 → 521/499 ms with both
+`speed-profile`; memory 67 MB → 61 MB uncompiled, 72 MB fully compiled; no dropped frame on the
+counted layers. **A fresh `adb install` is uncompiled: on the TV it showed 6 points more CPU and a
+250 ms slower start, which vanished once compiled the same way.**
+
+On both: seek, pause, Home and back, a key-press stress run, 4K and 1080p HDR, the codec set (as in
+1.12.1: DTS and TrueHD picture only on the Pixel), phone picture-in-picture, TV remote keys: no
+crash. A "not responding" count of 1 in the Pixel stress script was the script matching its own
+command in the log; Android reported none since boot.

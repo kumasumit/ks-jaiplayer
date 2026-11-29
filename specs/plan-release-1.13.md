@@ -35,6 +35,12 @@ browser. Checked on the Mac with a local server (MP4 and HLS); Windows not check
 Server identity, pairing and remote access (StreamFlix's own); a playlist in the module; DASH on
 Android.
 
+## Candidate
+
+`1f2fb25`, DEV run [46249299434](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46249299434):
+all jobs green. Items 1 and 3–6 met; item 2 met on the Mac, while on Windows only its unit tests ran
+(CI). Measurements: [macOS playback](plan-macos-playback.md), [Android playback](plan-android-cpu.md).
+
 ## At the release
 
 Owner's decision (2026-11-29): the module's tag is published with this release. After the owner

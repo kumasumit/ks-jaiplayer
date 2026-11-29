@@ -291,3 +291,16 @@ playback to the first picture (libVLC's read-ahead and the decoder): 94 / 138 ms
 
 ## Left for later
 - 4K 10-bit with subtitles needs about 1.6 GB of memory and twice the CPU of hardware decoding, because subtitles force software decoding. Drawing subtitles in the app over hardware-decoded frames would remove that, and is a larger change.
+
+## 1.13.0 candidate against 1.12.1 (2026-11-29, `1f2fb25` against `ff8d93c`)
+
+DEV builds, this Mac, 3 rounds alternated, medians, 1.12.1 → 1.13.0:
+
+| File | App CPU | Memory | First frame |
+|---|---|---|---|
+| 1080p60 | 16.8 → 16.8 % | 445 → 444 MB | 1165 → 1209 ms |
+| 4K | 21.0 → 21.5 % | 532 → 513 MB | 1035 → 1091 ms |
+| 4K HDR | 33.7 → 34.1 % | 549 → 538 MB | 1010 → 1042 ms |
+
+Every frame drawn, no crash. The new build plays web MP4 and HLS links, and picture-in-picture fills
+its window and quits without a crash report. Installers grow by under 0.1 MB.
