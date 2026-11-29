@@ -165,9 +165,9 @@ CPU is its app plus `mediaserver`.
 
 | Pixel 11 | JaiPlayer: device / app / memory / dropped | VLC | MX Player |
 |---|---|---|---|
-| 1080p60 H.264 | 135 % / 50 % / 155 MB / 0–2 | 135 % / 37 % / 194 MB / 37 (one run) | 148 % / 12+35 % / 307 MB / 3–7 |
-| 1080p high bitrate | 113 % / 37 % / 155 MB / 0 | 95 % / 27 % / 200 MB / 0 (one run) | 129 % / 11+24 % / 360 MB / 0–1 |
-| 4K HEVC 10-bit | 160 % (179, 141) / 38 % / 155 MB / 0 | no valid run | 127 % / 8+26 % / 288 MB / 0 |
+| 1080p60 H.264 | 135 % / 50 % / 155 MB / 0–2 | 135 % / 38 % / 181 MB / 26–37 (three runs) | 148 % / 12+35 % / 307 MB / 3–7 |
+| 1080p high bitrate | 113 % / 37 % / 155 MB / 0 | 84 % / 27 % / 191 MB / 0–27 (three runs) | 129 % / 11+24 % / 360 MB / 0–1 |
+| 4K HEVC 10-bit | 141 % (four runs: 179, 141, 124, 120) / 38 % / 154 MB / 0 | 92 % / 29 % / 200 MB / 30–31 | 127 % / 8+26 % / 288 MB / 0 |
 
 | Lumio Google TV (32-bit, Android 14) | JaiPlayer: device / app / memory | VLC | MX Player |
 |---|---|---|---|
@@ -175,23 +175,27 @@ CPU is its app plus `mediaserver`.
 | 1080p high bitrate | 112 % / 34 % / 61 MB | 81 % / 17 % / 82 MB | 107 % / 4+20 % / 171 MB |
 | 4K HEVC 10-bit | 111 % / 36 % / 62 MB | 98 % / 20 % / 89 MB | 118 % / 4+22 % / 165 MB |
 
-- **VLC on the Pixel** kept playing at a saved 2× speed in most runs; those runs are left out.
-- **HDR10, one 10-second run each, device CPU:** Pixel 4K JaiPlayer 182 %, MX Player 142 % (VLC at
-  2×, not comparable); TV 4K and 1080p JaiPlayer 98 and 102 %, VLC 133 and 141 %, MX Player 142 and
-  143 %. On the TV the video layer is BT.2020 PQ (BT.709 for SDR files); whether the panel switches
-  to HDR mode is for the owner's eyes.
+- **VLC on the Pixel** has a saved 2× speed; only runs reset to 1× (long press on its speed badge,
+  checked in the media session) are counted. It was left at its saved speed.
+- **HDR10, device CPU:** Pixel 4K, two 20-second runs: JaiPlayer 144 % (2–6 frames dropped), MX
+  Player 133 % (3–4), VLC 100 % (one run, about half as many frames composed). An earlier single
+  10-second run (JaiPlayer 182 %) was higher than both. TV 4K and 1080p, one 10-second run each:
+  JaiPlayer 98 and 102 %, VLC 133 and 141 %, MX Player 142 and 143 %. On the TV the video layer is
+  BT.2020 PQ, composed by the hardware composer (BT.709 for SDR files); the HDR picture itself is
+  for the owner's eyes.
 - **Start:** Pixel, `VIEW` intent to first audio event, three rounds of two files: JaiPlayer
   0.33–0.48 s, VLC 0.35–0.43 s, MX Player 0.57–0.69 s. TV, time to the first screen: JaiPlayer
   0.71–0.87 s, VLC 0.56–0.76 s, MX Player 1.21–1.40 s.
 - **Size installed (app packages):** JaiPlayer 3.2 MB (2.0 MB before the FFmpeg decoder), VLC 101 MB
   (TV 94 MB), MX Player 119 MB (TV 110 MB).
-- **Stress** (ten rounds of seek forward, back, back and pause/resume, then five Home and back):
-  Pixel JaiPlayer same process, no crash, no ANR, playing afterwards. TV: no crash; run with a seek
-  pattern that moved forward on balance, JaiPlayer ended paused; VLC and MX Player returned to their
-  own screens, so playback after the return is not comparable.
+- **Stress** (ten rounds of seek forward, back, back and pause/resume, then five Home and back): no
+  crash or ANR and the same process on both devices. Pixel: JaiPlayer playing afterwards. TV:
+  JaiPlayer paused afterwards (Home pauses on the TV). VLC and MX Player returned to their own
+  screens, so playback after the return is not comparable.
 - **Dolby:** AC-3 and E-AC-3 (5.1 and stereo), AC-3 with an AAC track, and AAC play with sound on
   the Pixel; DTS and TrueHD show the picture only, as designed. The TV passes 5.1 AC-3 and E-AC-3
-  through to its audio system (the app's audio track is in the encoded format).
+  through to its audio system (the app's audio track is in the encoded format); it refuses DTS, and
+  JaiPlayer then shows its message and plays the picture only.
 - **Picture-in-Picture (phone):** enters on Home, pause and resume, back to full screen: passes.
   Google TV: remote keys (centre, left, right) work; Home pauses.
 - **Not measured:** dropped frames on the TV (its counts are incomplete); MX Player on the TV asked
