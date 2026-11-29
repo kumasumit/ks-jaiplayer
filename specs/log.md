@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Creation**: [Release 1.13 plan](plan-release-1.13.md) and [Playback contract](playback-contract.md); pinned https on Android, error codes and the capability report built ([Playback module](playback-module.md) updated).
+
 * **Update**: [Progress](progress.md): KS JaiPlayer 1.12.1 released and verified.
 * **Update**: [Progress](progress.md): 1.12.1 DEV build `ff8d93c` built and smoke tested.
 * **Add**: [Release version check](release-version-check.md), [Handoff to ks-utility - release versions](handoff-ks-utility-release-version.md); [Progress](progress.md): 1.12.0 published with a DEV version and marked pre-release; production builds take their version from the tag and every built file is checked; attestations verify with the ks-utility signer.

@@ -11,6 +11,7 @@ okf_version: "0.2"
 
 * [Progress](progress.md) - KS JaiPlayer's checkpoint: phase, work done, pending tasks, blockers and the exact next action.
 * [Audit against the suite standards](plan-standards.md) - KS JaiPlayer checked against KS-Suite's architecture, security and storage standards, with each item classified and the plan for the next release.
+* [Release 1.13 plan](plan-release-1.13.md) - The scope and acceptance criteria of the consolidated 1.13.0 candidate - the secure playback contract, macOS picture-in-picture and performance work.
 * [Playback plan](plan-playback.md) - The consolidated, owner-approved playback plan (2026-11-28) in phases with gates; it replaces the "Playback Optimization and StreamFlix Readiness" brief.
 * [Audio codec compatibility](plan-audio-codecs.md) - P1-A of the playback plan - which audio codecs play on each platform, the options for the missing ones with their licence, size and cost, and the recommendation for Gate 2.
 * [Android playback CPU](plan-android-cpu.md) - How JaiPlayer's CPU use during Android playback is measured (whole device first), how it compares with other players, and what is ruled in or out.
@@ -20,6 +21,7 @@ okf_version: "0.2"
 
 # Specifications
 
+* [Playback contract](playback-contract.md) - What a host app may rely on from the playback module - version, transport security, error codes and the capability report.
 * [Plugins](plugins.md) - The minimal core of KS JaiPlayer and the plugin API that adds every other feature, with the built-in plugins.
 * [Writing a desktop plugin](writing-plugins.md) - How to build a third-party KS JaiPlayer plugin as a jar for the macOS and Windows apps, and how the app finds, switches and loads it.
 * [Release version check](release-version-check.md) - How KS JaiPlayer picks a build's version, the check that stops a build whose files report the wrong one, and how to verify a release's attestations.
