@@ -247,7 +247,22 @@ playback to the first picture (libVLC's read-ahead and the decoder): 94 / 138 ms
 - **Plugin cache:** valid; 37 of 194 plugins are loaded at launch. 1.11.3 loads all 293, so it
   rescans them, and its libVLC is ready about 0.6 s later.
 
-**For the next release, ranked** (nothing here is built):
+**Tried for 1.13.0, nothing kept** (2026-11-29, DEV build, M-series MacBook Air):
+
+- **See-through blending only while video shows** (rank 1): Compose's layer made opaque on the home
+  screen: footprint 313 / 267 / 295 MB against 283 / 284 / 288 MB as it is (three launches each,
+  25 s after start). No gain, and the home screen now holds 62 MB of IOSurface, not 85–102.
+- **Opening a command-line file while the window is built** (rank 2): the first frame reached the
+  layer about 400–450 ms sooner (seven launches: 560 against 959 ms at 1080p, 608 against 1061 ms
+  at 4K), but the window cannot show it before it is built (about 0.85 s), so the film's first
+  0.3 s or more would play unseen with sound. Not kept; starting paused and playing on first show
+  would gain only the decoder's start (about 0.1 s).
+- **Drawing while the window is hidden:** nothing to build. The frame path (Windows, or the layer
+  off) already draws 4 frames a second against every frame (app CPU 3–15 % hidden against 17–29 %
+  visible); with the video layer macOS draws nothing for a hidden window, and handing it only two
+  frames a second showed no CPU change beyond noise (two rounds), so it was dropped.
+
+**The ranking before that work:**
 
 | # | Change | Expected saving, and how it is known |
 |---|---|---|

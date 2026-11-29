@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [macOS playback](plan-macos-playback.md): the 1.13.0 performance trials (hidden window, blending, early open): no change kept.
 * **Update**: [macOS playback](plan-macos-playback.md), [Plugins](plugins.md): Picture-in-Picture on macOS built, the shifted picture solved.
 * **Creation**: [Release 1.13 plan](plan-release-1.13.md) and [Playback contract](playback-contract.md); pinned https on Android, error codes and the capability report built ([Playback module](playback-module.md) updated).
 
