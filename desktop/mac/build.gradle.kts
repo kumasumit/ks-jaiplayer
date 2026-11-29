@@ -35,7 +35,7 @@ val videoLayer = tasks.register<Exec>("buildVideoLayer") {
     doFirst { out.parentFile.mkdirs() }
     commandLine(
         "xcrun", "clang", "-fobjc-arc", "-O2", "-Wall", "-dynamiclib", "-arch", arch, "-mmacosx-version-min=11.0",
-        "-framework", "AppKit", "-framework", "AVFoundation", "-framework", "CoreMedia",
+        "-framework", "AppKit", "-framework", "AVFoundation", "-framework", "AVKit", "-framework", "CoreMedia",
         "-framework", "CoreVideo", "-framework", "QuartzCore", "-o", out.path, source.path,
     )
     mustRunAfter(tasks.matching { it.name == "bundleVlc" })

@@ -3,6 +3,8 @@ package com.ks.jaiplayer.mac
 import com.ks.jaiplayer.desktop.DesktopConfig
 import com.ks.jaiplayer.desktop.ExternalOpen
 import com.ks.jaiplayer.desktop.runDesktopApp
+import com.ks.jaiplayer.plugins.builtInPlugins
+import com.ks.jaiplayer.plugins.pip.PictureInPicturePlugin
 import com.ks.jaiplayer.vlc.BundledVlc
 import com.ks.jaiplayer.vlc.VlcLocation
 import java.awt.Desktop
@@ -22,6 +24,7 @@ fun main(args: Array<String>) {
         }
     }
 
+    val videoLayer = MacVideoLayer.load()
     runDesktopApp(
         DesktopConfig(
             vlcLocations = vlcLocations(),
@@ -36,7 +39,9 @@ fun main(args: Array<String>) {
             transparentTitleBar = true,
             // Video in a native layer under the window (macOS converts colours and shows HDR);
             // without the helper the app draws frames itself.
-            videoOutput = MacVideoLayer.load(),
+            videoOutput = videoLayer,
+            // Picture-in-Picture comes with the video layer (the system's, macOS 12+).
+            plugins = builtInPlugins() + listOfNotNull(videoLayer?.let(::PictureInPicturePlugin)),
         ),
     )
 }

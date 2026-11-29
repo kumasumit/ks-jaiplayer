@@ -32,5 +32,11 @@ Open a file or a series folder, play and pause, seek, volume and mute, full scre
 | Tracks | `tracks` | Subtitle menu (off, embedded tracks, add a subtitle file), audio track menu, keys S and A, menu entries |
 | Audio effects | `audio-effects` | Presets for videos and for music, bass and dialogue levels, a 10-band equalizer ([Audio effects](audio-effects.md)) |
 
+macOS adds one more, from its entry point, when the video layer loads:
+
+| Plugin | id | Adds |
+|---|---|---|
+| Picture in picture | `picture-in-picture` | A player-bar button, Playback › Picture in picture and the I key, with the system's Picture in Picture (macOS 12+, [macOS playback](plan-macos-playback.md#picture-in-picture)) |
+
 ## Third-party plugins (desktop)
 The macOS and Windows apps also load plugins from jars the user adds, off until turned on in Settings › Plugins, with a versioned API (`PLUGIN_API_VERSION`). Android and Google TV keep the built-in plugins only, because Google Play does not allow loading code from files. How to write one: [Writing a desktop plugin](writing-plugins.md).

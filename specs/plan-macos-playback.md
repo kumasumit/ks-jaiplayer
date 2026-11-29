@@ -102,10 +102,26 @@ The owner approved route A of the trial below (Gate 3), and it is now how macOS 
   - Subtitles: show.
   - Speed, seek and pause: work (`JAIPLAYER_TEST_STEPS`).
 - **Not done yet:**
-  - Picture-in-Picture (the layer supports it, but it needs a button and a plugin).
   - True HDR on an XDR display and a real HDR film.
   - Clicking the controls by hand, image subtitles and moving between displays.
   - An Intel Mac.
+
+## Picture-in-Picture
+
+Built on the video layer (2026-11-29): `AVPictureInPictureController` with a sample-buffer content
+source; the window's play, pause and skip buttons drive the player.
+
+- **The shifted picture that kept it out of 1.12.0** was macOS showing the layer at its own size in
+  the Picture-in-Picture window (reproduced in a 100-line AppKit program, macOS 27.2, so not Java or
+  Compose). While it runs, the layer is given the window's size, followed ten times a second. The
+  window is found by its class name (`PIPPanel`); were that to change, the picture would only be
+  shifted again.
+- Resizing the layer while the window closes crashed macOS's PIPAgent on every exit (it restarts by
+  itself), so the following stops as soon as closing begins; no crash since.
+- Checked with the DEV app: 1080p and 4K fill the window; pause, play, exit, a second start,
+  closing the video and quitting while it runs. Not checked: the window's own buttons and resizing
+  it by hand (the Mac does not let a session click that window), macOS 12 to 26.
+- Without the video layer (Windows, or the layer off) there is no Picture-in-Picture.
 
 ## Native video layer trial (2026-11-28)
 

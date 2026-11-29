@@ -51,6 +51,8 @@
   "player.speedNormal": "Normal",
   "player.speedSlower": "Slower",
   "player.speedFaster": "Faster",
+  "player.pictureInPicture": "Picture in picture",
+  "player.exitPictureInPicture": "Exit picture in picture",
   "home.noMedia": "No video or audio files in {name}.",
   "browse.filesTitle": "Choose a video or song",
   "browse.foldersTitle": "Choose a series or folder",
