@@ -2,23 +2,30 @@
 # The fast fix loop (specs/dev-loop.md): tests what changed, then builds the DEV build here and
 # installs it on this Mac and on the phone and Google TV connected over adb. Nothing is pushed.
 #
-#   scripts/dev-loop.sh [mac] [phone] [tv]   those targets; none named: the ones the changes touch
+#   scripts/dev-loop.sh [mac] [android] [tv]   those targets; none named: the ones the changes touch
+#                                              (phone is the same as android)
 #   --all-tests   every test, not only the affected ones
 #   --plan        only say what would be tested and installed
+#   --ci [<run>]  nothing built here: wait for the CI DEV build of this commit (or the run given),
+#                 check its files against SHA256SUMS, install them and open each once
 #
 # Changes are counted from origin/dev (KS_BASE picks another commit), committed or not.
-# Android installs need the DEV signing key: KS_DEV_SIGNING, a properties file outside the
-# repository (default ~/.ks/jaiplayer-dev-signing.properties). Its values are never printed.
+# Installs run side by side. Local Android builds need the DEV signing key: KS_DEV_SIGNING, a
+# properties file outside the repository (default ~/.ks/jaiplayer-dev-signing.properties, else
+# ~/.ks/dev-signing.properties). Its values are never printed. CI builds are already signed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-plan_only= all_tests= asked=""
+plan_only= all_tests= asked="" ci= ci_run=
 for arg in "$@"; do
     case "$arg" in
         mac | phone | tv) asked="$asked $arg" ;;
+        android) asked="$asked phone" ;;
         --all-tests) all_tests=1 ;;
         --plan) plan_only=1 ;;
-        *) sed -n '2,12p' "$0" >&2; exit 2 ;;
+        --ci) ci=1 ;;
+        [0-9]*) [[ -n "$ci" ]] || { sed -n '2,19p' "$0" >&2; exit 2; }; ci_run=$arg ;;
+        *) sed -n '2,19p' "$0" >&2; exit 2 ;;
     esac
 done
 
@@ -47,6 +54,7 @@ while IFS= read -r file; do
     esac
 done <<< "$changed"
 if [[ -n "$all_tests" ]]; then shared_tests=1 playback_tests=1; fi
+if [[ -n "$ci" ]]; then shared_tests= playback_tests= windows= mac=1 phone=1 tv=1; fi
 if [[ -n "$asked" ]]; then
     mac= phone= tv=
     for target in $asked; do printf -v "$target" 1; done
@@ -74,9 +82,10 @@ if [[ -n "$phone" && -z "$phone_serial" ]]; then phone=; skipped+=("phone: none 
 if [[ -n "$tv" && -z "$tv_serial" ]]; then tv=; skipped+=("Google TV: none connected"); fi
 
 signing="${KS_DEV_SIGNING:-$HOME/.ks/jaiplayer-dev-signing.properties}"
-if [[ -n "$phone$tv" && ! -f "$signing" ]]; then
+[[ -n "${KS_DEV_SIGNING:-}" || -f "$signing" ]] || signing="$HOME/.ks/dev-signing.properties"
+if [[ -z "$ci" && -n "$phone$tv" && ! -f "$signing" ]]; then
     phone= tv=
-    skipped+=("Android: no DEV signing file at $signing (specs/dev-loop.md)")
+    skipped+=("Android: no DEV signing file in ~/.ks/ (specs/dev-loop.md)")
 fi
 [[ -z "$windows" ]] || skipped+=("Windows: built and checked only by CI")
 
@@ -85,10 +94,113 @@ echo "Install: $([[ -z "$mac" ]] || printf 'mac ')$([[ -z "$phone" ]] || printf 
 for reason in ${skipped[@]+"${skipped[@]}"}; do echo "Skipped: $reason"; done
 [[ -z "$plan_only" ]] || exit 0
 
-# ---- Test, build, install -----------------------------------------------------------------------
+# ---- Installing ---------------------------------------------------------------------------------
+install_apk() { # <serial> <apk> <launcher category, to open it once; empty: do not open>
+    # -r keeps the app's data. A signature mismatch fails here; nothing is ever uninstalled.
+    "$ADB" -s "$1" install -r "$2" < /dev/null
+    [[ -z "$3" ]] || "$ADB" -s "$1" shell monkey -p com.ks.jaiplayer.dev -c "$3" 1 < /dev/null > /dev/null
+}
+
+install_mac() { # <the .app> <open it once: 1 or empty>
+    local installed="/Applications/KS JaiPlayer DEV.app" previous="build/dev-loop/previous"
+    local running="$installed/Contents/MacOS/"
+    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$1/Contents/Info.plist")" == com.ks.jaiplayer.dev ]] ||
+        { echo "Not the DEV app: $1" >&2; return 1; }
+    if pgrep -f "$running" > /dev/null; then
+        osascript -e 'tell application id "com.ks.jaiplayer.dev" to quit' || true
+        for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -f "$running" > /dev/null || break; sleep 0.5; done
+        ! pgrep -f "$running" > /dev/null || { echo "KS JaiPlayer DEV is still running: quit it and run again." >&2; return 1; }
+    fi
+    # The app replaced is kept until the next run.
+    rm -rf "$previous"
+    mkdir -p "$previous"
+    # Checked by hand: a caller may test this function, which turns "stop on error" off inside it.
+    [[ ! -d "$installed" ]] || mv "$installed" "$previous/" || return 1
+    ditto "$1" "$installed" || return 1
+    [[ -z "$2" ]] || open "$installed"
+}
+
+# Each install runs by itself; their output is shown together at the end, with one line each.
+pids=() names=()
+logs="build/dev-loop/logs"
+in_parallel() { # <name> <command...>
+    mkdir -p "$logs"
+    local name="$1"
+    shift
+    # A fresh shell with -e, so a failed step fails the install even though the wait below tests it.
+    (set -e; "$@") > "$logs/$name.log" 2>&1 &
+    pids+=($!)
+    names+=("$name")
+}
+wait_for_installs() {
+    local i failed=0
+    for i in "${!pids[@]}"; do
+        if wait "${pids[$i]}"; then
+            echo "Installed: ${names[$i]}"
+        else
+            echo "FAILED:    ${names[$i]}"
+            tail -n 5 "$logs/${names[$i]}.log" >&2
+            failed=1
+        fi
+    done
+    return $failed
+}
+
 start=$SECONDS
 phase() { echo "== $1 ($((SECONDS - start))s so far)"; }
 
+# ---- A CI DEV build -----------------------------------------------------------------------------
+if [[ -n "$ci" ]]; then
+    if [[ -z "$ci_run" ]]; then
+        ci_run="$(gh run list --workflow release.yml --branch dev --event workflow_dispatch \
+            --commit "$(git rev-parse HEAD)" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+        [[ -n "$ci_run" ]] || { echo "No CI DEV build of this commit." >&2; exit 1; }
+    fi
+    phase "Waiting for CI DEV build $ci_run"
+    gh run watch "$ci_run" --exit-status > /dev/null
+    dir="build/dev-loop/ci/$ci_run"
+    if [[ ! -d "$dir" ]]; then
+        phase "Download"
+        rm -rf "$dir.part"
+        gh run download "$ci_run" --name dev-release-files --dir "$dir.part"
+        mv "$dir.part" "$dir"
+    fi
+    phase "Checksums"
+    # Every file that is installed must be listed and match.
+    (cd "$dir/files" && shasum -a 256 -c ../meta/SHA256SUMS > /dev/null)
+    apk_of() { # <platform>
+        local file
+        file="$(find "$dir/files" -name "ks-jaiplayer-dev-*-$1.apk" | head -n 1)"
+        [[ -n "$file" ]] && grep -qF "$(basename "$file")" "$dir/meta/SHA256SUMS" && echo "$file"
+    }
+    phase "Install"
+    if [[ -n "$phone" ]]; then
+        apk="$(apk_of android)" || { echo "No checked android APK in the CI files." >&2; exit 1; }
+        in_parallel phone install_apk "$phone_serial" "$apk" android.intent.category.LAUNCHER
+    fi
+    if [[ -n "$tv" ]]; then
+        apk="$(apk_of google-tv)" || { echo "No checked google-tv APK in the CI files." >&2; exit 1; }
+        in_parallel tv install_apk "$tv_serial" "$apk" android.intent.category.LEANBACK_LAUNCHER
+    fi
+    if [[ -n "$mac" ]]; then
+        dmg="$(find "$dir/files" -name 'ks-jaiplayer-dev-*-macos-arm64.dmg' | head -n 1)"
+        grep -qF "$(basename "$dmg")" "$dir/meta/SHA256SUMS"
+        install_dmg() {
+            local mount="$dir/mount" failed=0
+            mkdir -p "$mount"
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$dmg" > /dev/null
+            install_mac "$mount/KS JaiPlayer DEV.app" 1 || failed=1
+            hdiutil detach "$mount" > /dev/null
+            return $failed
+        }
+        in_parallel mac install_dmg
+    fi
+    wait_for_installs || exit 1
+    phase "Done"
+    exit 0
+fi
+
+# ---- Test, build, install -----------------------------------------------------------------------
 # A failed test stops here: nothing is built or installed.
 if ((${#tests[@]})); then
     phase "Tests"
@@ -135,29 +247,10 @@ fi
 phase "Build $dev_version"
 ./gradlew -q "${builds[@]}" "${props[@]}"
 
-install_apk() { # <serial> <module folder>
-    local apk
-    apk="$(find "$2/build/outputs/apk/release" -name '*.apk' | head -n 1)"
-    # -r keeps the app's data. A signature mismatch fails here; nothing is ever uninstalled.
-    "$ADB" -s "$1" install -r "$apk"
-}
-if [[ -n "$phone" ]]; then phase "Install on the phone"; install_apk "$phone_serial" mobile/android; fi
-if [[ -n "$tv" ]]; then phase "Install on the TV"; install_apk "$tv_serial" tv/google-tv; fi
-if [[ -n "$mac" ]]; then
-    phase "Install on the Mac"
-    app="desktop/mac/build/compose/binaries/main/app/KS JaiPlayer DEV.app"
-    installed="/Applications/KS JaiPlayer DEV.app"
-    running="$installed/Contents/MacOS/"
-    if pgrep -f "$running" > /dev/null; then
-        osascript -e 'tell application id "com.ks.jaiplayer.dev" to quit' || true
-        for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -f "$running" > /dev/null || break; sleep 0.5; done
-        ! pgrep -f "$running" > /dev/null || { echo "KS JaiPlayer DEV is still running: quit it and run again." >&2; exit 1; }
-    fi
-    # The app replaced is kept until the next run.
-    previous="build/dev-loop/previous"
-    rm -rf "$previous"
-    mkdir -p "$previous"
-    [[ ! -d "$installed" ]] || mv "$installed" "$previous/"
-    ditto "$app" "$installed"
-fi
+apk_in() { find "$1/build/outputs/apk/release" -name '*.apk' | head -n 1; }
+phase "Install"
+if [[ -n "$phone" ]]; then apk="$(apk_in mobile/android)"; in_parallel phone install_apk "$phone_serial" "$apk" ""; fi
+if [[ -n "$tv" ]]; then apk="$(apk_in tv/google-tv)"; in_parallel tv install_apk "$tv_serial" "$apk" ""; fi
+if [[ -n "$mac" ]]; then in_parallel mac install_mac "desktop/mac/build/compose/binaries/main/app/KS JaiPlayer DEV.app" ""; fi
+wait_for_installs || exit 1
 phase "Done"
