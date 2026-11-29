@@ -17,10 +17,11 @@ Multi-platform media player for Android, Google TV, Windows, and macOS.
 ## Module layout
 | Gradle project | Folder | Purpose |
 |---|---|---|
-| `:shared` | `shared/src/commonMain` | Player core, plugin API, built-in plugins, the whole UI. **No platform imports.** |
+| `:shared:playback` | `shared/playback/` | The playback module (`specs/playback-module.md`), also used by other apps: engine interface and engines (Media3, libVLC), audio fallback, effects, colour/HDR, macOS video layer, video surface. No screens, settings or plugins |
+| `:shared` | `shared/src/commonMain` | Player controls, playlist, plugin API, built-in plugins, the whole UI. **No platform imports.** |
 | | `shared/src/jvmSharedMain` | JVM code for desktop and Android: app updates (ks-utility) |
-| | `shared/src/desktopMain` | libVLC engine (JNA), video surface, desktop app runner |
-| | `shared/src/androidMain` | Media3 ExoPlayer engine, video surface, and everything both Android apps run: the activity, manifest, pickers, picture-in-picture, updates |
+| | `shared/src/desktopMain` | Desktop app runner |
+| | `shared/src/androidMain` | Everything both Android apps run: the activity, manifest, pickers, picture-in-picture, updates |
 | `:shared:ffmpeg` | `shared/ffmpeg/` | Android: FFmpeg AC-3/E-AC-3 decoders, built from source (LGPL, `specs/licences.md`) |
 | `:desktop:mac` | `desktop/mac/` | macOS entry point (menu bar, Finder Open With), dmg with bundled libVLC |
 | `:desktop:windows` | `desktop/windows/` | Windows entry point, msi with bundled libVLC |
@@ -31,15 +32,15 @@ Multi-platform media player for Android, Google TV, Windows, and macOS.
 - Platform code goes behind the `PlayerEngine` interface (`commonMain`) with `expect`/`actual` `VideoSurface`. Never call ExoPlayer or libVLC from `commonMain`.
 - **Separate phone and Google TV apps.** `mobile/android` and `tv/google-tv` are two application modules with the same package name (`com.ks.jaiplayer`), version and keystore; the TV app's versionCode adds 1,000,000,000 (Google Play needs a different code per bundle). Both only add a launcher entry to what `shared/src/androidMain` declares. The TV app declares `android.software.leanback` required and `android.hardware.touchscreen` not required, and marks itself with the `com.ks.jaiplayer.FORM_FACTOR` meta-data (`formFactorOf`). TV screens must be D-pad navigable. Each app updates to its own build (`UpdatePlatform.GOOGLE_TV` / `ANDROID`).
 - **Desktop installers carry libVLC 3.x** with only its LGPL plugins (`gradle/bundled-vlc.gradle.kts`, `vlc/VlcBundle.kt`; see [Bundled libVLC](specs/plan-bundled-vlc-and-plugins.md)). The app plays only through that copy and never looks for an installed VLC; `JAIPLAYER_VLC_PATH` replaces it for diagnosis only. If it fails to load, show a clear message (reinstall the app). Don't crash. On macOS files without subtitles decode with VideoToolbox (`MAC_HARDWARE_DECODING`); a file with subtitles, or one where a subtitle is turned on, decodes in software (`MAC_VLC_ARGS`), because subtitles cannot be blended onto VideoToolbox frames delivered through callbacks.
-- **macOS shows video in a native layer** (`desktop/mac/native/JaiVideoLayer.m`, built by `:desktop:mac:buildVideoLayer`; `MacVideoLayer` behind `NativeVideoOutput`): libVLC writes frames into IOSurface buffers that an AVSampleBufferDisplayLayer shows under the see-through Compose window, so macOS converts the colours, shows HDR and tone-maps it. Windows, and macOS without the helper, draw frames with the frame shader. See [macOS playback](specs/plan-macos-playback.md).
+- **macOS shows video in a native layer** (`shared/playback/native/JaiVideoLayer.m`, built by `:desktop:mac:buildVideoLayer`; `MacVideoLayer` behind `NativeVideoOutput`): libVLC writes frames into IOSurface buffers that an AVSampleBufferDisplayLayer shows under the see-through Compose window, so macOS converts the colours, shows HDR and tone-maps it. Windows, and macOS without the helper, draw frames with the frame shader. See [macOS playback](specs/plan-macos-playback.md).
 - **Android playback behaves like a system media player** (both apps): audio focus, pause on headphones unplugged, decoder fallback, a Media3 media session (`PlayerSession`) with the series' next/previous, picture-in-picture auto-enter on the phone, R8 on release and Play builds. See `specs/constraints.md`.
 - Keyboard shortcuts on desktop (space, arrows, F for fullscreen) must match the remote's D-pad actions on TV.
 - Implement the `ACTION_VIEW` intent for `video/*` and `audio/*` so other KS apps (`ks-streamflix`, `ks-tv-launcher`) can hand off playback. It accepts `content`, `file`, `http` and `https` URIs; an http(s) link must play without extra headers (ks-streamflix sends signed links), plain http is allowed for home servers, and `EXTRA_TITLE` names it.
 
 ## Commands
 ```bash
-./gradlew :shared:desktopTest :shared:check                  # tests and the language-file check
-JAIPLAYER_TEST_MEDIA=<video with 2 audio tracks> ./gradlew :shared:desktopTest   # + real libVLC test
+./gradlew :shared:desktopTest :shared:playback:desktopTest :shared:check   # tests and the language-file check
+JAIPLAYER_TEST_MEDIA=<video with 2 audio tracks> ./gradlew :shared:playback:desktopTest   # + real libVLC test
 ./gradlew :mobile:android:installDebug                       # Android phone
 ./gradlew :tv:google-tv:installDebug                         # Google TV
 ./gradlew :desktop:mac:run --args="<file or folder>"         # run on macOS

@@ -34,10 +34,6 @@ fun collectMedia(paths: List<File>, maxDepth: Int = 4): List<File> = paths.flatM
     }
 }
 
-/** A `file:///` URI, the form libVLC and the recent list use. */
-fun fileUri(file: File): String = file.absoluteFile.toPath().toUri().toString()
-
-fun mediaRefOf(file: File) = MediaRef(fileUri(file), file.name)
 
 fun fileOf(media: MediaRef): File? = runCatching { File(URI(media.uri)) }.getOrNull()
 

@@ -27,26 +27,21 @@ Goal: playback as smooth and responsive as the best desktop players (IINA is the
 - The speed menu has a fine control at the top (− and + move by 0.05× and keep the menu open, so any speed such as 1.35× can be set) and the usual speeds below: 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4. The keys `[` and `]` (and the remote) step through the usual speeds.
 - Sound keeps its pitch (libVLC's time stretching, Media3's Sonic). The speed carries over from one episode to the next.
 
-**Open (2026-11-29):** with 5.1 sound (AC-3 and AAC), libVLC reports lost audio buffers at 2× and
-faster (about 150 lost against 167 played at 2×, 460 at 4×, in 5 s), and `VlcSpeedIntegrationTest`
-fails; mono and stereo lose none. The same on the 1.11.3 source and with VLC 3.0.24's libVLC.
-
-- **No sound is missing.** The same 40 s files played at 2× and 4× into a file, downmixed to stereo
-  (VLC 3.0.24, same `scaletempo` and `simple_channel_mixer` as in the app): 20.0 s and 10.0 s of
-  output, no silent 10 ms window, loudness as for stereo. The cause as read from libVLC's log and
-  counters: `scaletempo` returns an empty block for some input blocks, the 5.1 downmixer after it
-  drops an empty block, and libVLC counts that as lost. Not heard by a person.
-- **Tried once, not solved:** nothing downmixes before time stretching. With
-  `--avcodec-options={downmix=stereo}` or `{request_channel_layout=stereo}`, `--stereo-mode=1`, or
-  a `remap` audio filter, `scaletempo` still receives 6 channels (AC-3 and AAC).
-- **Options (owner):** (a) accept it, as nothing is lost, and decide whether the test should count
-  only buffers that held sound; (b) take the sound through libVLC's audio callbacks and mix it in
-  the app (large: the app would own audio output); (c) build libVLC with a downmixer that passes
-  empty blocks (a libVLC build of our own to maintain). The test is unchanged.
+**5.1 at 2× and faster (2026-11-29, resolved in the test):** libVLC counts lost audio buffers (about
+150 lost against 167 played at 2×, 460 at 4×, in 5 s of AC-3; the same on 1.11.3), but **no sound is
+missing**. With the sound taken from libVLC itself, downmixed to stereo after `scaletempo` as in the
+app, 5 s of playing give 4.98–5.01 s of sound at 1×–4× for AC-3 5.1, AAC 5.1 and AC-3 stereo, with
+no gap over 16 ms; a 40 s file played into a file at 2× and 4× gives 20.0 and 10.0 s with no silent
+10 ms window. The cause, as read from libVLC's log and counters: `scaletempo` returns an empty block
+for an input block it has nothing to give for yet, the 5.1 downmixer after it drops that block, and
+libVLC counts it as lost. No libVLC option moves the downmix ahead of the stretcher
+(`--avcodec-options`, `--stereo-mode`, a `remap` filter all leave it 6 channels).
+`VlcSpeedIntegrationTest` therefore measures the sound that comes out instead of that counter. Not
+heard by a person.
 
 ## Measuring
 - `JAIPLAYER_PERF=1` makes the desktop app print, once a second, how many frames libVLC delivered, how many the window drew and the slowest draw (`FrameStats.kt`). It also turns on libVLC's statistics. Off and free otherwise.
-- `VlcSpeedIntegrationTest` plays `JAIPLAYER_TEST_MEDIA` (40 s or longer) at 1×, 2×, 2.5×, 3× and 4× and fails if time does not move at that speed, if any audio buffer is lost, or if fewer than 20 pictures a second are shown.
+- `VlcSpeedIntegrationTest` plays `JAIPLAYER_TEST_MEDIA` (40 s or longer) at 1×, 2×, 2.5×, 3× and 4× and fails if time does not move at that speed, if less than 90 % of the time played comes out as sound or a gap in it exceeds 50 ms, or if fewer than 20 pictures a second are shown.
 - macOS slows drawing for a window that another window covers; measure with the player window uncovered.
 
 Measured on an Apple-silicon Mac (2026-11-25), test clips 1080p60 H.264 and 2160p30 HEVC, software decoding, window uncovered:

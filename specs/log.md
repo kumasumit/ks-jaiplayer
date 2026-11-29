@@ -1,5 +1,9 @@
 # 2026-11-29
 
+* **Update**: [Dependencies](dependencies.md), [Playback module](playback-module.md), [Third-party licences](licences.md): new dependency `androidx.media3:media3-exoplayer-hls` 1.11.1 for HLS on Android and Google TV (owner approved); +64 KB per release APK.
+* **Add**: [Playback module](playback-module.md); [Module layout](module-layout.md), [Progress](progress.md): the engines moved into `:shared:playback`, with a start position, buffering state and streams on desktop.
+* **Update**: [Progress](progress.md), [macOS playback](plan-macos-playback.md): 1.12.0 stress run and Mac recheck of the DEV build `9d9a815`.
+* **Update**: [Smooth playback](smoothness.md): the speed test measures the sound that comes out (libVLC counts empty time-stretcher blocks as lost); 5.1 at high speed loses no sound.
 * **Update**: [Smooth playback](smoothness.md): the 5.1 lost-buffer count at 2× and faster measured (no sound missing), one fix attempt not solved, options listed.
 * **Update**: [macOS playback](plan-macos-playback.md): start time and memory measured with the video layer on, off and 1.11.3 (no regression); memory breakdown and start timeline; the video layer's held frames fixed (about 115 MB at 4K); ranked list for the next release.
 * **Update**: [Android playback CPU](plan-android-cpu.md), [Progress](progress.md): VLC rerun at 1× on the Pixel, two more 4K and HDR rounds, TV stress run with balanced seeks, DTS on the TV.

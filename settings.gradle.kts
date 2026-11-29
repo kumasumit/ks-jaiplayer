@@ -20,12 +20,18 @@ dependencyResolutionManagement {
 
 rootProject.name = "ks-jaiplayer"
 
-// Generic KS-Suite helpers, from the pinned submodule (com.ks:utility).
-includeBuild("ks-utility/kotlin")
-
-include(":shared")
+// The playback module and its FFmpeg decoder: all that another app gets when it includes this
+// build for them (includeBuild, specs/playback-module.md).
+include(":shared:playback")
 include(":shared:ffmpeg")
-include(":desktop:mac", ":desktop:windows")
-// A sample third-party plugin for the desktop apps; never part of an installer.
-include(":desktop:plugin-sample")
-include(":mobile:android", ":tv:google-tv")
+
+if (gradle.parent == null) {
+    // Generic KS-Suite helpers, from the pinned submodule (com.ks:utility).
+    includeBuild("ks-utility/kotlin")
+
+    include(":shared")
+    include(":desktop:mac", ":desktop:windows")
+    // A sample third-party plugin for the desktop apps; never part of an installer.
+    include(":desktop:plugin-sample")
+    include(":mobile:android", ":tv:google-tv")
+}

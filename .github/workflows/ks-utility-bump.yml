@@ -20,4 +20,4 @@ jobs:
     with:
       kind: kotlin
       java: true
-      test: ./gradlew :shared:desktopTest :shared:check
+      test: ./gradlew :shared:desktopTest :shared:playback:desktopTest :shared:check

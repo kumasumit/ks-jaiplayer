@@ -86,7 +86,7 @@ JaiPlayer DEV `63e650c` (CI build), VLC 3.0.24 and IINA 1.5.1 with their default
 ## Native video layer (route A, built 2026-11-29)
 
 The owner approved route A of the trial below (Gate 3), and it is now how macOS shows video.
-- **Code:** `desktop/mac/native/JaiVideoLayer.m` (Apple frameworks only) is built by `:desktop:mac:buildVideoLayer` (xcrun clang, for the build Mac's chip, 58 KB). It goes into the app's resources (`macos/libjaivideolayer.dylib`), and the app image task tracks it as an input. `MacVideoLayer` loads it and implements `NativeVideoOutput` (shared `desktopMain`), which `VlcPlayerEngine` tries before its own frame path.
+- **Code:** `shared/playback/native/JaiVideoLayer.m` (Apple frameworks only) is built by `:desktop:mac:buildVideoLayer` (xcrun clang, for the build Mac's chip, 58 KB). It goes into the app's resources (`macos/libjaivideolayer.dylib`), and the app image task tracks it as an input. `MacVideoLayer` loads it and implements `NativeVideoOutput` (shared `desktopMain`), which `VlcPlayerEngine` tries before its own frame path.
 - **How it works:** libVLC's video callbacks are the helper's C functions, so the JVM does no work per frame. libVLC writes each frame into IOSurface-backed `CVPixelBuffer`s, P010 for 10-bit and NV12 for 8-bit (10-bit software decoding stays 10-bit). The buffers are tagged with the file's primaries, transfer and matrix, or the frame path's guesses when the file states none, plus its HDR10 metadata. An `AVSampleBufferDisplayLayer` directly under Compose's layer shows them; Compose draws see-through (`compose.interop.blending`) and the video surface clears its area.
 - **HDR metadata:** `VideoColour.hdr` keeps the mastering display (24 bytes) and light level (4 bytes) in the HEVC SEI layout that CoreVideo takes. MP4 `mdcv`/`clli` are copied as they are; Matroska `MasteringMetadata`, `MaxCLL` and `MaxFALL` are converted (`VideoColourReadTest`).
 - **Visible size:** libVLC hands over the decoder's buffer (1920×1088 for 1080p); its format callback's `video_format_t` also holds the visible size, and the pixel buffers are made that size, with the padding as extended pixels (otherwise 8 unwritten, green rows show).
@@ -244,6 +244,19 @@ playback to the first picture (libVLC's read-ahead and the decoder): 94 / 138 ms
 | – | Read-ahead for local files at 100 ms | None: first picture and memory unchanged (three runs) |
 | – | Starting libVLC in parallel with the window | None: it already loads on its own thread and is ready before the window |
 | – | Frame pool size | None left: the layer keeps only frames in flight; the frame path needs its three |
+
+## Stress run and recheck (2026-11-29, 1.12.0)
+
+- **Stress, 10 minutes, video layer on** (local release build of `5e0ab5b`'s code): 396 of 396 player
+  steps (seeks, pause and resume, speeds 0.5×–4×), 16 files opened into the running app, 30 full
+  screen changes and 16 resizes. No crash report, no error, no hang; 60 fps at the end; Quit from
+  the menu clean. 4 of 34 full screen key presses changed nothing in the first 90 s; 10 later
+  presses, half of them right after opening a file, all worked, so not reproduced.
+- **Memory:** 596–814 MB while the 4K and 1080p files alternated. After 30 more files and 60 s on
+  the 1080p file: 456 MB against 475 MB before them, so it does not keep growing.
+- **DEV build** [46225057547](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46225057547)
+  (`9d9a815`), layer on and off: no green row on either file; text and image subtitles after a seek;
+  full screen and back; Quit from the menu; no error or crash report.
 
 ## Left for later
 - 4K 10-bit with subtitles needs about 1.6 GB of memory and twice the CPU of hardware decoding, because subtitles force software decoding. Drawing subtitles in the app over hardware-decoded frames would remove that, and is a larger change.

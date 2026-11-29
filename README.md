@@ -14,7 +14,7 @@ A multi-platform media player with a shared Kotlin core and native playback engi
 ```bash
 git clone --recurse-submodules <repo-url> ks-jaiplayer
 cd ks-jaiplayer
-./gradlew :shared:desktopTest           # tests (needs Node 23.6+ for the language files)
+./gradlew :shared:desktopTest :shared:playback:desktopTest   # tests (needs Node 23.6+ for the language files)
 ./gradlew :desktop:mac:run              # macOS
 ./gradlew :mobile:android:installDebug  # Android phone or Google TV
 ```
