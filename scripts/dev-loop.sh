@@ -101,6 +101,13 @@ install_apk() { # <serial> <apk> <launcher category, to open it once; empty: do 
     [[ -z "$3" ]] || "$ADB" -s "$1" shell monkey -p com.ks.jaiplayer.dev -c "$3" 1 < /dev/null > /dev/null
 }
 
+forget_app() { # <a .app of ours that is no longer needed>
+    [[ -d "$1" ]] || return 0
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+        -u "$PWD/$1" 2> /dev/null || true
+    rm -rf "$1"
+}
+
 install_mac() { # <the .app> <open it once: 1 or empty>
     local installed="/Applications/KS JaiPlayer DEV.app" previous="build/dev-loop/previous"
     local running="$installed/Contents/MacOS/"
@@ -111,12 +118,20 @@ install_mac() { # <the .app> <open it once: 1 or empty>
         for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -f "$running" > /dev/null || break; sleep 0.5; done
         ! pgrep -f "$running" > /dev/null || { echo "KS JaiPlayer DEV is still running: quit it and run again." >&2; return 1; }
     fi
-    # The app replaced is kept until the next run.
+    # The app replaced is kept aside only until the new one is in place, and comes back if the copy
+    # fails. Checked by hand: a caller may test this function, which turns "stop on error" off in it.
     rm -rf "$previous"
     mkdir -p "$previous"
-    # Checked by hand: a caller may test this function, which turns "stop on error" off inside it.
     [[ ! -d "$installed" ]] || mv "$installed" "$previous/" || return 1
-    ditto "$1" "$installed" || return 1
+    if ! ditto "$1" "$installed"; then
+        rm -rf "$installed"
+        [[ ! -d "$previous/KS JaiPlayer DEV.app" ]] || mv "$previous/KS JaiPlayer DEV.app" "$installed"
+        return 1
+    fi
+    forget_app "$previous/KS JaiPlayer DEV.app"
+    # A copy built here goes too, so Spotlight and Launchpad show only the installed apps. The next
+    # build makes it again.
+    [[ "$1" != desktop/mac/build/* ]] || forget_app "$1"
     [[ -z "$2" ]] || open "$installed"
 }
 
