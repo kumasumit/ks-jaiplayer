@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md): 1.12.1 DEV build `ff8d93c` built and smoke tested.
 * **Add**: [Release version check](release-version-check.md), [Handoff to ks-utility - release versions](handoff-ks-utility-release-version.md); [Progress](progress.md): 1.12.0 published with a DEV version and marked pre-release; production builds take their version from the tag and every built file is checked; attestations verify with the ks-utility signer.
 * **Update**: [Dependencies](dependencies.md), [Playback module](playback-module.md), [Third-party licences](licences.md): new dependency `androidx.media3:media3-exoplayer-hls` 1.11.1 for HLS on Android and Google TV (owner approved); +64 KB per release APK.
 * **Add**: [Playback module](playback-module.md); [Module layout](module-layout.md), [Progress](progress.md): the engines moved into `:shared:playback`, with a start position, buffering state and streams on desktop.
