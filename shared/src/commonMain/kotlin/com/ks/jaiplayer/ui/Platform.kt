@@ -92,13 +92,6 @@ class DeviceSetting(
     val set: (Boolean) -> Unit,
 )
 
-/**
- * Draws the engine's picture. Each platform draws its own engine's frames. With [fill] the
- * picture covers the whole area and its edges are cut off; otherwise it fits inside.
- */
-@Composable
-expect fun VideoSurface(engine: PlayerEngine, modifier: Modifier = Modifier, fill: Boolean = false)
-
 /** Lets files be dropped on the element (desktop); no effect where there is no drag and drop. */
 expect fun Modifier.mediaDropTarget(onDrop: (List<MediaRef>) -> Unit): Modifier
 
