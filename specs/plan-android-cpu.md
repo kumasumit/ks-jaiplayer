@@ -50,6 +50,11 @@ speed is set to 2× for all videos on that phone).
   profile). A debug build costs much more (57–70 % app on the same file) and is never compared with
   a release build.
 
+- From the next release: install each test build and compile it fully before measuring
+  (`cmd package compile -m speed -f <package>`), the older build too. Start times compare only
+  within one mode: on the Lumio TV the same build starts in about 0.5 s under `speed-profile` and
+  0.7 s under `speed`.
+
 ## Decoders: hardware, confirmed by the codec's flags
 
 `dumpsys media.player` lists each codec's attributes, the ones behind
