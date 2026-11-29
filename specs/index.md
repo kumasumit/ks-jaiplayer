@@ -22,6 +22,8 @@ okf_version: "0.2"
 
 * [Plugins](plugins.md) - The minimal core of KS JaiPlayer and the plugin API that adds every other feature, with the built-in plugins.
 * [Writing a desktop plugin](writing-plugins.md) - How to build a third-party KS JaiPlayer plugin as a jar for the macOS and Windows apps, and how the app finds, switches and loads it.
+* [Release version check](release-version-check.md) - How KS JaiPlayer picks a build's version, the check that stops a build whose files report the wrong one, and how to verify a release's attestations.
+* [Handoff to ks-utility - release versions](handoff-ks-utility-release-version.md) - What ks-utility's shared release workflow should change after KS JaiPlayer 1.12.0 was published with a DEV version.
 * [Playback module](playback-module.md) - The playback engine of KS JaiPlayer as a Gradle module that another app can include - its API, how to add it, and what the host app takes on.
 * [Audio effects](audio-effects.md) - The audio presets, bass and dialogue controls and custom equalizer of KS JaiPlayer, how each platform applies them, their limits, and how they are tested.
 * [Smooth playback](smoothness.md) - How desktop video reaches the screen without stalls, how seeking and playback speed behave, and how smoothness is measured.

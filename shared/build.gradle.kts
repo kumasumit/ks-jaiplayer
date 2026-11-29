@@ -98,7 +98,7 @@ val checkLanguageFiles by tasks.registering(Exec::class) {
     commandLine("node", langTool.path, "check", langDir.asFile.path)
 }
 
-tasks.named("check") { dependsOn(checkLanguageFiles) }
+tasks.named("check") { dependsOn(checkLanguageFiles, ":testReleaseVersionRules") }
 
 compose.resources {
     publicResClass = true
