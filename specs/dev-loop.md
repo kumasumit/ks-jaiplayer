@@ -54,6 +54,21 @@ CI DEV runs of 2026-11-29, before: 6.8 to 24.6 minutes (the last two green ones 
 Every job started without a Gradle cache: ks-utility's shared workflow saved caches only on the
 default branch, where these builds never run.
 
+With ks-utility's `dev` 5aa7b62, all platforms, in seconds per job:
+
+| Job | Before, 46249299434 | Filling the caches, 46280319359 | Cached, 46281486804 |
+|---|---|---|---|
+| Android and Google TV | 487 | 424 | 323 |
+| macOS arm64 | 342 | 425 | 223 |
+| Windows | 415 | 450 | 286 |
+| macOS Intel | 630 | 571 | 597 |
+| Whole run, minutes | 13.9 | 12.9 | 13.1 |
+
+The whole run barely moved: the jobs run in parallel and the Intel one is the longest. Its tests
+fell from 298 to 58 s, but building the dmg took 437 s against 290 s (one run each; the packaging
+steps mostly do not come from the cache). Building only the platforms a round needs
+(`-f platform=android`, `google-tv`, `mac` or `windows`) avoids it for Android and Windows rounds.
+
 ## While the caller is at `@dev`
 
 `release.yml` calls ks-utility's faster DEV builds at `@dev`, with its `native-cache-*` inputs, and
