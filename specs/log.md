@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Playback contract](playback-contract.md): request headers for pinned servers, semver rules, the desktop evaluation and sizes (StreamFlix hand-off); [Release 1.13 plan](plan-release-1.13.md): the module tag comes with this release.
 * **Update**: [Progress](progress.md): checkpoint for the 1.13.0 candidate.
 * **Update**: [Playback contract](playback-contract.md) checked on the emulator; [Release 1.13 plan](plan-release-1.13.md): web links on desktop built and checked on the Mac.
 * **Update**: [macOS playback](plan-macos-playback.md): the 1.13.0 performance trials (hidden window, blending, early open): no change kept.

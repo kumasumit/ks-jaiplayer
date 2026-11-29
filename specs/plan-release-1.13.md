@@ -32,9 +32,14 @@ browser. Checked on the Mac with a local server (MP4 and HLS); Windows not check
 
 ## Not in this release
 
-Server identity, pairing and remote access (StreamFlix's own, paused); custom request headers
-(signed links work); a playlist in the module; DASH on Android; the tag `playback-v1.0.0` until the
-owner approves the production release.
+Server identity, pairing and remote access (StreamFlix's own); a playlist in the module; DASH on
+Android.
+
+## At the release
+
+Owner's decision (2026-11-29): the module's tag is published with this release. After the owner
+approves the exact commit and the release is out: tag that commit `playback-v1.0.0`, then send the
+tag and the [contract](playback-contract.md) to the StreamFlix and KS-Suite sessions.
 
 ## Needs the owner or hardware (reported, not blocking the rest)
 
