@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Smooth playback](smoothness.md): the speed test measures the sound that comes out (libVLC counts empty time-stretcher blocks as lost); 5.1 at high speed loses no sound.
 * **Update**: [Smooth playback](smoothness.md): the 5.1 lost-buffer count at 2× and faster measured (no sound missing), one fix attempt not solved, options listed.
 * **Update**: [macOS playback](plan-macos-playback.md): start time and memory measured with the video layer on, off and 1.11.3 (no regression); memory breakdown and start timeline; the video layer's held frames fixed (about 115 MB at 4K); ranked list for the next release.
 * **Update**: [Android playback CPU](plan-android-cpu.md), [Progress](progress.md): VLC rerun at 1× on the Pixel, two more 4K and HDR rounds, TV stress run with balanced seeks, DTS on the TV.
