@@ -29,6 +29,7 @@ okf_version: "0.2"
 * [Playback module](playback-module.md) - The playback engine of KS JaiPlayer as a Gradle module that another app can include - its API, how to add it, and what the host app takes on.
 * [Audio effects](audio-effects.md) - The audio presets, bass and dialogue controls and custom equalizer of KS JaiPlayer, how each platform applies them, their limits, and how they are tested.
 * [Smooth playback](smoothness.md) - How desktop video reaches the screen without stalls, how seeking and playback speed behave, and how smoothness is measured.
+- [Benchmarks](benchmarks.md) - the measurement data file, the private benchmarks page, and the update rule at each release.
 
 # Policies
 
