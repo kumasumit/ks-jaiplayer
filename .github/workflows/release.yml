@@ -51,7 +51,6 @@ jobs:
       tv-module: ":tv:google-tv"
       play-build-type: "play"
       mac-module: ":desktop:mac"
-      mac-intel: true
       windows-module: ":desktop:windows"
       test-tasks: ":shared:desktopTest :shared:playback:desktopTest :shared:check"
       desktop-test-tasks: ":shared:desktopTest :shared:playback:desktopTest"

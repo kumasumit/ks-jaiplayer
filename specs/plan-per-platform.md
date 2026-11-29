@@ -26,7 +26,7 @@ Goal: each build is the best media player on its platform, not one lowest-common
 | Keep awake while playing | Not done (display may sleep) | Not done | `FLAG_KEEP_SCREEN_ON` in the player | Same |
 | File types | `document-types.plist` (Open With) | **No file associations** in the msi; no single instance (a second "Open with" starts a second app) | `ACTION_VIEW` `video/*` `audio/*` (content, file, http, https) | Same plus in-app media browser |
 | Recent files | Recent files plugin (in app) | Same; nothing in the taskbar jump list | Same | Same |
-| Packaging | dmg (arm64; Intel dmg from the release workflow), jlink `java.prefs java.desktop jdk.unsupported`, ProGuard shrinking on release (`shared/proguard/desktop.pro`, no obfuscation) | msi, same modules, same ProGuard rules | APK + AAB, **R8 off** (`isMinifyEnabled = false`), no native libraries | Same; versionCode + 1,000,000,000 |
+| Packaging | dmg (arm64 only after 1.13.0, see 2.1), jlink `java.prefs java.desktop jdk.unsupported`, ProGuard shrinking on release (`shared/proguard/desktop.pro`, no obfuscation) | msi, same modules, same ProGuard rules | APK + AAB, **R8 off** (`isMinifyEnabled = false`), no native libraries | Same; versionCode + 1,000,000,000 |
 | Version | One tag for all four builds (`vX.Y.Z`) | Same | Same | Same + offset |
 | Accessibility | Labels on some controls only (`contentDescription` on two); the player's controls are taken out of keyboard focus (`desktopNoFocus`) | Same, and **`jdk.accessibility` is not in the runtime**, so the Java Access Bridge (Narrator, NVDA) cannot see the app | TalkBack sees Compose semantics; same label gaps | Same; focus order follows layout |
 
@@ -38,6 +38,13 @@ Each item names its folder. "New dependency" items are reported as [Dependencies
 
 ### 2.1 macOS (`desktop/mac/`)
 
+**Apple Silicon (arm64) only** (owner, 2026-11-29: "remove intel from dev as well as in prod"): no
+Intel build in DEV or production after 1.13.0, which is the last Intel version; its release and
+files stay. The updater offers an Intel Mac nothing it cannot run: a newer release has no x64 file,
+so the automatic check stays silent, and a check by hand in 1.13.0 and earlier says the new version
+has no installer for this system (`IntelMacUpdateTest`). That includes an Intel build running under
+Rosetta on Apple Silicon, whose owner downloads the arm64 dmg once.
+
 - **Look and feel and input**
   - Transparent title bar with the content under it (`apple.awt.fullWindowContent`, `apple.awt.transparentTitleBar`), so the video fills the window like QuickTime; traffic lights stay.
   - Native full screen (green button and ⌃⌘F) into its own Space; already `WindowPlacement.Fullscreen`, checked.
@@ -46,7 +53,7 @@ Each item names its folder. "New dependency" items are reported as [Dependencies
   - Trackpad: two-finger horizontal swipe seeks, pinch toggles full screen.
 - **Performance and startup**: measure cold start to first frame on Apple silicon (target under 1.5 s); load libVLC in parallel with the first window; try an AppCDS archive created at build time (JDK 17 `-XX:ArchiveClassesAtExit`, then `-XX:SharedArchiveFile` in the app's `jvmArgs`); keep it only if it saves more than 20%.
 - **Hardware decoding**: try VideoToolbox with copy-back to system memory (decoder output converted to `I420` before the subtitle blend) and check that subtitles still draw. Keep it only if subtitles work and CPU use for 4K HEVC drops; otherwise software stays, as today. Measured with `JAIPLAYER_PERF=1`.
-- **Packaging and size**: universal or per-architecture dmg (now arm64 + Intel), report sizes per release; check which libVLC plugins are never used by a media player (e.g. capture, streaming output) and leave them out; try ProGuard on the release build (Compose Desktop supports it) and keep it only if playback tests pass.
+- **Packaging and size**: an Apple Silicon (arm64) dmg only, report sizes per release; check which libVLC plugins are never used by a media player (e.g. capture, streaming output) and leave them out; try ProGuard on the release build (Compose Desktop supports it) and keep it only if playback tests pass.
 - **OS integrations** (all through JNA, already a dependency; no native code to build):
   - **Now Playing and media keys**: `MPNowPlayingInfoCenter` (title, duration, position, rate) and `MPRemoteCommandCenter` (play, pause, toggle, next, previous, skip ±10 s, change position), through the Objective-C runtime (`objc_msgSend`, a runtime class with JNA callbacks as the target/action). The Control Centre, the menu-bar Now Playing and the keyboard's media keys then work while the app is in the background, and AirPods' controls too.
   - **Display stays awake while playing**: `IOPMAssertionCreateWithName` (`PreventUserIdleDisplaySleep`), released on pause and close.

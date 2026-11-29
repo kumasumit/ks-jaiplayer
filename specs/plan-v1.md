@@ -121,7 +121,7 @@ Stack versions (latest stable at the time of writing): Kotlin 2.4.21 (same as `k
 
 | Platform | Output | Built by | Notes |
 |---|---|---|---|
-| macOS | `.dmg` with `KS JaiPlayer.app` | `./gradlew :desktop:mac:packageReleaseDmg` (Compose / jpackage) on a Mac | Bundles its own Java runtime. Unsigned for now: the first open needs right-click → Open. Developer ID signing and notarisation later. |
+| macOS (Apple Silicon only after 1.13.0) | `.dmg` with `KS JaiPlayer.app` | `./gradlew :desktop:mac:packageReleaseDmg` (Compose / jpackage) on a Mac | Bundles its own Java runtime. Unsigned for now: the first open needs right-click → Open. Developer ID signing and notarisation later. |
 | Windows | `.msi` | `./gradlew :desktop:windows:packageReleaseMsi` on Windows (CI) | Unsigned for now (SmartScreen warns). |
 | Android + Google TV | one `.apk` (and `.aab`) | `./gradlew :mobile:android:assembleRelease` | Signed in CI from repository secrets; version from the tag. |
 

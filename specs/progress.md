@@ -35,6 +35,7 @@ Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **Task, not built (owner via the suite, 2026-11-29):** one script that measures the Pixel, TV and Mac in parallel and writes the results table; install test builds fully compiled from the start (`cmd package compile -m speed -f`), old and new alike ([method](plan-android-cpu.md#method)).
 - **DEV builds (2026-11-29):** faster loop ([The fast DEV loop](dev-loop.md)). The release caller is at ks-utility `@dev` and the pin on `5aa7b62`: go back to a tag and `@main` before any production release. Local phone and TV installs wait for the owner's DEV signing file.
 - **Playback engine frozen here (2026-11-29, the owner via the suite):** it moves to ks-utility as `playback-engine`; no changes in `shared/playback` or `shared/ffmpeg`. A playback bug is reproduced here; an engine cause goes to ks-utility with steps, device, file and logs, and its fix is tried in a DEV build; app causes are fixed here. Engine items above that are open are ks-utility's. JaiPlayer switches after StreamFlix's phase 1 release, with a DEV retest and the owner's approval.
+- **macOS is Apple Silicon only (owner, 2026-11-29)** from the next release ([per-platform plan](plan-per-platform.md)). **At that release:** its notes say macOS needs Apple Silicon and 1.13.0 is the last Intel version (the shared workflow writes the notes, so add the sentence to the published release).
 - **Next action:** none until the owner names new work.
 
 ## Test files on devices

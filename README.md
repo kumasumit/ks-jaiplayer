@@ -6,7 +6,7 @@ A multi-platform media player with a shared Kotlin core and native playback engi
 
 | | |
 |---|---|
-| **Platform** | Android, Google TV, Windows, macOS |
+| **Platform** | Android, Google TV, Windows, macOS (Apple Silicon) |
 | **Tech stack** | Kotlin Multiplatform, Compose Multiplatform, Media3/ExoPlayer (Android, Google TV), libVLC 3.x (macOS, Windows) |
 
 ## Getting started
@@ -23,7 +23,9 @@ The desktop app plays through libVLC 3, which the build downloads and bundles wi
 
 ## Release
 
-Releases are cut by pushing a semantic version tag (`git tag v1.2.3 && git push --tags`). The workflow is shared by every KS-Suite Kotlin app and lives in [ks-utility](https://github.com/kumasumit/ks-utility/blob/main/specs/release-workflow.md). Each release has the APK (phone and Google TV), a macOS dmg (Apple silicon) and a Windows msi.
+Releases are cut by pushing a semantic version tag (`git tag v1.2.3 && git push --tags`). The workflow is shared by every KS-Suite Kotlin app and lives in [ks-utility](https://github.com/kumasumit/ks-utility/blob/main/specs/release-workflow.md). Each release has the APK (phone and Google TV), a macOS dmg (Apple Silicon) and a Windows msi.
+
+**macOS needs Apple Silicon** from the next release. [1.13.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.0) is the last version for Intel Macs.
 See the suite-level [CI/CD guide](https://github.com/kumasumit/ks-suite#-cicd-semantic-versioning--automated-signing).
 
 ## License

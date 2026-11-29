@@ -104,7 +104,6 @@ The owner approved route A of the trial below (Gate 3), and it is now how macOS 
 - **Not done yet:**
   - True HDR on an XDR display and a real HDR film.
   - Clicking the controls by hand, image subtitles and moving between displays.
-  - An Intel Mac.
 
 ## Picture-in-Picture
 

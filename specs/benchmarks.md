@@ -14,6 +14,7 @@ tags: [performance, benchmarks, release]
   ([Android](plan-android-cpu.md), [macOS](plan-macos-playback.md),
   [Smooth playback](smoothness.md), [Engine benchmark](engine-benchmark.md),
   [Audio codecs](plan-audio-codecs.md)). Colour readings and memory breakdowns are only there.
+- **Intel Macs:** dropped after 1.13.0. Its Intel figures stay as history; none are added.
 - **Page:** [benchmarks.html](benchmarks.html), published privately as
   <https://claude.ai/artifact/5DeyxFmMfxVsGPKz3Gbhsa>, with the data file beside it.
 - **Each release** (owner's request, 2026-11-29): as part of the release report, add the new

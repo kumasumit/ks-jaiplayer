@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Per-platform plan](plan-per-platform.md) and others: macOS is Apple Silicon only after 1.13.0 (owner); the Intel build, libVLC download and release job are removed, and an Intel Mac is never offered the arm64 installer.
 * **Update**: [Progress](progress.md): the test files on the devices listed, kept until development of JaiPlayer and StreamFlix is complete.
 * **Creation**: [The fast DEV loop](dev-loop.md): `scripts/dev-loop.sh` tests what changed and installs the DEV build locally; one push and one CI DEV build per test round; a newer DEV build cancels the running one; FFmpeg goes into the build cache.
 * **Update**: [Progress](progress.md), [Release 1.13 plan](plan-release-1.13.md), [Benchmarks](benchmarks.md) data: 1.13.0 released and verified, `playback-v1.0.0` tagged.

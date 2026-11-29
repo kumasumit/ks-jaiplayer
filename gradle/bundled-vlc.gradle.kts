@@ -11,8 +11,6 @@ val osArch = System.getProperty("os.arch")
 val vlcPackage: Pair<String, String>? = when {
     osName.startsWith("Mac") && osArch == "aarch64" ->
         "$vlcBase/macosx/vlc-$vlcVersion-arm64.dmg" to "64a89d93cdd30b0e97131743e246373db82d6826ea882d265d46d74b136da2b7"
-    osName.startsWith("Mac") ->
-        "$vlcBase/macosx/vlc-$vlcVersion-intel64.dmg" to "1ef6c903e2dc026d4e58ddf7b2a9ed0eb6f8caf80a9a9f46f96490340b962707"
     osName.startsWith("Windows") ->
         "$vlcBase/win64/vlc-$vlcVersion-win64.zip" to "fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323"
     else -> null

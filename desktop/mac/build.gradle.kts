@@ -22,19 +22,17 @@ apply(from = rootProject.file("gradle/bundled-vlc.gradle.kts"))
 apply(from = rootProject.file("gradle/app-cds.gradle.kts"))
 
 // The video layer (native/JaiVideoLayer.m, Apple frameworks only, specs/plan-macos-playback.md):
-// built for this Mac's chip into the app's macOS resources, next to the bundled libVLC.
+// built for Apple Silicon, the only Mac chip, into the app's macOS resources, next to libVLC.
 val videoLayer = tasks.register<Exec>("buildVideoLayer") {
     description = "Builds the macOS video layer (libjaivideolayer.dylib) into the app's resources."
     val source = rootProject.file("shared/playback/native/JaiVideoLayer.m")
     val out = layout.buildDirectory.file("vlc-resources/macos/libjaivideolayer.dylib").get().asFile
-    val arch = if (System.getProperty("os.arch") == "aarch64") "arm64" else "x86_64"
     onlyIf { System.getProperty("os.name").startsWith("Mac") }
     inputs.file(source)
-    inputs.property("arch", arch)
     outputs.file(out)
     doFirst { out.parentFile.mkdirs() }
     commandLine(
-        "xcrun", "clang", "-fobjc-arc", "-O2", "-Wall", "-dynamiclib", "-arch", arch, "-mmacosx-version-min=11.0",
+        "xcrun", "clang", "-fobjc-arc", "-O2", "-Wall", "-dynamiclib", "-arch", "arm64", "-mmacosx-version-min=11.0",
         "-framework", "AppKit", "-framework", "AVFoundation", "-framework", "AVKit", "-framework", "CoreMedia",
         "-framework", "CoreVideo", "-framework", "QuartzCore", "-o", out.path, source.path,
     )
