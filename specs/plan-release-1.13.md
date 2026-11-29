@@ -41,6 +41,10 @@ Android.
 all jobs green. Items 1 and 3–6 met; item 2 met on the Mac, while on Windows only its unit tests ran
 (CI). Measurements: [macOS playback](plan-macos-playback.md), [Android playback](plan-android-cpu.md).
 
+## Released
+
+[v1.13.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.0) from `1f2fb25` on 2026-11-29, and `playback-v1.0.0` on the same commit.
+
 ## At the release
 
 Owner's decision (2026-11-29): the module's tag is published with this release. After the owner

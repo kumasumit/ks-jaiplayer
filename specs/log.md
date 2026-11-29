@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md), [Release 1.13 plan](plan-release-1.13.md), [Benchmarks](benchmarks.md) data: 1.13.0 released and verified, `playback-v1.0.0` tagged.
 * **Creation**: [Benchmarks](benchmarks.md): one data file of every recorded measurement and the private page that shows it, updated at each release.
 * **Update**: [Android playback CPU](plan-android-cpu.md), [Progress](progress.md): compile test builds the same way; a parallel measuring script recorded as a task.
 * **Update**: [Progress](progress.md), [Release 1.13 plan](plan-release-1.13.md), [macOS playback](plan-macos-playback.md), [Android playback CPU](plan-android-cpu.md): the 1.13.0 candidate checked on the Mac, Pixel 11 and Lumio TV against 1.12.1; the Android 4× check closed.

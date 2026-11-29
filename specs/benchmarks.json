@@ -1,13 +1,14 @@
 {
 "updated": "2026-11-29",
 "pageVersions": [
-  {"version": 1, "date": "2026-11-29", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "First publication"}
+  {"version": 1, "date": "2026-11-29", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "First publication"},
+  {"version": 2, "date": "2026-11-29", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "1.13.0 released; release file sizes added"}
 ],
 "releases": [
   {"version": "1.11.3", "date": "2026-11-27", "status": "Production"},
   {"version": "1.12.0", "date": "2026-11-29", "status": "Published, then marked pre-release (wrong version in the files)"},
-  {"version": "1.12.1", "date": "2026-11-29", "status": "Production, latest"},
-  {"version": "1.13.0", "date": "", "status": "DEV candidate 1f2fb25, waiting for approval"}
+  {"version": "1.12.1", "date": "2026-11-29", "status": "Production"},
+  {"version": "1.13.0", "date": "2026-11-29", "status": "Production, latest (commit 1f2fb25)"}
 ],
 "devices": [
   {"platform": "android-phone", "note": "Pixel 11, Android 17. Phone emulator API 36 for some codec rows."},
@@ -16,6 +17,11 @@
   {"platform": "windows", "note": "No measurement on a Windows computer. Installer sizes come from CI builds."}
 ],
 "results": [
+  {"date": "2026-11-29", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.13.0", "commit": "1f2fb25", "test": "Installed size", "case": "Release APK file", "value": "3258196", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-29", "platform": "google-tv", "device": "Lumio Google TV", "os": "Android 14 (32-bit)", "player": "KS JaiPlayer", "version": "1.13.0", "commit": "1f2fb25", "test": "Installed size", "case": "Release APK file", "value": "3262480", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-29", "platform": "macos", "device": "MacBook, Apple M5", "os": "macOS 27.2", "player": "KS JaiPlayer", "version": "1.13.0", "commit": "1f2fb25", "test": "Installed size", "case": "Release dmg, Apple silicon", "value": "85857257", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-29", "platform": "macos", "device": "MacBook, Apple M5", "os": "macOS 27.2", "player": "KS JaiPlayer", "version": "1.13.0", "commit": "1f2fb25", "test": "Installed size", "case": "Release dmg, Intel", "value": "91730710", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-29", "platform": "windows", "device": "Windows (CI build)", "os": "", "player": "KS JaiPlayer", "version": "1.13.0", "commit": "1f2fb25", "test": "Installed size", "case": "Release msi", "value": "82367326", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
   {"date": "2026-11-28", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.12.0-dev", "commit": "63e650c", "test": "CPU, whole device", "case": "1080p60 H.264 10 Mb/s", "value": "134–145", "unit": "% of one core", "method": "DEV CI build, each player on its defaults (VLC speed set to 1x), 75 s test-pattern files with AAC, 20 s window after 10 s, whole device from /proc/stat, memory TOTAL PSS, frames from SurfaceFlinger timestats, 2 rounds", "compiled": ""},
   {"date": "2026-11-28", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.12.0-dev", "commit": "63e650c", "test": "CPU, player", "case": "1080p60 H.264 10 Mb/s", "value": "47", "unit": "% of one core", "method": "DEV CI build, each player on its defaults (VLC speed set to 1x), 75 s test-pattern files with AAC, 20 s window after 10 s, whole device from /proc/stat, memory TOTAL PSS, frames from SurfaceFlinger timestats, 2 rounds", "compiled": ""},
   {"date": "2026-11-28", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.12.0-dev", "commit": "63e650c", "test": "Memory", "case": "1080p60 H.264 10 Mb/s", "value": "148–149", "unit": "MB", "method": "DEV CI build, each player on its defaults (VLC speed set to 1x), 75 s test-pattern files with AAC, 20 s window after 10 s, whole device from /proc/stat, memory TOTAL PSS, frames from SurfaceFlinger timestats, 2 rounds", "compiled": ""},

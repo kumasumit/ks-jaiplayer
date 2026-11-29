@@ -9,8 +9,8 @@ tags: [plan, progress, checkpoint]
 
 Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](https://github.com/kumasumit/ks-suite/blob/main/specs/progress.md)).
 
-- **Phase:** the consolidated **1.13.0** candidate ([Release 1.13 plan](plan-release-1.13.md)) on `dev`: DEV build, device checks, one release pull request, then the owner's acceptance.
-- **Production:** v1.12.1 (all platforms). **ks-utility:** v0.20.0.
+- **Phase:** **1.13.0 released** ([Release 1.13 plan](plan-release-1.13.md)); no work in progress.
+- **Production:** v1.13.0 (all platforms). **Playback module:** `playback-v1.0.0`, the same commit. **ks-utility:** v0.20.0.
 - **Class:** C, confirmed ([Audit](plan-standards.md)).
 - **In 1.13.0 (2026-11-29):** the [playback contract](playback-contract.md) (pinned https on Android, Google TV and, through a loopback proxy, desktop; error codes; capability report), Picture-in-Picture on macOS, web links in the Mac and Windows apps. Performance: three macOS trials, none kept; Android 4× closed.
 - **In 1.12.0:** lighter desktop app (GPU texture cache 64 MB, 99 unused libVLC plugins out, no other-chip Skia library on macOS); DEV variant side by side ([DEV builds side by side](dev-variant.md)); [Audio effects](audio-effects.md); on phones the player bar's speed, episode and plugin buttons on a second row (the audio-track button was cut off before).
@@ -30,9 +30,10 @@ Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **1.12.0 (2026-11-29): published, then marked pre-release.** Released from `9d9a815` with the owner's approval ([v1.12.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.12.0)). Checksums, the suite key signature and, with the ks-utility signer, the attestations verify, but every file reports `1.12.0-dev+9d9a815`, so installs never check for updates. 1.11.3 is "latest" again.
 - **1.12.1 released (2026-11-29)** for all platforms with the owner's approval: [v1.12.1](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.12.1), commit `94c2135` (merge of `main`'s pull request #6 merge commit into `dev`; app code identical to the tested `ff8d93c`). Checked: `SHA256SUMS` and the attestations of all 8 files (signer ks-utility); APKs and AABs signed with the suite key; APKs, AABs and both dmgs report 1.12.1 (the msi passed the build's own check). On fresh phone and Google TV emulators, 1.11.3 offered 1.12.1, installed it and then reported 1.12.1 and "newest version"; the updater's decision on the live release list offers 1.12.1 for Google TV, both Macs and Windows. Not checked: an update by hand on a Mac or Windows.
 - **Candidate checked (2026-11-29):** `1f2fb25`, run [46249299434](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46249299434) all green; 102 desktop tests on the Mac, unit tests also on Windows in CI; Mac, Pixel 11 and Lumio TV level with 1.12.1 ([macOS](plan-macos-playback.md), [Android](plan-android-cpu.md)); device settings restored.
-- **Open:** real HDR films and screens; Windows by hand, including pinned playback; listening test of the audio presets; the tag `playback-v1.0.0` (owner's approval). The release version fix is in ks-utility v0.20.0; the app keeps its own check ([handoff](handoff-ks-utility-release-version.md)).
+- **1.13.0 released (2026-11-29)** for all platforms with the owner's approval, without a recorded hand test: [v1.13.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.0), `1f2fb25`, run 46255667210 (its first attempt failed the tag-on-main check, the tag having been pushed before `main` moved). Checked: `SHA256SUMS`, attestations of the 7 files (signer ks-utility), APKs signed with the suite key as in 1.12.1, APKs, AABs and dmgs report 1.13.0; the release run verified the updater offers it to 1.12.1. Not checked: an update by hand. `playback-v1.0.0` tagged and sent to the StreamFlix and KS-Suite sessions.
+- **Open:** real HDR films and screens; Windows by hand, including pinned playback; listening test of the audio presets. The release version fix is in ks-utility v0.20.0; the app keeps its own check ([handoff](handoff-ks-utility-release-version.md)).
 - **Task, not built (owner via the suite, 2026-11-29):** one script that measures the Pixel, TV and Mac in parallel and writes the results table; install test builds fully compiled from the start (`cmd package compile -m speed -f`), old and new alike ([method](plan-android-cpu.md#method)).
-- **Next action:** the owner tests the DEV build and approves the exact commit in the 1.13.0 release pull request. Never merge it with GitHub's button: `main` only fast-forwards to `dev`.
+- **Next action:** none until the owner names new work.
 
 ## Completion criteria
 
@@ -52,7 +53,7 @@ From the [Playback plan](plan-playback.md).
 | 10 | Real films tested | open | Sintel only, short runs |
 | 11 | Size, start-up, smoothness preserved | open | Measured for `63e650c`; re-check at release |
 | 12 | Android, Google TV, macOS, Windows validated | open | Windows and real Google TV open |
-| 13 | Versioned playback interface for Streamflix | open | [Contract](playback-contract.md) v1 built on `dev`, desktop included; the `playback-v1.0.0` tag open |
+| 13 | Versioned playback interface for Streamflix | done | [Contract](playback-contract.md), tag `playback-v1.0.0` |
 | 14 | DEV builds for all platforms | done | Run 46249299434 (`1f2fb25`) |
-| 15 | Owner's manual test and PR approval | open | Pending |
-| 16 | Production release published and verified | open | Pending |
+| 15 | Owner's manual test and PR approval | open | 1.13.0 approved 2026-11-29; no hand test recorded |
+| 16 | Production release published and verified | done | v1.13.0 |
