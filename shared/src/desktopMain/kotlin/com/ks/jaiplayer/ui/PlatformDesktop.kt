@@ -235,9 +235,11 @@ actual fun VideoSurface(engine: PlayerEngine, modifier: Modifier, fill: Boolean)
         val frame = frames.frameToDraw() ?: return@Canvas
         if (System.getenv("JAIPLAYER_GPU_CACHE") != "default") GpuCacheLimit.apply()
         val l = frame.layout
-        val scale = if (fill) max(size.width / l.width, size.height / l.height) else min(size.width / l.width, size.height / l.height)
-        val left = (size.width - l.width * scale) / 2
-        val top = (size.height - l.height * scale) / 2
+        val w = frame.width
+        val h = frame.height
+        val scale = if (fill) max(size.width / w, size.height / h) else min(size.width / w, size.height / h)
+        val left = (size.width - w * scale) / 2
+        val top = (size.height - h * scale) / 2
         drawIntoCanvas { drawVideoFrame(it.nativeCanvas, frame, left, top, scale, paint) }
         FrameStats.frameDrawn(System.nanoTime() - start)
     }
@@ -249,19 +251,22 @@ actual fun VideoSurface(engine: PlayerEngine, modifier: Modifier, fill: Boolean)
  */
 internal fun drawVideoFrame(canvas: org.jetbrains.skia.Canvas, frame: VideoFrames.Frame, left: Float, top: Float, scale: Float, paint: Paint) {
     val l = frame.layout
-    val w = l.width
-    val h = l.height
+    // Only the picture: the buffer's padding is never written (green), and filtering must not reach it.
+    val w = l.visibleWidth
+    val h = l.visibleHeight
+    val chromaWidth = (w + 1) / 2
+    val chromaHeight = (h + 1) / 2
     val base = Pointer.nativeValue(frame.memory)
     val c = l.chroma
     val wide = c == VideoFrames.Chroma.P010
     val planes = if (wide) {
         // Twice as many 8-bit bytes (see p010Source); the chroma plane holds both Cb and Cr.
-        listOf(plane(base, w * 2, h, l.lumaPitch), plane(base + l.uOffset, l.chromaWidth * 4, l.chromaHeight, l.chromaPitch))
+        listOf(plane(base, w * 2, h, l.lumaPitch), plane(base + l.uOffset, chromaWidth * 4, chromaHeight, l.chromaPitch))
     } else {
         listOf(
             plane(base, w, h, l.lumaPitch),
-            plane(base + l.uOffset, l.chromaWidth, l.chromaHeight, l.chromaPitch),
-            plane(base + l.vOffset, l.chromaWidth, l.chromaHeight, l.chromaPitch),
+            plane(base + l.uOffset, chromaWidth, chromaHeight, l.chromaPitch),
+            plane(base + l.vOffset, chromaWidth, chromaHeight, l.chromaPitch),
         )
     }
     val colour = l.colour
@@ -273,7 +278,7 @@ internal fun drawVideoFrame(canvas: org.jetbrains.skia.Canvas, frame: VideoFrame
     names.forEachIndexed { i, name -> builder.child(name, shaders[i]) }
     if (wide) {
         builder.uniform("lumaSize", w.toFloat(), h.toFloat())
-        builder.uniform("chromaSize", l.chromaWidth.toFloat(), l.chromaHeight.toFloat())
+        builder.uniform("chromaSize", chromaWidth.toFloat(), chromaHeight.toFloat())
     }
     rangeOf(c, colour.fullRange).let { builder.uniform("range", it[0], it[1], it[2], it[3]) }
     if (hdr) {
