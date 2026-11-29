@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Creation**: [The fast DEV loop](dev-loop.md): `scripts/dev-loop.sh` tests what changed and installs the DEV build locally; one push and one CI DEV build per test round; a newer DEV build cancels the running one; FFmpeg goes into the build cache.
 * **Update**: [Progress](progress.md), [Release 1.13 plan](plan-release-1.13.md), [Benchmarks](benchmarks.md) data: 1.13.0 released and verified, `playback-v1.0.0` tagged.
 * **Creation**: [Benchmarks](benchmarks.md): one data file of every recorded measurement and the private page that shows it, updated at each release.
 * **Update**: [Android playback CPU](plan-android-cpu.md), [Progress](progress.md): compile test builds the same way; a parallel measuring script recorded as a task.

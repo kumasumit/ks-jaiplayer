@@ -12,6 +12,7 @@ okf_version: "0.2"
 * [Progress](progress.md) - KS JaiPlayer's checkpoint: phase, work done, pending tasks, blockers and the exact next action.
 * [Audit against the suite standards](plan-standards.md) - KS JaiPlayer checked against KS-Suite's architecture, security and storage standards, with each item classified and the plan for the next release.
 * [Release 1.13 plan](plan-release-1.13.md) - The scope and acceptance criteria of the consolidated 1.13.0 candidate - the secure playback contract, macOS picture-in-picture and performance work.
+* [The fast DEV loop](dev-loop.md) - How a fix goes from the code to the Mac, the phone and the TV without waiting for CI, and when the one CI DEV build runs.
 * [Playback plan](plan-playback.md) - The consolidated, owner-approved playback plan (2026-11-28) in phases with gates; it replaces the "Playback Optimization and StreamFlix Readiness" brief.
 * [Audio codec compatibility](plan-audio-codecs.md) - P1-A of the playback plan - which audio codecs play on each platform, the options for the missing ones with their licence, size and cost, and the recommendation for Gate 2.
 * [Android playback CPU](plan-android-cpu.md) - How JaiPlayer's CPU use during Android playback is measured (whole device first), how it compares with other players, and what is ruled in or out.
