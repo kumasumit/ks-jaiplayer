@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: `budgets.json` and [Progress](progress.md): the Mac figures.
 * **Update**: [Progress](progress.md) and the new `budgets.json`: size, start-up and CPU figures for the Pixel and the TV (Mac pending), DEV loop times, TV screen sizes checked.
 * **Update**: [Progress](progress.md): Windows releases as a beta from the next release (owner), until the owner's test on a real Windows machine.
 * **Update**: [Per-platform plan](plan-per-platform.md) and others: macOS is Apple Silicon only after 1.13.0 (owner); the Intel build, libVLC download and release job are removed, and an Intel Mac is never offered the arm64 installer.

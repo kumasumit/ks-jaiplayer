@@ -11,6 +11,7 @@
     "coldStart": "am force-stop, then am start -W of the launcher activity, TotalTime; median of 5, in both compile states",
     "openFile": "force-stopped app opens the test file by ACTION_VIEW, fully compiled (speed); median of 5. activity: am start -W TotalTime. soundStart: from the launch to the app's audio player reporting started in dumpsys audio, used for time to first frame (the release build logs no first video frame)",
     "cpu": "the app process's CPU time from /proc/<pid>/stat over 60 s; idle: home screen, after 20 s; playback: after 12 s; device: busy time of all cores from /proc/stat",
+    "mac": "on battery, sound muted, screen unlocked, nobody using it, default window 1120x720; coldStart: launch to the window existing, median of 5; firstFrame: JAIPLAYER_PERF firstFrameMs opening the file from the command line, median of 5; cpu: process CPU time from ps over 60 s after 20 s (VTDecoderXPCService apart); load average 2.9 before and 8.2 after, cause not traced",
     "notMeasured": "decoder and system processes are not in the app figure; one session per device"
   },
   "devices": {
@@ -26,6 +27,13 @@
       "openFileMs": { "activity": 724, "soundStart": 844 },
       "cpuPercentOfOneCore": { "idleApp": 0.2, "idleDevice": 23.0, "playbackApp": 17.8, "playbackDevice": 96.8 }
     },
-    "Mac (Apple silicon)": { "pending": "waits for the Mac to be idle and quiet" }
+    "MacBook (Apple silicon), macOS 27.2.1": {
+      "date": "2026-11-29",
+      "installedAppBytes": 204341248,
+      "coldStartMs": 1000,
+      "firstFrameMs": 1291,
+      "firstFrameMsRuns": [3239, 1291, 1389, 1007, 909],
+      "cpuPercentOfOneCore": { "idleApp": 1.1, "playbackApp": 10.9, "playbackVideoDecoder": 3.7 }
+    }
   }
 }
