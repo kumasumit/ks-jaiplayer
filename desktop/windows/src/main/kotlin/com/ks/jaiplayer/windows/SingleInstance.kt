@@ -1,6 +1,7 @@
 package com.ks.jaiplayer.windows
 
 import com.ks.jaiplayer.desktop.ExternalOpen
+import com.ks.jaiplayer.desktop.isWebLink
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.InetAddress
@@ -10,7 +11,7 @@ import java.nio.channels.FileLock
 
 /**
  * One KS JaiPlayer at a time on Windows: a second launch (double click in Explorer, "Open with")
- * hands its files to the running app over a socket on this computer only, and exits; the running
+ * hands its files and web links to the running app over a socket on this computer only, and exits; the running
  * window opens them and comes to the front. The first instance holds a lock file in the user's
  * app-data folder and writes the socket's port next to it.
  */
@@ -18,8 +19,8 @@ object SingleInstance {
     private val dir = com.ks.jaiplayer.desktop.DesktopVariant.cacheDir().apply { mkdirs() }
     private var lock: FileLock? = null
 
-    /** True when this process should run the app; false after handing [files] to the running one. */
-    fun claim(files: List<File>): Boolean {
+    /** True when this process should run the app; false after handing [files] and [links] to the running one. */
+    fun claim(files: List<File>, links: List<String> = emptyList()): Boolean {
         val channel = runCatching { RandomAccessFile(File(dir, "instance.lock"), "rw").channel }.getOrNull() ?: return true
         lock = runCatching { channel.tryLock() }.getOrNull()
         if (lock != null) {
@@ -34,6 +35,7 @@ object SingleInstance {
                 s.getOutputStream().bufferedWriter().use { w ->
                     w.write(MAGIC); w.newLine()
                     files.forEach { w.write(it.absolutePath); w.newLine() }
+                    links.forEach { w.write(it); w.newLine() }
                 }
             }
         }.isSuccess
@@ -51,8 +53,10 @@ object SingleInstance {
                         s.soTimeout = 3_000
                         val lines = s.getInputStream().bufferedReader().readLines()
                         if (lines.firstOrNull() == MAGIC) {
-                            // Only existing files: the socket accepts nothing else.
-                            ExternalOpen.open(lines.drop(1).take(MAX_FILES).map(::File).filter { it.exists() })
+                            // Only existing files and http(s) links: the socket accepts nothing else.
+                            val (web, paths) = lines.drop(1).take(MAX_FILES).partition(::isWebLink)
+                            ExternalOpen.open(paths.map(::File).filter { it.exists() })
+                            ExternalOpen.openLinks(web)
                         }
                     }
                 }

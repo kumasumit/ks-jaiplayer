@@ -2,6 +2,7 @@ package com.ks.jaiplayer.mac
 
 import com.ks.jaiplayer.desktop.DesktopConfig
 import com.ks.jaiplayer.desktop.ExternalOpen
+import com.ks.jaiplayer.desktop.isWebLink
 import com.ks.jaiplayer.desktop.runDesktopApp
 import com.ks.jaiplayer.plugins.builtInPlugins
 import com.ks.jaiplayer.plugins.pip.PictureInPicturePlugin
@@ -22,6 +23,10 @@ fun main(args: Array<String>) {
         if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
             desktop.setOpenFileHandler { event -> ExternalOpen.open(event.files) }
         }
+        // `open -a "KS JaiPlayer" <link>`, as another app hands over a stream.
+        if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
+            desktop.setOpenURIHandler { event -> ExternalOpen.openLinks(listOf(event.uri.toString())) }
+        }
     }
 
     val videoLayer = MacVideoLayer.load()
@@ -32,6 +37,7 @@ fun main(args: Array<String>) {
             hardwareDecoding = MAC_HARDWARE_DECODING,
             systemLanguages = preferredLanguages(),
             initialFiles = args.map(::File).filter { it.exists() },
+            initialLinks = args.filter(::isWebLink),
             systemAppMenu = true,
             useMetaShortcuts = true,
             nativeFolderDialog = true,

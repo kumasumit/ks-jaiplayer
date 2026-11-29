@@ -1,17 +1,19 @@
 package com.ks.jaiplayer.windows
 
 import com.ks.jaiplayer.desktop.DesktopConfig
+import com.ks.jaiplayer.desktop.isWebLink
 import com.ks.jaiplayer.desktop.runDesktopApp
 import com.ks.jaiplayer.vlc.BundledVlc
 import com.ks.jaiplayer.vlc.VlcLocation
 import java.io.File
 import java.util.Locale
 
-/** Windows entry point: the file to play comes as a command-line argument ("Open with"). */
+/** Windows entry point: the file ("Open with") or web link to play comes as a command-line argument. */
 fun main(args: Array<String>) {
     val files = args.map(::File).filter { it.exists() }
-    // A second launch passes its files to the running window and ends here.
-    if (!SingleInstance.claim(files)) return
+    val links = args.filter(::isWebLink)
+    // A second launch passes its files and links to the running window and ends here.
+    if (!SingleInstance.claim(files, links)) return
     // Swing parts (dialogs, the fallback folder chooser) take the Windows look.
     runCatching { javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager.getSystemLookAndFeelClassName()) }
     runDesktopApp(
@@ -19,6 +21,7 @@ fun main(args: Array<String>) {
             vlcLocations = vlcLocations(),
             systemLanguages = listOf(Locale.getDefault().toLanguageTag()),
             initialFiles = files,
+            initialLinks = links,
             integration = WindowsIntegration(),
             folderPicker = FolderPicker::pick,
         ),

@@ -22,6 +22,14 @@ under the suite's autonomous-execution rule. Done work is not restarted. One rel
 | 5 | The Mac and Windows apps open web links | An http(s) link given to the app plays |
 | 6 | Candidate | All tests pass, DEV builds for all platforms, checks on the Mac, the Pixel 11 and the Lumio TV, compared with 1.12.1 |
 
+## Web links on desktop
+
+A link given on the command line plays (macOS: `open -a "KS JaiPlayer" --args <link>`; Windows: the
+exe with the link, also handed to a running window). On macOS, `open -a "KS JaiPlayer" <link>`
+(without `--args`) plays only when the app already runs: macOS does not deliver a link at start to
+an app that does not claim the `http` scheme, and claiming it would offer JaiPlayer as a web
+browser. Checked on the Mac with a local server (MP4 and HLS); Windows not checked by hand.
+
 ## Not in this release
 
 Server identity, pairing and remote access (StreamFlix's own, paused); custom request headers

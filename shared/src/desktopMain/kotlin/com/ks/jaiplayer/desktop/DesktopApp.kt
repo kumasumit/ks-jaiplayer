@@ -85,6 +85,8 @@ class DesktopConfig(
     val systemLanguages: List<String>,
     /** Files to open at start, e.g. from the command line. */
     val initialFiles: List<File> = emptyList(),
+    /** Web links to play at start, when no file is given. */
+    val initialLinks: List<String> = emptyList(),
     /** macOS: the system menu holds Quit and Settings, so the File menu leaves them out. */
     val systemAppMenu: Boolean = false,
     /** Command (macOS) or Ctrl (Windows) shortcuts. */
@@ -107,12 +109,21 @@ class DesktopConfig(
 )
 
 /**
- * Files opened from outside while the app runs (Finder "Open With", a second launch). The entry
- * point sends them here; the window opens the latest.
+ * Files and web links opened from outside while the app runs (Finder "Open With", a second
+ * launch, a command line). The entry point sends them here; the window opens the latest.
  */
 object ExternalOpen {
-    internal val files = Channel<List<File>>(Channel.UNLIMITED)
-    fun open(files: List<File>) { if (files.isNotEmpty()) this.files.trySend(files) }
+    internal val requests = Channel<() -> List<MediaRef>>(Channel.UNLIMITED)
+
+    fun open(files: List<File>) {
+        if (files.isNotEmpty()) requests.trySend { collectMedia(files).map(::mediaRefOf) }
+    }
+
+    /** Plays the http and https links among [links]; anything else is left alone. */
+    fun openLinks(links: List<String>) {
+        val web = links.filter(::isWebLink)
+        if (web.isNotEmpty()) requests.trySend { web.map(::mediaRefOfLink) }
+    }
 }
 
 /** Runs the desktop app (macOS or Windows): one window, the shared interface and a menu bar. */
@@ -121,6 +132,7 @@ fun runDesktopApp(config: DesktopConfig) {
     // A native video output (macOS) sits under the window: Compose must draw see-through there.
     if (config.videoOutput != null) System.setProperty("compose.interop.blending", "true")
     ExternalOpen.open(config.initialFiles)
+    if (config.initialFiles.isEmpty()) ExternalOpen.openLinks(config.initialLinks)
     application {
         val engine = remember { VlcPlayerEngine.create(config.vlcLocations, config.vlcArgs, config.hardwareDecoding, config.videoOutput) }
         val windowState = rememberWindowState(size = DpSize(1120.dp, 720.dp))
@@ -186,8 +198,8 @@ fun runDesktopApp(config: DesktopConfig) {
                 }
             }
             LaunchedEffect(Unit) {
-                ExternalOpen.files.receiveAsFlow().collect {
-                    app.openAll(collectMedia(it).map(::mediaRefOf))
+                ExternalOpen.requests.receiveAsFlow().collect { media ->
+                    app.openAll(media())
                     // Opened from outside (Finder, Explorer, a second launch): bring the window forward.
                     if (window.state == Frame.ICONIFIED) window.state = Frame.NORMAL
                     window.toFront()
