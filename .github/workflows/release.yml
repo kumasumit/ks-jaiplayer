@@ -22,11 +22,6 @@ on:
         required: false
         default: "all"
         type: string
-      # Only while the caller is at @dev for ks-utility's production rehearsal.
-      production-commit:
-        description: "Production rehearsal: full commit SHA (empty: DEV build)"
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -39,7 +34,7 @@ jobs:
   release:
     # @main is always ks-utility's newest release. @dev only while a DEV build tries ks-utility's
     # unreleased dev (ks-suite-check refuses @dev in a tag release).
-    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@dev
+    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@main
     permissions:
       contents: write
       id-token: write
@@ -47,7 +42,6 @@ jobs:
     with:
       version: ${{ inputs.version }}
       platform: ${{ inputs.platform || 'all' }}
-      production-commit: ${{ inputs.production-commit }}
       app-name: ks-jaiplayer
       display-name: KS JaiPlayer
       android-module: ":mobile:android"
