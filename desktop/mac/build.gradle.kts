@@ -21,6 +21,30 @@ apply(from = rootProject.file("gradle/bundled-vlc.gradle.kts"))
 // The class archive that makes the app start faster (after the plugin cache).
 apply(from = rootProject.file("gradle/app-cds.gradle.kts"))
 
+// The video layer (native/JaiVideoLayer.m, Apple frameworks only, specs/plan-macos-playback.md):
+// built for this Mac's chip into the app's macOS resources, next to the bundled libVLC.
+val videoLayer = tasks.register<Exec>("buildVideoLayer") {
+    description = "Builds the macOS video layer (libjaivideolayer.dylib) into the app's resources."
+    val source = file("native/JaiVideoLayer.m")
+    val out = layout.buildDirectory.file("vlc-resources/macos/libjaivideolayer.dylib").get().asFile
+    val arch = if (System.getProperty("os.arch") == "aarch64") "arm64" else "x86_64"
+    onlyIf { System.getProperty("os.name").startsWith("Mac") }
+    inputs.file(source)
+    inputs.property("arch", arch)
+    outputs.file(out)
+    doFirst { out.parentFile.mkdirs() }
+    commandLine(
+        "xcrun", "clang", "-fobjc-arc", "-O2", "-Wall", "-dynamiclib", "-arch", arch, "-mmacosx-version-min=11.0",
+        "-framework", "AppKit", "-framework", "AVFoundation", "-framework", "CoreMedia",
+        "-framework", "CoreVideo", "-framework", "QuartzCore", "-o", out.path, source.path,
+    )
+    mustRunAfter(tasks.matching { it.name == "bundleVlc" })
+}
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(videoLayer) }
+// Compose's app image task does not notice changed resources by itself; a new helper must rebuild it.
+tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }
+    .configureEach { inputs.files(videoLayer.map { it.outputs.files }) }
+
 // jpackage needs MAJOR >= 1; untagged development builds package as 1.0.0.
 val versionName = (rootProject.extra["appVersionName.mac"] as String).substringBefore('-')
 val installerVersion = versionName.takeIf { (it.substringBefore('.').toIntOrNull() ?: 0) >= 1 } ?: "1.0.0"

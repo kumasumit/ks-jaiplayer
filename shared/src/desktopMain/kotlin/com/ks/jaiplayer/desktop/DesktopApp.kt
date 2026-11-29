@@ -100,6 +100,8 @@ class DesktopConfig(
     val folderPicker: ((Frame?, () -> File?, (File?) -> Unit) -> Unit)? = null,
     /** macOS: the content runs under a transparent title bar, as in QuickTime. */
     val transparentTitleBar: Boolean = false,
+    /** The platform's own video output (macOS: a layer under the window); null draws frames in the app. */
+    val videoOutput: com.ks.jaiplayer.vlc.NativeVideoOutput? = null,
     /** This OS's Now Playing, media keys and stay-awake; null for none. */
     val integration: DesktopIntegration? = null,
 )
@@ -116,11 +118,11 @@ object ExternalOpen {
 /** Runs the desktop app (macOS or Windows): one window, the shared interface and a menu bar. */
 fun runDesktopApp(config: DesktopConfig) {
     com.ks.jaiplayer.vlc.FrameStats.mark("main")
-    // Native video layer trial only: Compose draws see-through so the layer under it shows.
-    if (com.ks.jaiplayer.vlc.NativeVideoLayer.route != null) System.setProperty("compose.interop.blending", "true")
+    // A native video output (macOS) sits under the window: Compose must draw see-through there.
+    if (config.videoOutput != null) System.setProperty("compose.interop.blending", "true")
     ExternalOpen.open(config.initialFiles)
     application {
-        val engine = remember { VlcPlayerEngine.create(config.vlcLocations, config.vlcArgs, config.hardwareDecoding) }
+        val engine = remember { VlcPlayerEngine.create(config.vlcLocations, config.vlcArgs, config.hardwareDecoding, config.videoOutput) }
         val windowState = rememberWindowState(size = DpSize(1120.dp, 720.dp))
         val windowRef = remember { arrayOfNulls<Frame>(1) }
         val settings = remember { PrefsSettingsStore() }

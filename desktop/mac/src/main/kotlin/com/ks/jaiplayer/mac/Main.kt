@@ -34,6 +34,9 @@ fun main(args: Array<String>) {
             nativeFolderDialog = true,
             integration = MacIntegration(),
             transparentTitleBar = true,
+            // Video in a native layer under the window (macOS converts colours and shows HDR);
+            // without the helper the app draws frames itself.
+            videoOutput = MacVideoLayer.load(),
         ),
     )
 }

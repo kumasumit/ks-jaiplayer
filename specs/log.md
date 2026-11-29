@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [macOS playback](plan-macos-playback.md), [Smooth playback](smoothness.md), [Module layout](module-layout.md), [Progress](progress.md): the macOS native video layer (route A) built: AVSampleBufferDisplayLayer under the window, HDR metadata from MP4 and Matroska, frames skipped above the display rate, frame-shader fallback; measured.
 * **Update**: [Playback plan](plan-playback.md), [macOS playback](plan-macos-playback.md), [Progress](progress.md): Gate 3 go, the owner approved route A of the native video layer trial for the full macOS implementation.
 
 # 2026-11-28

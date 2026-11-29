@@ -16,12 +16,13 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
 import com.ks.jaiplayer.desktop.collectMedia
 import com.ks.jaiplayer.desktop.mediaRefOf
 import com.ks.jaiplayer.player.MediaRef
 import com.ks.jaiplayer.player.PlayerEngine
 import com.ks.jaiplayer.vlc.FrameStats
-import com.ks.jaiplayer.vlc.NativeVideoLayer
 import com.ks.jaiplayer.vlc.VideoColour
 import com.ks.jaiplayer.vlc.VideoFrames
 import com.ks.jaiplayer.vlc.VlcPlayerEngine
@@ -215,14 +216,16 @@ private fun matrixOf(layout: VideoFrames.Layout): FloatArray = when (layout.colo
 
 @Composable
 actual fun VideoSurface(engine: PlayerEngine, modifier: Modifier, fill: Boolean) {
-    val frames = (engine as? VlcPlayerEngine)?.frames ?: return
-    if (NativeVideoLayer.enabled) {
-        // Trial only: the video is a native layer under the window; leave a see-through hole.
-        DisposableEffect(fill) {
-            NativeVideoLayer.show(visible = true, fill = fill)
-            onDispose { NativeVideoLayer.show(visible = false, fill = fill) }
+    val vlc = engine as? VlcPlayerEngine ?: return
+    val frames = vlc.frames
+    vlc.nativeOutput?.let { output ->
+        // The platform shows the video in its own layer under the window (macOS): leave a
+        // see-through hole for it, and show it only while the player is on screen.
+        DisposableEffect(output, fill) {
+            output.show(visible = true, fill = fill)
+            onDispose { output.show(visible = false, fill = fill) }
         }
-        Canvas(modifier) { drawRect(androidx.compose.ui.graphics.Color.Transparent, blendMode = androidx.compose.ui.graphics.BlendMode.Clear) }
+        Canvas(modifier) { drawRect(Color.Transparent, blendMode = BlendMode.Clear) }
         return
     }
     val paint = remember { Paint() }

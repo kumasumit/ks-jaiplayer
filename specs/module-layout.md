@@ -14,7 +14,7 @@ tags: [modules, kmp, architecture]
 | | `shared/src/desktopMain` | `VlcPlayerEngine` and its JNA binding (`vlc/`), the video surface, `runDesktopApp` |
 | | `shared/src/androidMain` | `ExoPlayerEngine`, the video surface |
 | `:shared:ffmpeg` | `shared/ffmpeg/` | Android only: FFmpeg's AC-3 and E-AC-3 decoders for both Android apps (`build-ffmpeg.sh` builds the pinned FFmpeg release; JNI wrapper and Kotlin renderer ported from Media3's `decoder_ffmpeg`). arm64-v8a and armeabi-v7a; x86_64 in debug builds only. Needs the NDK and CMake named in the version catalog ([Third-party licences](licences.md)) |
-| `:desktop:mac` | `desktop/mac/` | macOS entry point and dmg packaging |
+| `:desktop:mac` | `desktop/mac/` | macOS entry point and dmg packaging; the video layer (`native/JaiVideoLayer.m`, `MacVideoLayer`) |
 | `:desktop:windows` | `desktop/windows/` | Windows entry point and msi packaging |
 | `:mobile:android` | `mobile/android/` | The phone app: `<app>-v<version>.apk` and `.aab`, with the phone launcher entry |
 | `:tv:google-tv` | `tv/google-tv/` | The Google TV app: `<app>-v<version>-google-tv.apk` and `.aab`, with the Leanback launcher entry and banner |

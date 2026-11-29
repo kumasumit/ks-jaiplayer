@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: macOS playback
-description: How JaiPlayer's playback cost on macOS is measured, the results of Job 2 of the playback optimization brief (10-bit frame path), and the native video layer and true HDR trial.
+description: How JaiPlayer's playback cost on macOS is measured, the results of Job 2 of the playback optimization brief (10-bit frame path), and the native video layer and true HDR trial, and the native video layer built from it.
 tags: [macos, performance, playback, libvlc]
 ---
 
@@ -82,6 +82,29 @@ JaiPlayer DEV `63e650c` (CI build), VLC 3.0.24 and IINA 1.5.1 with their default
   Interleaved 4K round: whole Mac 113–114 % before, 110–111 % after. No difference beyond noise; 1080p GPU about 3 points higher.
 - **Limits:** a file whose container states no colours (some MP4s, http streams) still shows the old picture; the HEVC bitstream's own colour description is not read. The clips are synthetic patterns; real HDR films are not tested. Windows not tested (same shader).
 - **True HDR output (not built):** IINA sends HDR to the display (EDR). JaiPlayer would need an extended-range drawing surface: a `CAMetalLayer` with `wantsExtendedDynamicRangeContent`, a linear or PQ colour space and a half-float pixel format, with tone mapping only to the display's current EDR headroom (`NSScreen.maximumExtendedDynamicRangeColorComponentValue`). Compose's Skia surface is 8-bit sRGB, so this belongs with the native video view trial (P1-C); on Windows it needs a DXGI HDR10 swap chain.
+
+## Native video layer (route A, built 2026-11-29)
+
+The owner approved route A of the trial below (Gate 3), and it is now how macOS shows video.
+- **Code:** `desktop/mac/native/JaiVideoLayer.m` (Apple frameworks only) is built by `:desktop:mac:buildVideoLayer` (xcrun clang, for the build Mac's chip, 58 KB). It goes into the app's resources (`macos/libjaivideolayer.dylib`), and the app image task tracks it as an input. `MacVideoLayer` loads it and implements `NativeVideoOutput` (shared `desktopMain`), which `VlcPlayerEngine` tries before its own frame path.
+- **How it works:** libVLC's video callbacks are the helper's C functions, so the JVM does no work per frame. libVLC writes each frame into IOSurface-backed `CVPixelBuffer`s, P010 for 10-bit and NV12 for 8-bit (10-bit software decoding stays 10-bit). The buffers are tagged with the file's primaries, transfer and matrix, or the frame path's guesses when the file states none, plus its HDR10 metadata. An `AVSampleBufferDisplayLayer` directly under Compose's layer shows them; Compose draws see-through (`compose.interop.blending`) and the video surface clears its area.
+- **HDR metadata:** `VideoColour.hdr` keeps the mastering display (24 bytes) and light level (4 bytes) in the HEVC SEI layout that CoreVideo takes. MP4 `mdcv`/`clli` are copied as they are; Matroska `MasteringMetadata`, `MaxCLL` and `MaxFALL` are converted (`VideoColourReadTest`).
+- **Display rate:** frames closer together than half a refresh are skipped (none at 1×). On 60 fps video at 60 Hz, 2× skips 42 of 120 frames a second and 4× skips 148 of 240.
+- **Fallback:** without the helper, or with `JAIPLAYER_VIDEO_LAYER=0`, the app draws frames with the frame shader as before. Windows always does.
+- **Measured** (packaged DEV app, 2 rounds, method above, the layer against the same app with `JAIPLAYER_VIDEO_LAYER=0`):
+  - App CPU: 4K HDR10 26–28 % against 48.5 %; 1080p HDR10 15–18 % against 26–29 %; Sintel SDR 10–13 % against 16.5–17 %.
+  - Memory: the same or lower.
+  - Frames: every decoded frame shown.
+  - Start-up: 0.96–1.02 s, the same as before.
+  - GPU: down to 1.5 % on 1080p HDR in the clean round. Round 0's GPU and WindowServer figures were raised by other activity on the Mac.
+  - Colour: as in the trial (1080p HDR10 mean (128, 82, 197), saturation 115).
+  - Subtitles: show.
+  - Speed, seek and pause: work (`JAIPLAYER_TEST_STEPS`).
+- **Not done yet:**
+  - Picture-in-Picture (the layer supports it, but it needs a button and a plugin).
+  - True HDR on an XDR display and a real HDR film.
+  - Clicking the controls by hand, image subtitles and moving between displays.
+  - An Intel Mac.
 
 ## Native video layer trial (2026-11-28)
 
