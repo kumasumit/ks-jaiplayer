@@ -69,7 +69,7 @@ compose.desktop {
             description = "KS JaiPlayer, a media player"
             vendor = "KS-Suite"
             appResourcesRootDir.set(layout.buildDirectory.dir("vlc-resources"))
-            modules("java.prefs", "java.desktop", "jdk.unsupported")
+            modules("java.prefs", "java.desktop", "jdk.unsupported", "jdk.crypto.ec")
             macOS {
                 bundleID = if (dev) "com.ks.jaiplayer.dev" else "com.ks.jaiplayer"
                 // KS JaiPlayer's icon (a blue tile with a ring and a play mark) on the macOS icon grid.

@@ -51,7 +51,7 @@ compose.desktop {
             vendor = "KS-Suite"
             appResourcesRootDir.set(layout.buildDirectory.dir("vlc-resources"))
             // jdk.accessibility lets Narrator and NVDA read the app (Java Access Bridge).
-            modules("java.prefs", "java.desktop", "jdk.unsupported", "jdk.accessibility")
+            modules("java.prefs", "java.desktop", "jdk.unsupported", "jdk.accessibility", "jdk.crypto.ec")
             windows {
                 menu = true
                 menuGroup = "KS-Suite"

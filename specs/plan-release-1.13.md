@@ -16,7 +16,7 @@ under the suite's autonomous-execution rule. Done work is not restarted. One rel
 | # | Item | Accepted when |
 |---|---|---|
 | 1 | [Playback contract](playback-contract.md): pinned https on Android, error codes, capability report | The tests in this repository pass: a pinned stream plays with the right key and is refused with another, on first and later requests; each error code is reached by its cause |
-| 2 | Desktop pinned https: investigation only | A report of what libVLC 3 can do and a recommendation; until built, desktop **refuses** pinned media |
+| 2 | Desktop pinned https through a [loopback proxy](playback-contract.md#desktop-pinned-streams) (owner, 2026-11-29: "Lets add it to 1.13.0") | Tests pass for: pinned key accepted, wrong key refused, byte range and seek, HLS, the local secret enforced; no keys or tokens in logs; it ends with the player; checked on macOS and Windows |
 | 3 | Picture-in-Picture on macOS (parked from 1.12.0 by the owner) | The picture fills the PiP window, its buttons drive the player, normal playback is unchanged. If the shifted picture cannot be fixed, it stays out and is reported |
 | 4 | Performance: no drawing while the window is hidden; the first two items of the ranked list in [macOS playback](plan-macos-playback.md); the Android 4× check (P1-D) | Each change is kept only with a before-and-after gain beyond noise, with playback unchanged |
 | 5 | The Mac and Windows apps open web links | An http(s) link given to the app plays |
@@ -43,5 +43,4 @@ tag and the [contract](playback-contract.md) to the StreamFlix and KS-Suite sess
 
 ## Needs the owner or hardware (reported, not blocking the rest)
 
-Real HDR films and a check on HDR screens; Windows by hand; listening tests of the audio presets;
-the desktop pinned-https design (item 2).
+Real HDR films and a check on HDR screens; Windows by hand; listening tests of the audio presets.
