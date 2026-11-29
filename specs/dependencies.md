@@ -16,4 +16,5 @@ Third-party dependencies are kept to the minimum.
 - No analytics, crash-reporting or ad SDKs, ever.
 - Libraries named in the other specs are candidates, not commitments. Justify each at the stage that first needs it.
 - Every new dependency is reported with the reason it is needed and what it adds to the dependency tree (`./gradlew :app:dependencies`), and recorded in `specs/log.md` in the same commit.
+- `androidx.media3:media3-exoplayer-hls` (Apache-2.0, owner approved 2026-11-29): HLS streams on Android and Google TV in the [playback module](playback-module.md), which ks-streamflix needs; writing an HLS player ourselves is not reasonable. Same version as ExoPlayer, one artifact and nothing else added to the dependency tree; release APKs grow by 64 KB (phone 3,179,844 → 3,245,380 bytes unsigned).
 - `ks-utility`, the suite's own generic utilities, is a dependency of this app: a git submodule at `ks-utility/`, pinned to a commit and included as a Gradle build (`com.ks:utility`). It is first-party and has no third-party dependencies. Generic helpers go there; application-specific code stays here. How it is wired: `ks-utility/specs/usage.md`.
