@@ -31,6 +31,19 @@ Goal: playback as smooth and responsive as the best desktop players (IINA is the
 faster (about 150 lost against 167 played at 2×, 460 at 4×, in 5 s), and `VlcSpeedIntegrationTest`
 fails; mono and stereo lose none. The same on the 1.11.3 source and with VLC 3.0.24's libVLC.
 
+- **No sound is missing.** The same 40 s files played at 2× and 4× into a file, downmixed to stereo
+  (VLC 3.0.24, same `scaletempo` and `simple_channel_mixer` as in the app): 20.0 s and 10.0 s of
+  output, no silent 10 ms window, loudness as for stereo. The cause as read from libVLC's log and
+  counters: `scaletempo` returns an empty block for some input blocks, the 5.1 downmixer after it
+  drops an empty block, and libVLC counts that as lost. Not heard by a person.
+- **Tried once, not solved:** nothing downmixes before time stretching. With
+  `--avcodec-options={downmix=stereo}` or `{request_channel_layout=stereo}`, `--stereo-mode=1`, or
+  a `remap` audio filter, `scaletempo` still receives 6 channels (AC-3 and AAC).
+- **Options (owner):** (a) accept it, as nothing is lost, and decide whether the test should count
+  only buffers that held sound; (b) take the sound through libVLC's audio callbacks and mix it in
+  the app (large: the app would own audio output); (c) build libVLC with a downmixer that passes
+  empty blocks (a libVLC build of our own to maintain). The test is unchanged.
+
 ## Measuring
 - `JAIPLAYER_PERF=1` makes the desktop app print, once a second, how many frames libVLC delivered, how many the window drew and the slowest draw (`FrameStats.kt`). It also turns on libVLC's statistics. Off and free otherwise.
 - `VlcSpeedIntegrationTest` plays `JAIPLAYER_TEST_MEDIA` (40 s or longer) at 1×, 2×, 2.5×, 3× and 4× and fails if time does not move at that speed, if any audio buffer is lost, or if fewer than 20 pictures a second are shown.

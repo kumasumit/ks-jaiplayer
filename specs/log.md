@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Smooth playback](smoothness.md): the 5.1 lost-buffer count at 2× and faster measured (no sound missing), one fix attempt not solved, options listed.
 * **Update**: [macOS playback](plan-macos-playback.md): start time and memory measured with the video layer on, off and 1.11.3 (no regression); memory breakdown and start timeline; the video layer's held frames fixed (about 115 MB at 4K); ranked list for the next release.
 * **Update**: [Android playback CPU](plan-android-cpu.md), [Progress](progress.md): VLC rerun at 1× on the Pixel, two more 4K and HDR rounds, TV stress run with balanced seeks, DTS on the TV.
 * **Update**: [Progress](progress.md), [macOS playback](plan-macos-playback.md), [Android playback CPU](plan-android-cpu.md), [Smooth playback](smoothness.md): the final DEV build (`15c62f7`) tested on the Mac, Pixel 11 and Lumio Google TV against VLC, IINA and MX Player; lost audio buffers with 5.1 sound at 2× and faster recorded as open (also in 1.11.3).
