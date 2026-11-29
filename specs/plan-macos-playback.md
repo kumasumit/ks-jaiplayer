@@ -182,5 +182,68 @@ window uncovered, on battery. No crash in any run.
   no green row on the 1080p HDR10 clip or on Sintel. Escape leaves the video for the home screen.
   A text track switched on during playback appeared a few seconds later.
 
+## Start time and memory (2026-11-29, before the release)
+
+Same Mac, same files (1080p60 H.264, 4K23.976 HEVC 10-bit), same method for the video layer on, off
+(`JAIPLAYER_VIDEO_LAYER=0`) and production 1.11.3: time from process start to the first picture
+(`JAIPLAYER_PERF` marks) and `footprint` 60 s after launch, settings restored before every launch,
+1280×748 window. Medians of three runs, `15c62f7` DEV build. The earlier slower figures came from
+other files and another method; **no regression against 1.11.3 shows here**.
+
+| | Layer on | Layer off | 1.11.3 |
+|---|---|---|---|
+| First picture, 1080p60 | 0.89 s | 0.95 s | 1.15 s |
+| First picture, 4K | 1.13 s | 0.94 s | 1.34 s |
+| Memory, 1080p60 | 477 MB | 503 MB | 774 MB |
+| Memory, 4K | 695 MB | 677 MB | 878 MB |
+
+The 4K gap between layer on and off is in the time before the app's `main`, which varies with the
+disk cache and run order (0.21–0.41 s); from `main` to the first picture both take 0.71–0.74 s.
+
+**Memory with the layer on, before the fix below** (`footprint` categories, one run; MB):
+
+| | Home screen | 1080p60 | 4K |
+|---|---|---|---|
+| IOSurface (window and video buffers) | 102 | 112 | 319 |
+| Other graphics (unmapped, owned) | 39 | 90 | 102 |
+| IOAccelerator (graphics) | 32 | 36 | 37 |
+| libVLC and other native (`malloc`) | 63 | 85 | 121 |
+| Java runtime's anonymous memory | 79 | 54 | 57 |
+| Mapped files | 33 | 33 | 33 |
+| Total | 362 | 437 | 701 |
+
+- **Java (Native Memory Tracking, committed, not all resident; home / 1080p / 4K):** heap 260 / 54 /
+  54, thread stacks 87 / 93 / 93, garbage collector 61 / 54 / 54, class-data archive 39, metaspace
+  17 / 19 / 19, code cache 10 / 14 / 15; total 482 / 283 / 286 MB.
+- **VideoToolbox** decodes both files (`CVPN`, `CVPP` frames; decoder surfaces belong to
+  `VTDecoderXPCService`, outside the app's footprint).
+- **The frame path is idle with the layer on:** its three frame buffers are never allocated (its
+  callbacks are not installed) and no video textures are made.
+- **Cause found:** the layer held eight frames (8 × 23.8 MB at 4K). **Fixed:** a frame is let go once
+  the layer has it. Three runs each, same local release build with only the helper changed: 4K 628 →
+  512 MB, 1080p 424 → 428 MB (no change); same frames shown, 0–1 skipped in both.
+
+**Start timeline, cold launch with a file** (fixed build built locally, medians of six runs;
+1080p60 / 4K, ms from process start): `main` 440 / 322, libVLC ready 562 / 444, window composed
+939 / 808, media opened 940 / 808, media started 972 / 837, first picture 1066 / 972. From start of
+playback to the first picture (libVLC's read-ahead and the decoder): 94 / 138 ms.
+
+- **Plugin cache:** valid; 37 of 194 plugins are loaded at launch. 1.11.3 loads all 293, so it
+  rescans them, and its libVLC is ready about 0.6 s later.
+
+**For the next release, ranked** (nothing here is built):
+
+| # | Change | Expected saving, and how it is known |
+|---|---|---|
+| 1 | Window graphics buffers: see-through blending only while video shows (home screen holds 85–102 MB of IOSurface) | About 34 MB at the home screen: layer on 364 MB against off 330 MB, one run each |
+| 2 | Open the file while the window is still being composed | Up to about 90–140 ms to the first picture; read from the timeline, not tried |
+| 3 | Explain the 40–60 MB of other graphics memory added during playback | Unknown |
+| 4 | Shorter start of the Java runtime (0.27–0.96 s before `main`, the largest and most variable step) | Unknown; a class-data archive is already used, and turning it off could not be measured (the app's own option wins) |
+| – | Serial garbage collector | None: 45 MB **more** at 4K (two runs) |
+| – | Small initial heap and tight free ratios | None shown: 506 against 514 MB (two runs) |
+| – | Read-ahead for local files at 100 ms | None: first picture and memory unchanged (three runs) |
+| – | Starting libVLC in parallel with the window | None: it already loads on its own thread and is ready before the window |
+| – | Frame pool size | None left: the layer keeps only frames in flight; the frame path needs its three |
+
 ## Left for later
 - 4K 10-bit with subtitles needs about 1.6 GB of memory and twice the CPU of hardware decoding, because subtitles force software decoding. Drawing subtitles in the app over hardware-decoded frames would remove that, and is a larger change.
