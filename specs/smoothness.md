@@ -27,6 +27,10 @@ Goal: playback as smooth and responsive as the best desktop players (IINA is the
 - The speed menu has a fine control at the top (− and + move by 0.05× and keep the menu open, so any speed such as 1.35× can be set) and the usual speeds below: 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4. The keys `[` and `]` (and the remote) step through the usual speeds.
 - Sound keeps its pitch (libVLC's time stretching, Media3's Sonic). The speed carries over from one episode to the next.
 
+**Open (2026-11-29):** with 5.1 sound (AC-3 and AAC), libVLC reports lost audio buffers at 2× and
+faster (about 150 lost against 167 played at 2×, 460 at 4×, in 5 s), and `VlcSpeedIntegrationTest`
+fails; mono and stereo lose none. The same on the 1.11.3 source and with VLC 3.0.24's libVLC.
+
 ## Measuring
 - `JAIPLAYER_PERF=1` makes the desktop app print, once a second, how many frames libVLC delivered, how many the window drew and the slowest draw (`FrameStats.kt`). It also turns on libVLC's statistics. Off and free otherwise.
 - `VlcSpeedIntegrationTest` plays `JAIPLAYER_TEST_MEDIA` (40 s or longer) at 1×, 2×, 2.5×, 3× and 4× and fails if time does not move at that speed, if any audio buffer is lost, or if fewer than 20 pictures a second are shown.

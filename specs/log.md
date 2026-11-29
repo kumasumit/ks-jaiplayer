@@ -1,5 +1,6 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md), [macOS playback](plan-macos-playback.md), [Android playback CPU](plan-android-cpu.md), [Smooth playback](smoothness.md): the final DEV build (`15c62f7`) tested on the Mac, Pixel 11 and Lumio Google TV against VLC, IINA and MX Player; lost audio buffers with 5.1 sound at 2× and faster recorded as open (also in 1.11.3).
 * **Update**: [Progress](progress.md), [macOS playback](plan-macos-playback.md): green strip fixed (only the visible picture is drawn or shown); Picture-in-Picture held back from 1.12.0 (picture misplaced in the PiP window on macOS); phone PiP and the TV checked.
 * **Update**: [macOS playback](plan-macos-playback.md), [Smooth playback](smoothness.md), [Module layout](module-layout.md), [Progress](progress.md): the macOS native video layer (route A) built: AVSampleBufferDisplayLayer under the window, HDR metadata from MP4 and Matroska, frames skipped above the display rate, frame-shader fallback; measured.
 * **Update**: [Playback plan](plan-playback.md), [macOS playback](plan-macos-playback.md), [Progress](progress.md): Gate 3 go, the owner approved route A of the native video layer trial for the full macOS implementation.

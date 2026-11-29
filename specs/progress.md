@@ -7,7 +7,7 @@ tags: [plan, progress, checkpoint]
 
 # Progress
 
-Updated 2026-11-28. KS JaiPlayer is the suite's active app ([KS-Suite progress](https://github.com/kumasumit/ks-suite/blob/main/specs/progress.md)).
+Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](https://github.com/kumasumit/ks-suite/blob/main/specs/progress.md)).
 
 - **Phase:** 1.12.0 on `dev`; DEV builds, then the release pull request and the owner's test.
 - **Production:** v1.11.3 (phone, Google TV, macOS), `windows-v1.8.0`. **ks-utility:** v0.19.0.
@@ -28,7 +28,8 @@ Updated 2026-11-28. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **Defect found: green strip at the bottom of the picture on macOS** (layer on and off). 1080p HDR10 (decoded 1920×1088): about 9 screen rows green in this build, none in 1.11.3 with the same file, so new in 1.12.0 (first seen after the 10-bit P010 change; not traced). Sintel 1920×834: about 20 rows, also in 1.11.3. VLC shows none. **Fixed on `dev` (2026-11-29):** libVLC's format callback gives the decoder's buffer size; the visible size sits in the same `video_format_t`. The frame path draws only the picture, and the native layer's pixel buffers are the picture, with the padding as extended pixels. Mac, layer on and off: no green rows on either file (1080 of 1088 and 818 of 834 lines). Windows shares the frame path, unchecked by hand.
 - **Testing stopped here (2026-11-29, owner):** last tested build is run 46205472817 (`2ef6874`): 10 Mac launches, HDR screenshots and the Pixel 11 checks done; the Google TV, the comparison with VLC and MX Player and the stress test were not run on it; menu quit unchecked. Owner's decisions: Picture-in-Picture goes into 1.12.0, and the Opus session finishes HDR, Picture-in-Picture and the green-strip fix and makes the final DEV build. No testing, DEV build or code push from the testing session meanwhile. A green-strip fix drafted by the testing session (77 of 78 desktop tests passed; one equalizer audio test failed, not investigated) was handed over uncommitted.
 - **Picture-in-Picture: not in 1.12.0 (owner, 2026-11-29).** On macOS it opens, plays and its buttons drive the player, but the picture inside the PiP window is shifted with a grey strip, unsolved after about 20 attempts; the work and findings are kept outside the repository for the next release. Checked meanwhile: the phone's own PiP on the Pixel 11 (enters on Home, keeps playing, pause and play, back to full screen) and the Lumio TV (plays; Home pauses; no PiP by design; DEV `2ef6874` installed for that).
-- **Next action:** wait for the final DEV build; then test it on the Pixel 11, the Lumio Google TV (adb `192.168.1.7:5555`) and the Mac: installed size, CPU, memory and start time against VLC and MX Player; HDR and the green strip; Dolby 5.1; the stress test. Record in specs, update PR #6, report for the owner's manual test.
+- **Final DEV build tested (2026-11-29):** run [46211735737](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46211735737) (`15c62f7`), APKs signed by the DEV key. Desktop: 77 of 78 tests with the bundled libVLC pass (equalizer included); the speed test fails on 5.1 sound, as on 1.11.3 ([Smooth playback](smoothness.md)). Mac, Pixel 11 and Lumio TV: results in [macOS playback](plan-macos-playback.md) and [Android playback](plan-android-cpu.md). Not covered: Windows by hand, the TV's HDR panel mode, a TV stress run with balanced seeks, a stress or repeated-launch run on the Mac, valid VLC runs on the Pixel for 4K.
+- **Next action:** the owner's manual test of this build and the decision on the open points (5.1 at 2× and faster; Mac start time and 4K memory); approval in the release pull request.
 
 ## Completion criteria
 

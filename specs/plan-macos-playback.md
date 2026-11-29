@@ -156,5 +156,31 @@ Owner-approved feasibility trial: show video without the app copying, converting
 
 **Windows:** what carries over is the flag, the see-through hole in Compose, reading colours and HDR metadata, and the step script. The native part does not: a D3D11 swap chain under the window (`SetColorSpace1` and `SetHDRMetaData` for HDR10, or DirectComposition) plays A's role. libVLC 3's own direct3d11 output in a child window would play C's, and on Windows that one can send HDR.
 
+## Final DEV build on this Mac (`15c62f7`)
+
+Run [46211735737](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46211735737),
+2026-11-29, arm64, video layer on, against VLC 3.0.24 and IINA 1.5.1, method as below, two runs each,
+window uncovered, on battery. No crash in any run.
+
+| File | Player | App | Whole Mac | GPU | Memory | Start |
+|---|---|---|---|---|---|---|
+| 1080p60 H.264 | JaiPlayer | 18 % | 110 % | 10 % | 467 MB | 1.5 s |
+| | VLC | 13 % | 91 % | 4 % | 205 MB | 1.2 s |
+| | IINA | 28 % | 137 % | 61 % | 634 MB | 0.8 s |
+| 4K 10-bit | JaiPlayer | 22 % | 99 % | 7 % | 661 MB | 1.2 s |
+| | VLC | 12 % | 84 % | 5 % | 184 MB | 1.2 s |
+| | IINA | 17 % | 91 % | 37 % | 1020 MB | 0.7 s |
+| 4K60 HDR10 | JaiPlayer | 36 % | 99 % | 8 % | 642 MB | 1.3 s |
+| | VLC | 17 % | 75 % | 12 % | 196 MB | 1.2 s |
+| | IINA | 33 % | 102 % | 72 % | 1072 MB | 0.7 s |
+
+- **Open:** start 1.1–1.6 s and about 650 MB at 4K, against 0.82–0.85 s and 514 MB measured for
+  `fe14942` (frame path). Not measured side by side, so a regression is possible but not shown.
+- **Installed (disk use):** JaiPlayer DEV 195 MB, production 1.11.3 229 MB, VLC 147 MB, IINA 196 MB.
+- **By hand, layer on and off:** player buttons, speed, subtitle and audio-effects menus, seek, full
+  screen and back, resize, and Quit from the menu work; text (SRT) and image (PGS) subtitles show;
+  no green row on the 1080p HDR10 clip or on Sintel. Escape leaves the video for the home screen.
+  A text track switched on during playback appeared a few seconds later.
+
 ## Left for later
 - 4K 10-bit with subtitles needs about 1.6 GB of memory and twice the CPU of hardware decoding, because subtitles force software decoding. Drawing subtitles in the app over hardware-decoded frames would remove that, and is a larger change.
