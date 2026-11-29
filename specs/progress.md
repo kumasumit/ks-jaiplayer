@@ -38,6 +38,9 @@ Updated 2026-11-29. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **macOS is Apple Silicon only (owner, 2026-11-29)** from the next release ([per-platform plan](plan-per-platform.md)). **At that release:** its notes say macOS needs Apple Silicon and 1.13.0 is the last Intel version (the shared workflow writes the notes, so add the sentence to the published release).
 - **Windows is a beta (owner, 2026-11-29, KS-Suite release cycle, "Windows releases as beta")** from the next release: accepted on CI evidence (tests pass; the msi installs, starts and uninstalls on the runner; ks-utility's check does not uninstall yet, reported to ks-utility) and labelled **Beta** in that release's notes (added to the published release, which the shared workflow writes). Mac, Android and Google TV stay on the owner's hand test. Past releases are not changed.
 - **Open:** Windows: the owner's hands-on test on a real Windows machine; Windows stays beta until it passes.
+- **Budgets, step 1 (2026-11-29, [figures and methods](budgets.json); no code changed for it):** files, v1.13.0 → DEV `0fc0b2a`: APK 3.26 MB (both), macOS dmg 85.9 → 83.5 MB, msi 82.4 MB. Pixel 11: cold start 118 ms, sound after opening a 1080p file 351 ms, CPU idle 0.2 % and playing 24.0 % of one core. Lumio TV: 539 ms, 844 ms, 0.2 %, 17.8 %. Against the proposed budgets only playback CPU misses (15 %). Mac timings pending.
+- **DEV loop times (2026-11-29):** CI DEV build 8.3 min in all, every file downloadable after about 5.3 min (slowest job Windows 4.9 min); install of a downloaded CI build 5 s on the Pixel and TV; first install on the Mac with download 35–46 s.
+- **TV screen sizes (2026-11-29, the owner's request relayed by StreamFlix):** home, settings, player controls and audio effects on the 43, 50, 65 and 75 inch emulators (all 960×540 dp; large text on one): nothing cut off for good, no crash. Real TVs of those sizes and Hindi not checked.
 - **Next action:** none until the owner names new work.
 
 ## Test files on devices
@@ -47,8 +50,9 @@ is going on. **Delete nothing** from the Mac, Pixel or TV until the owner says d
 is complete; then delete only the files listed here. A file that was on a device before the tests, or
 is not listed, stays; when unsure, ask. Add every file a test creates or pushes, when it does so.
 
-**Pixel 11 and Lumio TV:** no JaiPlayer test file on them (checked 2026-11-29; the ones pushed
-earlier under `/sdcard/Movies` were removed before this rule).
+**Pixel 11 and Lumio TV:** `/sdcard/Movies/ksbudget/sintel-1080p-2min.mkv` on both (added
+2026-11-29, for the budget measurements). Files pushed earlier under `/sdcard/Movies` were removed
+before this rule.
 
 **Mac** (169 files, checked 2026-11-29; the date is the file's). `S-<id>` is the temporary folder of
 the Claude session `<id>` (`/private/tmp/claude-501/<project>/<id>.../scratchpad`): a restart or
@@ -78,6 +82,7 @@ logs and screenshots in the session folders are not test files.
 | `S-f3461f0c/rc2` | 2026-11-29 | sub_image.mkv, sub_text.mkv |
 | `S-f3461f0c/speed` | 2026-11-29 | d_aac_1.wav, d_aac_2.wav, d_aac_4.wav, d_ac3_1.wav, d_ac3_2.wav, d_ac3_4.wav, d_ac3_stereo_1.wav, d_ac3_stereo_2.wav, d_ac3_stereo_4.wav, o_aac_1.wav, o_aac_2.wav, o_aac_4.wav, o_ac3_1.wav, o_ac3_2.wav, o_ac3_4.wav, o_ac3_stereo_1.wav, o_ac3_stereo_2.wav, o_ac3_stereo_4.wav, t.wav |
 | `S-f3461f0c/v113` | 2026-11-29 | hd10min.mp4 |
+| `S-f3461f0c/budgets` | 2026-11-29 | sintel-1080p-2min.mkv (a copy of Sintel-ac3+aac-2min.mkv) |
 | `~/Downloads/ks-jaiplayer-dev-fe14942/dev-android` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-android.aab, ks-jaiplayer-dev-1.12.0-dev+fe14942-android.apk, ks-jaiplayer-dev-1.12.0-dev+fe14942-google-tv.aab, ks-jaiplayer-dev-1.12.0-dev+fe14942-google-tv.apk |
 | `~/Downloads/ks-jaiplayer-dev-fe14942/dev-macos-arm64` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-macos-arm64.dmg |
 | `~/Downloads/ks-jaiplayer-dev-fe14942/dev-macos-x64` | 2026-11-28 | ks-jaiplayer-dev-1.12.0-dev+fe14942-macos-x64.dmg |
