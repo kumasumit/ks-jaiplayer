@@ -232,6 +232,20 @@ abstract class CheckBuiltVersion : DefaultTask() {
     @get:Internal abstract val appImage: ConfigurableFileCollection
     @get:Internal abstract val androidSdk: DirectoryProperty
 
+    private companion object {
+        /** PowerShell that prints an msi's ProductVersion (§ stands for the dollar sign). */
+        val MSI_VERSION_SCRIPT = """
+param([string]§Msi)
+§ErrorActionPreference = 'Stop'
+§installer = New-Object -ComObject WindowsInstaller.Installer
+§db = §installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', §null, §installer, @(§Msi, 0))
+§view = §db.GetType().InvokeMember('OpenView', 'InvokeMethod', §null, §db, @("SELECT Value FROM Property WHERE Property='ProductVersion'"))
+§view.GetType().InvokeMember('Execute', 'InvokeMethod', §null, §view, §null) | Out-Null
+§record = §view.GetType().InvokeMember('Fetch', 'InvokeMethod', §null, §view, §null)
+§record.GetType().InvokeMember('StringData', 'GetProperty', §null, §record, @(1))
+""".trimIndent()
+    }
+
     private fun run(vararg command: String): String {
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()
         val out = process.inputStream.bufferedReader().readText()
@@ -284,13 +298,9 @@ abstract class CheckBuiltVersion : DefaultTask() {
                 }
             }
             "msi" -> {
-                val script = "\$i = New-Object -ComObject WindowsInstaller.Installer; " +
-                    "\$db = \$i.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', \$null, \$i, @('${file.absolutePath}', 0)); " +
-                    "\$v = \$db.GetType().InvokeMember('OpenView', 'InvokeMethod', \$null, \$db, @(\"SELECT Value FROM Property WHERE Property='ProductVersion'\")); " +
-                    "\$v.GetType().InvokeMember('Execute', 'InvokeMethod', \$null, \$v, \$null); " +
-                    "\$r = \$v.GetType().InvokeMember('Fetch', 'InvokeMethod', \$null, \$v, \$null); " +
-                    "\$r.GetType().InvokeMember('StringData', 'GetProperty', \$null, \$r, 1)"
-                see("${file.name} ProductVersion", run("powershell", "-NoProfile", "-NonInteractive", "-Command", script).trim().lines().last().trim(), numbers)
+                // As a script file: Windows mangles the quotes of a script given on the command line.
+                val script = temporaryDir.resolve("msi-version.ps1").apply { writeText(MSI_VERSION_SCRIPT.replace('§', '$')) }
+                see("${file.name} ProductVersion", run("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.path, file.absolutePath).trim().lines().last().trim(), numbers)
                 see("${file.name} app version", appImage.files.firstNotNullOfOrNull(::appVersionIn))
             }
         }
