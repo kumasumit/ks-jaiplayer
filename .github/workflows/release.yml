@@ -27,15 +27,17 @@ on:
 permissions:
   contents: read
 
+# A newer DEV build of the same platform replaces the one still running; a tag release and a
+# production rehearsal are never cancelled.
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: release-${{ github.ref }}-${{ inputs.platform || 'all' }}-${{ inputs.production-commit && 'rehearsal' || 'dev' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && !inputs.production-commit }}
 
 jobs:
   release:
     # @main is always ks-utility's newest release. @dev only while a DEV build tries ks-utility's
     # unreleased dev (ks-suite-check refuses @dev in a tag release).
-    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@dev
     permissions:
       contents: write
       id-token: write
@@ -53,4 +55,12 @@ jobs:
       windows-module: ":desktop:windows"
       test-tasks: ":shared:desktopTest :shared:playback:desktopTest :shared:check"
       desktop-test-tasks: ":shared:desktopTest :shared:playback:desktopTest"
+      # DEV builds only, while @dev (ks-utility's faster DEV builds): remove both before @main.
+      # The pinned downloads kept between runs; each is checked by SHA-256 on every use.
+      native-cache-paths: |
+        build/vlc-download
+        build/ffmpeg-download
+      native-cache-files: |
+        gradle/bundled-vlc.gradle.kts
+        shared/ffmpeg/build-ffmpeg.sh
     secrets: inherit
