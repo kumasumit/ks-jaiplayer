@@ -30,6 +30,8 @@ if (gradle.parent == null) {
     includeBuild("ks-utility/kotlin")
 
     include(":shared")
+    // The Samsung Tizen and LG webOS apps (Kotlin/JS).
+    include(":shared:tv-web")
     include(":desktop:mac", ":desktop:windows")
     // A sample third-party plugin for the desktop apps; never part of an installer.
     include(":desktop:plugin-sample")

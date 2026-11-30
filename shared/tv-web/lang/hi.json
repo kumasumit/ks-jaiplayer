@@ -1,0 +1,18 @@
+{
+  "tv.browse": "फ़ाइलें देखें",
+  "tv.openLink": "नेटवर्क लिंक चलाएं",
+  "tv.continue": "देखना जारी रखें",
+  "tv.storage": "TV स्टोरेज",
+  "tv.usb": "USB ड्राइव {name}",
+  "tv.videos": "वीडियो",
+  "tv.music": "संगीत",
+  "tv.downloads": "डाउनलोड",
+  "tv.link.video": "वीडियो लिंक (http या https)",
+  "tv.link.subtitle": "सबटाइटल लिंक, .srt या .vtt (वैकल्पिक)",
+  "tv.link.bad": "ऐसा लिंक डालें जो http:// या https:// से शुरू होता हो।",
+  "tv.noFiles": "यह TV ऐप को अपनी फ़ाइलें या USB ड्राइव खोलने नहीं देता। इसके बजाय कोई नेटवर्क लिंक चलाएं।",
+  "tv.subtitleFile": "फ़ाइल: {name}",
+  "tv.subtitleBad": "सबटाइटल फ़ाइल पढ़ी नहीं जा सकी।",
+  "tv.loading": "खुल रहा है…",
+  "tv.beta": "बीटा"
+}

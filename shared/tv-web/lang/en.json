@@ -1,0 +1,18 @@
+{
+  "tv.browse": "Browse files",
+  "tv.openLink": "Play a network link",
+  "tv.continue": "Continue watching",
+  "tv.storage": "TV storage",
+  "tv.usb": "USB drive {name}",
+  "tv.videos": "Videos",
+  "tv.music": "Music",
+  "tv.downloads": "Downloads",
+  "tv.link.video": "Video link (http or https)",
+  "tv.link.subtitle": "Subtitle link, .srt or .vtt (optional)",
+  "tv.link.bad": "Enter a link that starts with http:// or https://.",
+  "tv.noFiles": "This TV does not let the app open its files or USB drives. Play a network link instead.",
+  "tv.subtitleFile": "File: {name}",
+  "tv.subtitleBad": "The subtitle file could not be read.",
+  "tv.loading": "Opening…",
+  "tv.beta": "Beta"
+}
