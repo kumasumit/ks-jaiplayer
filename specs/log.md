@@ -1,5 +1,6 @@
 # 2026-11-30
 
+* **Update**: [Progress](progress.md): checkpoint at the end of phase 1, with the open items and next action for phase 2.
 * **Update**: [Progress](progress.md) and the benchmarks data: 1.14.0 released on every platform and verified.
 * **Update**: [Progress](progress.md) and [The fast DEV loop](dev-loop.md): ks-utility `v0.22.0`, release caller back at `@main`.
 * **Update**: [Progress](progress.md): first device results of DEV 1.14.0.
