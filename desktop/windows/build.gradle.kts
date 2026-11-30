@@ -17,7 +17,7 @@ dependencies {
 }
 
 // libVLC and its LGPL plugins go into the installer (build/vlc-resources).
-apply(from = rootProject.file("gradle/bundled-vlc.gradle.kts"))
+apply(from = rootProject.file("ks-utility/kotlin/playback-engine/bundled-vlc.gradle.kts"))
 
 // The MSI version needs MAJOR >= 1; untagged development builds package as 1.0.0.
 val versionName = (rootProject.extra["appVersionName.windows"] as String).substringBefore('-')

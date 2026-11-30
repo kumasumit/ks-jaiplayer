@@ -1,6 +1,6 @@
 package com.ks.jaiplayer.desktop
 
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.naturalNameOrder
 import com.ks.jaiplayer.settings.SettingsStore
 import java.io.File

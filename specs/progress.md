@@ -9,7 +9,7 @@ tags: [plan, progress, checkpoint]
 
 Updated 2026-11-30. KS JaiPlayer is the suite's active app ([KS-Suite progress](https://github.com/kumasumit/ks-suite/blob/main/specs/progress.md)).
 
-- **Phase:** **1.13.1 released**; no work in progress.
+- **Phase:** moving to ks-utility's playback engine and shared player screen; DEV build for the owner's test.
 - **Production:** v1.13.1 (all platforms; Windows Beta). **Playback module:** `playback-v1.0.0`, the same commit. **ks-utility:** v0.21.0.
 - **Class:** C, confirmed ([Audit](plan-standards.md)).
 - **In 1.13.0 (2026-11-29):** the [playback contract](playback-contract.md) (pinned https on Android, Google TV and, through a loopback proxy, desktop; error codes; capability report), Picture-in-Picture on macOS, web links in the Mac and Windows apps. Performance: three macOS trials, none kept; Android 4× closed.
@@ -35,6 +35,7 @@ Updated 2026-11-30. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **1.13.1 released (2026-11-30)** for all platforms (Windows Beta), approved by the owner for commit `c06ee64` ([pull request 10](https://github.com/kumasumit/ks-jaiplayer/pull/10); no per-item hand-test results recorded): [v1.13.1](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.1), run 46372936527, ks-utility v0.21.0. Checked: `SHA256SUMS` and the attestations of the 6 files (signer ks-utility), published as latest; the release run's own verify jobs passed. The release notes say Windows is Beta and macOS needs Apple Silicon. Not checked: an update from 1.13.0 by hand.
 - **Task, not built (owner via the suite, 2026-11-29):** one script that measures the Pixel, TV and Mac in parallel and writes the results table; install test builds fully compiled from the start (`cmd package compile -m speed -f`), old and new alike ([method](plan-android-cpu.md#method)).
 - **DEV builds (2026-11-29):** faster loop ([The fast DEV loop](dev-loop.md)). Since 2026-11-30 the pin is on ks-utility v0.21.0 and the release caller back at `@main`; from that version an Intel build sees no newer version in an Apple-silicon-only release (installed 1.13.0 and earlier still say it has no installer). Local phone and TV installs wait for the owner's DEV signing file.
+- **On ks-utility's engine and player screen (2026-11-30, on `dev`, not released):** `:shared:playback`, `:shared:ffmpeg` and the app's `PlayerScreen`, audio-effects panel and track menus are gone; the app uses `playback-engine` and `playback-ui` from the `ks-utility` pin (a `dev` commit, `1b91319`, with the release caller at `@dev`; both go back to a tag and `@main` before the release). New for the viewer: resume or start over (asked from 30 s in), the Sound panel (earlier effect choices carry over), the 0.25, 0.5 and 1 to 4× speeds, Skip intro from named chapters on the desktop, the next-episode card, and on the TV a video pauses at once on Home. Checked: desktop tests, Android and TV release builds; Google TV emulator: folder playback, next episode, Sound panel, resume, pause on Home. Specs that still describe the old modules and screen are the orchestrator's to update.
 - **Playback engine frozen here (2026-11-29, the owner via the suite):** it moves to ks-utility as `playback-engine`; no changes in `shared/playback` or `shared/ffmpeg`. A playback bug is reproduced here; an engine cause goes to ks-utility with steps, device, file and logs, and its fix is tried in a DEV build; app causes are fixed here. Engine items above that are open are ks-utility's. JaiPlayer switches after StreamFlix's phase 1 release, with a DEV retest and the owner's approval.
 - **Player screen frozen here (2026-11-30, the owner via the suite):** `PlayerScreen` (`shared/src/commonMain/kotlin/com/ks/jaiplayer/ui/PlayerScreen.kt`) and its controls move with their history to ks-utility as `playback-ui` ([KS-Suite plan](https://github.com/kumasumit/ks-suite/blob/main/specs/plan-playback-ui.md), commit 1e3862b); no changes to the screen here, a fix to it goes to ks-utility. JaiPlayer moves after Streamflix and then adds Skip intro (from the file's chapters and from the viewer's own skips) and Next and Previous episode from the folder's episode order (U4). Nothing else to do until then.
 - **Samsung Tizen and LG webOS: withdrawn (owner, 2026-11-30, via the suite; KS-Suite `8c3fe14`).** TV builds are Google TV only. The unreleased web app (`1a32b87`, `3a3688d`, `99b1042`) was reverted on `dev`; it stays in the history. No TV package was released and the feasibility work is closed. The downloaded TV tools were moved to the Mac's Trash.
@@ -44,7 +45,7 @@ Updated 2026-11-30. KS JaiPlayer is the suite's active app ([KS-Suite progress](
 - **Budgets, step 1 (2026-11-29, [figures and methods](budgets.json); no code changed for it):** files, v1.13.0 → DEV `0fc0b2a`: APK 3.26 MB (both), macOS dmg 85.9 → 83.5 MB, msi 82.4 MB. Pixel 11: cold start 118 ms, sound after opening a 1080p file 351 ms, CPU idle 0.2 % and playing 24.0 % of one core. Lumio TV: 539 ms, 844 ms, 0.2 %, 17.8 %. Mac: cold start 1.0 s, first frame 1.29 s (five runs 0.9–3.2 s; load rose during the run), CPU idle 1.1 % and playing 10.9 % (video decoder 3.7 % apart). Against the proposed budgets: playback CPU misses on the Pixel and TV (15 %); on the Mac first frame (1 s) and, narrowly, idle CPU (1 %).
 - **DEV loop times (2026-11-29):** CI DEV build 8.3 min in all, every file downloadable after about 5.3 min (slowest job Windows 4.9 min); install of a downloaded CI build 5 s on the Pixel and TV; first install on the Mac with download 35–46 s.
 - **TV screen sizes (2026-11-29, the owner's request relayed by StreamFlix):** home, settings, player controls and audio effects on the 43, 50, 65 and 75 inch emulators (all 960×540 dp; large text on one): nothing cut off for good, no crash. Real TVs of those sizes and Hindi not checked.
-- **Next action:** none until the owner names new work.
+- **Next action:** the owner's test of the DEV build; then ks-utility's tag and the release, with the owner's approval.
 
 ## Test files on devices
 
@@ -93,6 +94,8 @@ logs and screenshots in the session folders are not test files.
 | `~/Downloads/ks-test-films` | 2026-11-28 | Sintel-ac3+aac-2min.mkv, Sintel-eac3.mkv, Sintel.2010.1080p.mkv, Sintel.2010.1080p.mkv.md5, jellyfin-1080p-hdr10-10M.mp4, jellyfin-4k-hdr10-40M.mp4 |
 | `S-f3461f0c/tvweb-check/web` | 2026-11-30 | Clip.mp4, Clip.srt (generated for the TV web app's browser check) |
 | `S-f3461f0c/tvrun/web` | 2026-11-30 | Clip.mp4, Clip.srt (generated, 4 min, for the Chrome 130 check) |
+| `S-f3461f0c/ui` | 2026-11-30 | Show S01E01.mkv, Show S01E02.mkv (generated, 4 min, chapters), s.srt; screenshots |
+| TV emulator `ks-tv-36`, `/sdcard/Movies/kspb` | 2026-11-30 | the two files above |
 
 ## Completion criteria
 

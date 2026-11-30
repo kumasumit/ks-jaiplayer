@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
-import com.ks.jaiplayer.player.PlaybackStatus
+import com.ks.utility.playbackengine.player.PlaybackStatus
 import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.MenuEntry
 import com.ks.jaiplayer.plugin.MenuGroup

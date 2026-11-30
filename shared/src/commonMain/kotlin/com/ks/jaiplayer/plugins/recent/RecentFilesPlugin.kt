@@ -29,7 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.MenuEntry
 import com.ks.jaiplayer.plugin.MenuGroup

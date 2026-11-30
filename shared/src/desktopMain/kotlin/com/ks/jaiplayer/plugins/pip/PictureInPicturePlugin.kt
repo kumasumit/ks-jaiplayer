@@ -7,13 +7,13 @@ import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.MenuEntry
 import com.ks.jaiplayer.plugin.MenuGroup
 import com.ks.jaiplayer.plugin.PluginContext
-import com.ks.jaiplayer.player.PlayerEngine
+import com.ks.utility.playbackengine.player.PlayerEngine
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.player_exit_picture_in_picture
 import com.ks.jaiplayer.resources.player_picture_in_picture
-import com.ks.jaiplayer.ui.ControlButton
+import com.ks.utility.playbackui.ui.PlayerControlButton
 import com.ks.jaiplayer.ui.JaiIcons
-import com.ks.jaiplayer.vlc.PictureInPicture
+import com.ks.utility.playbackengine.vlc.PictureInPicture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,7 +36,7 @@ class PictureInPicturePlugin(private val pip: PictureInPicture) : JaiPlugin {
             engine.state.collect { pip.playback(it.positionMs, it.durationMs, it.isPlaying, it.speed) }
         }
         context.addControl(ControlSlot.End) { state ->
-            if (state.hasVideo) ControlButton(JaiIcons.PictureInPicture, label(), onClick = pip::toggle)
+            if (state.hasVideo) PlayerControlButton(JaiIcons.PictureInPicture, label(), pip::toggle)
         }
         context.addMenuEntry(MenuGroup.Playback, MenuEntry(
             label = { label() },

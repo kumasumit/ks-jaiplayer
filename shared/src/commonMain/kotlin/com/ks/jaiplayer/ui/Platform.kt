@@ -2,8 +2,8 @@ package com.ks.jaiplayer.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlayerEngine
+import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.utility.playbackengine.player.PlayerEngine
 import org.jetbrains.compose.resources.StringResource
 
 /** Which kind of device the interface is laid out for. */

@@ -1,6 +1,6 @@
 package com.ks.jaiplayer.plugins.recent
 
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.settings.SettingsStore
 
 /** The recently played files, newest first, kept in the app's settings. */

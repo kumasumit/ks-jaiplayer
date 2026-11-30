@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.naturalNameOrder
 import com.ks.jaiplayer.ui.MediaFolder
 import com.ks.jaiplayer.ui.MediaLibrary

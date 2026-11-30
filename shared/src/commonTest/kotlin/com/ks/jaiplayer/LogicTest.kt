@@ -1,16 +1,13 @@
 package com.ks.jaiplayer
 
-import androidx.compose.ui.input.key.Key
 import com.ks.jaiplayer.plugins.recent.RecentFiles
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlayerAction
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.formatPlaybackTime
 import com.ks.jaiplayer.settings.LanguageChoice
 import com.ks.jaiplayer.settings.MemorySettingsStore
 import com.ks.jaiplayer.settings.languageChoice
 import com.ks.jaiplayer.settings.resolveLanguage
 import com.ks.jaiplayer.settings.setLanguageChoice
-import com.ks.jaiplayer.ui.actionForKey
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -81,26 +78,7 @@ class LanguageTest {
     }
 }
 
-class KeysTest {
-    @Test fun desktopKeysAndRemoteDoTheSame() {
-        assertEquals(PlayerAction.TogglePlay, actionForKey(Key.Spacebar))
-        assertEquals(PlayerAction.TogglePlay, actionForKey(Key.DirectionCenter))
-        assertEquals(PlayerAction.SeekBack, actionForKey(Key.DirectionLeft))
-        assertEquals(PlayerAction.SeekForwardLong, actionForKey(Key.DirectionRight, shift = true))
-        assertEquals(PlayerAction.VolumeUp, actionForKey(Key.DirectionUp))
-        assertEquals(PlayerAction.ToggleFullScreen, actionForKey(Key.F))
-        assertEquals(PlayerAction.Back, actionForKey(Key.Escape))
-        assertEquals(PlayerAction.Back, actionForKey(Key.Back))
-        assertNull(actionForKey(Key.Q))
-    }
-
-    @Test fun onTvTheShownControlsTakeTheArrows() {
-        assertNull(actionForKey(Key.DirectionLeft, tvControlsShown = true))
-        assertNull(actionForKey(Key.DirectionCenter, tvControlsShown = true))
-        assertEquals(PlayerAction.TogglePlay, actionForKey(Key.MediaPlayPause, tvControlsShown = true))
-        assertEquals(PlayerAction.Back, actionForKey(Key.Back, tvControlsShown = true))
-    }
-
+class StreamLinkTest {
     @Test
     fun streamLinksAreNotFiles() {
         val stream = MediaRef("https://user@media.example.com:8096/videos/1/stream?static=true", "Episode 1")

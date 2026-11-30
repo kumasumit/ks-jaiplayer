@@ -53,14 +53,14 @@ jobs:
       mac-module: ":desktop:mac"
       windows-module: ":desktop:windows"
       known-limits: "mac: Needs a Mac with Apple Silicon; 1.13.0 is the last version for Intel Macs."
-      test-tasks: ":shared:desktopTest :shared:playback:desktopTest :shared:check"
-      desktop-test-tasks: ":shared:desktopTest :shared:playback:desktopTest"
+      test-tasks: ":shared:desktopTest :shared:check"
+      desktop-test-tasks: ":shared:desktopTest"
       # DEV builds only: the pinned downloads kept between runs, each checked by SHA-256 on every
       # use. A production build uses no cache.
       native-cache-paths: |
         build/vlc-download
-        build/ffmpeg-download
+        ks-utility/kotlin/playback-engine/build/ffmpeg-download
       native-cache-files: |
-        gradle/bundled-vlc.gradle.kts
-        shared/ffmpeg/build-ffmpeg.sh
+        ks-utility/kotlin/playback-engine/bundled-vlc.gradle.kts
+        ks-utility/kotlin/playback-engine/ffmpeg/build-ffmpeg.sh
     secrets: inherit

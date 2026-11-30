@@ -3,10 +3,10 @@ package com.ks.jaiplayer.plugin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.input.key.Key
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlaybackState
+import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.utility.playbackengine.player.PlaybackState
 import com.ks.jaiplayer.player.PlayerController
-import com.ks.jaiplayer.player.PlayerEngine
+import com.ks.utility.playbackengine.player.PlayerEngine
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.ui.PlatformHost
 
@@ -88,11 +88,24 @@ class PluginContext(
     }
 
     /**
-     * Binds a key in the player. Core keys (space, arrows, F, M, Esc) cannot be taken over, so
-     * the keyboard and the TV remote always behave the same.
+     * Binds a key in the player. Keys the player screen uses (space, arrows, F, M, S, C, Esc and
+     * the like) cannot be taken over, so the keyboard and the TV remote always behave the same.
      */
     fun addKeyBinding(key: Key, action: () -> Unit) {
         registry.keys[key] = action
+    }
+
+    /**
+     * Told where playback is: every 10 seconds of playing, on pause, when the file changes, on
+     * leaving the player and when the app goes to the background.
+     */
+    fun onProgress(listener: (uri: String, title: String, positionMs: Long, durationMs: Long) -> Unit) {
+        registry.progressListeners += listener
+    }
+
+    /** Answers where a file was left (position and length) when the viewer opens it again. */
+    fun resumeFrom(source: (uri: String) -> Pair<Long, Long>?) {
+        registry.resumeSources += source
     }
 
     /** Called each time a file is opened. */
@@ -108,9 +121,14 @@ class PluginRegistry {
     val menuEntries = mutableStateListOf<Pair<MenuGroup, MenuEntry>>()
     internal val keys = mutableMapOf<Key, () -> Unit>()
     internal val openListeners = mutableListOf<(MediaRef) -> Unit>()
+    internal val progressListeners = mutableListOf<(String, String, Long, Long) -> Unit>()
+    internal val resumeSources = mutableListOf<(String) -> Pair<Long, Long>?>()
 
     fun keyAction(key: Key): (() -> Unit)? = keys[key]
     fun mediaOpened(media: MediaRef) = openListeners.forEach { it(media) }
+    fun savedPosition(uri: String): Pair<Long, Long>? = resumeSources.firstNotNullOfOrNull { it(uri) }
+    fun progress(uri: String, title: String, positionMs: Long, durationMs: Long) =
+        progressListeners.forEach { it(uri, title, positionMs, durationMs) }
 }
 
 /** A plugin's view of the app's settings: every key is prefixed with `plugin.<id>.`. */

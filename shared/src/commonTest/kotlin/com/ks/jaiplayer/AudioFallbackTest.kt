@@ -1,11 +1,8 @@
 package com.ks.jaiplayer
 
-import com.ks.jaiplayer.player.AudioFallback
-import com.ks.jaiplayer.player.AudioNotice
-import com.ks.jaiplayer.ui.message
+import com.ks.utility.playbackengine.player.AudioFallback
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 
 /** A failing audio decoder (a phone's Dolby decoder, for example) must never stop a video. */
 class AudioFallbackTest {
@@ -64,10 +61,5 @@ class AudioFallbackTest {
         fallback.after("ac3", listOf("ac3", "aac"), hasVideo = true)
         fallback.reset()
         assertEquals(AudioFallback.Next.Track("ac3"), fallback.after("aac", listOf("ac3", "aac"), hasVideo = true))
-    }
-
-    @Test
-    fun eachNoticeHasItsOwnMessage() {
-        assertNotEquals(AudioNotice.OtherTrack.message, AudioNotice.NoAudio.message)
     }
 }

@@ -1,0 +1,75 @@
+package com.ks.jaiplayer.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.ks.utility.playbackengine.ui.VideoSurface
+import com.ks.utility.playbackui.PlayerConfig
+import com.ks.utility.playbackui.PlayerEvent
+import com.ks.utility.playbackui.PlayerFormFactor
+import com.ks.utility.playbackui.PlayerSlots
+import com.ks.utility.playbackui.PlayerTheme
+import com.ks.utility.playbackui.BrightnessControl as ScreenBrightness
+import com.ks.utility.playbackui.ui.PlayerScreen
+
+/**
+ * The player: ks-utility's shared screen (playback-ui) with JaiPlayer's own things in its places —
+ * the plugins' buttons, dropped files, the file picker for subtitles and full screen.
+ */
+@Composable
+fun Player(app: JaiPlayerState) {
+    val state by app.player.state.collectAsState()
+    val host = app.host
+    val brightness = host.brightness
+    PlayerScreen(
+        state = state,
+        onEvent = app::onPlayerEvent,
+        config = PlayerConfig(
+            formFactor = when (host.formFactor) {
+                FormFactor.Desktop -> PlayerFormFactor.Desktop
+                FormFactor.Phone -> PlayerFormFactor.Phone
+                FormFactor.Tv -> PlayerFormFactor.Tv
+            },
+            episodeMenu = state.episodes != null,
+            addSubtitle = true,
+            fullScreenButton = host.formFactor == FormFactor.Desktop,
+            fullScreen = app.fullScreen,
+            subtitleLanguages = listOf(app.language, "en").distinct(),
+            inPictureInPicture = host.inPictureInPicture,
+            reduceMotion = host.reduceMotion,
+            titleBarInset = host.titleBarInsetDp.dp,
+            brightness = brightness?.let {
+                object : ScreenBrightness {
+                    override fun current() = it.current()
+                    override fun set(level: Float) = it.set(level)
+                }
+            },
+        ),
+        slots = PlayerSlots(
+            video = { modifier, fill -> VideoSurface(app.engine, modifier, fill = fill) },
+            extras = { ui -> app.plugins.controls.sortedBy { it.first }.forEach { (_, content) -> content(ui.playback) } },
+            modifier = Modifier.mediaDropTarget { files -> app.openAll(files) },
+            onKey = { key ->
+                val action = app.plugins.keyAction(key)
+                action?.invoke()
+                action != null
+            },
+        ),
+        // The app's colours; the type and sizes are the screen's, as the approved mockups draw them.
+        theme = PlayerTheme(colors = MaterialTheme.colorScheme),
+    )
+}
+
+/** Every event goes to the screen's state holder; closing, full screen and the picker are the app's. */
+internal fun JaiPlayerState.onPlayerEvent(event: PlayerEvent) {
+    player.onEvent(event)
+    when (event) {
+        PlayerEvent.Close -> closePlayer()
+        PlayerEvent.ToggleFullScreen -> fullScreen = !fullScreen
+        PlayerEvent.AddSubtitle -> host.pickSubtitle(engine::addSubtitle)
+        else -> Unit
+    }
+}

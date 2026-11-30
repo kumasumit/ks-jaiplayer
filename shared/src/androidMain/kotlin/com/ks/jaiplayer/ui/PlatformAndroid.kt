@@ -7,7 +7,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import java.util.Locale
 
 /** Android has no drag and drop of files into a full-screen player. */

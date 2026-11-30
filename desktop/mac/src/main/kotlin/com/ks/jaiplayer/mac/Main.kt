@@ -1,13 +1,14 @@
 package com.ks.jaiplayer.mac
 
+import com.ks.utility.playbackengine.mac.MacVideoLayer
 import com.ks.jaiplayer.desktop.DesktopConfig
 import com.ks.jaiplayer.desktop.ExternalOpen
-import com.ks.jaiplayer.desktop.isWebLink
+import com.ks.utility.playbackengine.desktop.isWebLink
 import com.ks.jaiplayer.desktop.runDesktopApp
 import com.ks.jaiplayer.plugins.builtInPlugins
 import com.ks.jaiplayer.plugins.pip.PictureInPicturePlugin
-import com.ks.jaiplayer.vlc.BundledVlc
-import com.ks.jaiplayer.vlc.VlcLocation
+import com.ks.utility.playbackengine.vlc.BundledVlc
+import com.ks.utility.playbackengine.vlc.VlcLocation
 import java.awt.Desktop
 import java.io.File
 import java.util.concurrent.TimeUnit

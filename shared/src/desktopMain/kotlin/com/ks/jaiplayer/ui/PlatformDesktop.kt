@@ -12,8 +12,8 @@ import androidx.compose.ui.draganddrop.DragData
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.dragData
 import com.ks.jaiplayer.desktop.collectMedia
-import com.ks.jaiplayer.desktop.mediaRefOf
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.desktop.mediaRefOf
+import com.ks.utility.playbackengine.player.MediaRef
 import java.io.File
 import java.net.URI
 import java.util.Locale

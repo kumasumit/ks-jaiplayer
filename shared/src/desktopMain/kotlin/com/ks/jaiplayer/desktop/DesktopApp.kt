@@ -1,5 +1,9 @@
 package com.ks.jaiplayer.desktop
 
+import com.ks.utility.playbackengine.desktop.fileUri
+import com.ks.utility.playbackengine.desktop.isWebLink
+import com.ks.utility.playbackengine.desktop.mediaRefOf
+import com.ks.utility.playbackengine.desktop.mediaRefOfLink
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.foundation.window.WindowDraggableArea
@@ -18,7 +22,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.PlayerAction
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.app_name
@@ -47,8 +51,8 @@ import com.ks.jaiplayer.ui.PlatformHost
 import com.ks.jaiplayer.ui.PluginManager
 import com.ks.jaiplayer.ui.ProvideLanguage
 import com.ks.jaiplayer.ui.Screen
-import com.ks.jaiplayer.vlc.VlcLocation
-import com.ks.jaiplayer.vlc.VlcPlayerEngine
+import com.ks.utility.playbackengine.vlc.VlcLocation
+import com.ks.utility.playbackengine.vlc.VlcPlayerEngine
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.pluralStringResource
@@ -60,7 +64,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.MenuScope
 import com.ks.jaiplayer.player.formatSpeed
-import com.ks.jaiplayer.player.playbackSpeeds
+import com.ks.utility.playbackengine.player.playbackSpeeds
 import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.MenuEntry
 import com.ks.jaiplayer.plugin.MenuGroup
@@ -103,7 +107,7 @@ class DesktopConfig(
     /** macOS: the content runs under a transparent title bar, as in QuickTime. */
     val transparentTitleBar: Boolean = false,
     /** The platform's own video output (macOS: a layer under the window); null draws frames in the app. */
-    val videoOutput: com.ks.jaiplayer.vlc.NativeVideoOutput? = null,
+    val videoOutput: com.ks.utility.playbackengine.vlc.NativeVideoOutput? = null,
     /** This OS's Now Playing, media keys and stay-awake; null for none. */
     val integration: DesktopIntegration? = null,
 )
@@ -128,7 +132,7 @@ object ExternalOpen {
 
 /** Runs the desktop app (macOS or Windows): one window, the shared interface and a menu bar. */
 fun runDesktopApp(config: DesktopConfig) {
-    com.ks.jaiplayer.vlc.FrameStats.mark("main")
+    com.ks.utility.playbackengine.vlc.FrameStats.mark("main")
     // A native video output (macOS) sits under the window: Compose must draw see-through there.
     if (config.videoOutput != null) System.setProperty("compose.interop.blending", "true")
     ExternalOpen.open(config.initialFiles)
@@ -144,7 +148,7 @@ fun runDesktopApp(config: DesktopConfig) {
         val updater = remember { desktopUpdater(settings) { engine.release() } }
         val app = remember { JaiPlayerState(engine, host, settings, config.systemLanguages, pluginManager.active(), updater) }
 
-        val quit = { config.integration?.stop(); engine.release(); exitApplication() }
+        val quit = { app.onBackground(); config.integration?.stop(); engine.release(); exitApplication() }
         Window(
             onCloseRequest = quit,
             state = windowState,
@@ -153,7 +157,7 @@ fun runDesktopApp(config: DesktopConfig) {
             icon = windowIcon,
         ) {
             windowRef[0] = window
-            LaunchedEffect(Unit) { com.ks.jaiplayer.vlc.FrameStats.mark("windowComposed") }
+            LaunchedEffect(Unit) { com.ks.utility.playbackengine.vlc.FrameStats.mark("windowComposed") }
             // Packaging only (desktop/AppCds.kt): show the home screen, then the player, then quit,
             // so the classes a normal start uses are recorded for the AppCDS archive.
             if (System.getenv("JAIPLAYER_CDS_TRAIN") == "1") LaunchedEffect(Unit) {
@@ -183,11 +187,7 @@ fun runDesktopApp(config: DesktopConfig) {
                         if (app.screen == Screen.Player && zoomIn != app.fullScreen) app.fullScreen = zoomIn
                     }
                     integration.start(window, labels) { action ->
-                        when (action) {
-                            PlayerAction.NextItem -> app.next()
-                            PlayerAction.PreviousItem -> app.previous()
-                            else -> app.controller.perform(action)
-                        }
+                        app.perform(action)
                     }
                     kotlinx.coroutines.flow.combine(engine.state, snapshotFlow { app.playlist }) { s, list ->
                         val now = s.media?.let { m ->
@@ -259,7 +259,7 @@ private fun FrameWindowScope.AppMenuBar(app: JaiPlayerState, config: DesktopConf
         }
         // Menu items carry no single-key shortcuts: the player window handles those keys itself.
         Menu(stringResource(Res.string.menu_playback), enabled = inPlayer) {
-            Item(stringResource(if (playback.isPlaying) Res.string.common_pause else Res.string.player_play), onClick = app.controller::togglePlay)
+            Item(stringResource(if (playback.isPlaying) Res.string.common_pause else Res.string.player_play), onClick = { app.perform(PlayerAction.TogglePlay) })
             Item(pluralStringResource(Res.plurals.player_seek_back, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekBack) })
             Item(pluralStringResource(Res.plurals.player_seek_forward, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekForward) })
             Separator()

@@ -1,8 +1,8 @@
 package com.ks.jaiplayer.plugins.pip
 
 import com.ks.jaiplayer.FakeEngine
-import com.ks.jaiplayer.player.PlaybackState
-import com.ks.jaiplayer.vlc.PictureInPicture.Command
+import com.ks.utility.playbackengine.player.PlaybackState
+import com.ks.utility.playbackengine.vlc.PictureInPicture.Command
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

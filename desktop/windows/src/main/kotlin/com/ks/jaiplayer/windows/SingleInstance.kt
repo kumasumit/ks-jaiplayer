@@ -1,7 +1,7 @@
 package com.ks.jaiplayer.windows
 
 import com.ks.jaiplayer.desktop.ExternalOpen
-import com.ks.jaiplayer.desktop.isWebLink
+import com.ks.utility.playbackengine.desktop.isWebLink
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.InetAddress

@@ -1,9 +1,9 @@
 package com.ks.jaiplayer
 
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlaybackState
-import com.ks.jaiplayer.player.PlaybackStatus
-import com.ks.jaiplayer.player.PlayerEngine
+import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.utility.playbackengine.player.PlaybackState
+import com.ks.utility.playbackengine.player.PlaybackStatus
+import com.ks.utility.playbackengine.player.PlayerEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** An engine that only records state, for testing the shared logic. */
@@ -16,7 +16,7 @@ class FakeEngine(initial: PlaybackState = PlaybackState()) : PlayerEngine {
         state.value = state.value.f()
     }
 
-    override fun open(media: MediaRef, startPositionMs: Long) = update("open ${media.uri}") { copy(media = media, status = PlaybackStatus.Playing) }
+    override fun open(media: MediaRef, startPositionMs: Long) = update("open ${media.uri}") { copy(media = media, status = PlaybackStatus.Playing, positionMs = startPositionMs) }
     override fun play() = update("play") { copy(status = PlaybackStatus.Playing) }
     override fun pause() = update("pause") { copy(status = PlaybackStatus.Paused) }
     override fun seekTo(positionMs: Long) = update("seek $positionMs") { copy(positionMs = positionMs) }

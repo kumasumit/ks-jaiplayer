@@ -1,5 +1,10 @@
 package com.ks.jaiplayer.player
 
+import com.ks.utility.playbackengine.player.PlaybackStatus
+import com.ks.utility.playbackengine.player.PlayerEngine
+import com.ks.utility.playbackengine.player.SEEK_STEP_MS
+
+
 /**
  * Turns user actions into engine calls. Holds no state of its own: every decision is made from
  * the engine's current [PlaybackState], so the controller is the same on every platform.
@@ -64,7 +69,7 @@ class PlayerController(
     fun changeVolume(delta: Int) = setVolume(state.volume + delta)
 
     companion object {
-        const val SEEK_STEP_MS = com.ks.jaiplayer.player.SEEK_STEP_MS
+        const val SEEK_STEP_MS = com.ks.utility.playbackengine.player.SEEK_STEP_MS
         const val SEEK_LONG_STEP_MS = 60_000L
         const val VOLUME_STEP = 5
         const val MAX_VOLUME = 100

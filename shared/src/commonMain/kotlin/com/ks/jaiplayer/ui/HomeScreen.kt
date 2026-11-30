@@ -40,8 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlayerError
+import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.utility.playbackengine.player.PlayerError
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.app_name
 import com.ks.jaiplayer.resources.common_settings

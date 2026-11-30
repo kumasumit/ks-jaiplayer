@@ -28,7 +28,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // The player and its engines; the apps and plugins see its types.
-            api(project(":shared:playback"))
+            api(libs.ks.playback.engine)
+            api(libs.ks.playback.ui)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

@@ -18,7 +18,7 @@ KS JaiPlayer is MIT-licensed. A component fits when its licence lets an MIT app 
 | vlcj | (not used) | GPL-3.0, or a paid commercial licence | No | Would make the shipped desktop app GPL-3.0. Replaced by our own libVLC binding. |
 | libmpv | (not used) | GPL-2.0-or-later by default; LGPL-2.1-or-later only in special builds | Only an LGPL build | Not chosen, see [Plan](plan-v1.md). |
 | FFmpeg 6.0.1 (`ac3` and `eac3` decoders, libavutil, libswresample) | AC-3 and E-AC-3 sound on Android and Google TV when the device has no working decoder | LGPL-2.1-or-later | Yes, with the obligations below | Built from the pinned source release by `shared/ffmpeg/build-ffmpeg.sh` (no `--enable-gpl`, no `--enable-nonfree`) into `libffmpegJNI.so`, a separate shared library |
-| AndroidX Media3 `decoder_ffmpeg` (ported to Kotlin; its JNI file and build script adapted) | The renderer and decoder around FFmpeg | Apache-2.0 | Yes | Source in `shared/ffmpeg`, with its origin and changes noted in each file. The `media3-decoder` library it builds on comes with ExoPlayer |
+| AndroidX Media3 `decoder_ffmpeg` (ported to Kotlin; its JNI file and build script adapted) | The renderer and decoder around FFmpeg | Apache-2.0 | Yes | Source in ks-utility's `kotlin/playback-engine/ffmpeg`, with its origin and changes noted in each file. The `media3-decoder` library it builds on comes with ExoPlayer |
 | IINA | Reference for features only | GPL-3.0 | n/a | No code, icons, screenshots, layout or assets are taken from it. |
 
 ## FFmpeg in the Android and Google TV apps (LGPL-2.1)

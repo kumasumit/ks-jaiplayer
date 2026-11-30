@@ -17,7 +17,7 @@ dependencies {
 }
 
 // libVLC and its LGPL plugins go into the installer (build/vlc-resources).
-apply(from = rootProject.file("gradle/bundled-vlc.gradle.kts"))
+apply(from = rootProject.file("ks-utility/kotlin/playback-engine/bundled-vlc.gradle.kts"))
 // The class archive that makes the app start faster (after the plugin cache).
 apply(from = rootProject.file("gradle/app-cds.gradle.kts"))
 
@@ -25,7 +25,7 @@ apply(from = rootProject.file("gradle/app-cds.gradle.kts"))
 // built for Apple Silicon, the only Mac chip, into the app's macOS resources, next to libVLC.
 val videoLayer = tasks.register<Exec>("buildVideoLayer") {
     description = "Builds the macOS video layer (libjaivideolayer.dylib) into the app's resources."
-    val source = rootProject.file("shared/playback/native/JaiVideoLayer.m")
+    val source = rootProject.file("ks-utility/kotlin/playback-engine/native/JaiVideoLayer.m")
     val out = layout.buildDirectory.file("vlc-resources/macos/libjaivideolayer.dylib").get().asFile
     onlyIf { System.getProperty("os.name").startsWith("Mac") }
     inputs.file(source)

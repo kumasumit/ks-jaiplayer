@@ -33,15 +33,11 @@ done
 base="${KS_BASE:-origin/dev}"
 changed="$( { git diff --name-only "$base" --; git ls-files --others --exclude-standard; } | sort -u)"
 
-shared_tests= playback_tests= mac= phone= tv= windows=
-everything() { shared_tests=1 playback_tests=1 mac=1 phone=1 tv=1; }
+shared_tests= mac= phone= tv= windows=
+everything() { shared_tests=1 mac=1 phone=1 tv=1; }
 while IFS= read -r file; do
     case "$file" in
         "" | *.md | specs/* | .github/* | .claude/* | scripts/*) ;;
-        shared/playback/src/*Test/*) playback_tests=1 ;;
-        shared/playback/src/desktopMain/* | shared/playback/native/*) playback_tests=1 shared_tests=1 mac=1 ;;
-        shared/playback/src/androidMain/* | shared/ffmpeg/*) phone=1 tv=1 ;;
-        shared/playback/*) everything ;;
         shared/src/*Test/*) shared_tests=1 ;;
         shared/src/desktopMain/*) shared_tests=1 mac=1 ;;
         shared/src/androidMain/* | shared/android*) shared_tests=1 phone=1 tv=1 ;;
@@ -53,8 +49,8 @@ while IFS= read -r file; do
         *) everything ;; # Gradle files, the version catalog, ks-utility, anything unknown.
     esac
 done <<< "$changed"
-if [[ -n "$all_tests" ]]; then shared_tests=1 playback_tests=1; fi
-if [[ -n "$ci" ]]; then shared_tests= playback_tests= windows= mac=1 phone=1 tv=1; fi
+if [[ -n "$all_tests" ]]; then shared_tests=1; fi
+if [[ -n "$ci" ]]; then shared_tests= windows= mac=1 phone=1 tv=1; fi
 if [[ -n "$asked" ]]; then
     mac= phone= tv=
     for target in $asked; do printf -v "$target" 1; done
@@ -62,14 +58,20 @@ fi
 
 tests=()
 [[ -z "$shared_tests" ]] || tests+=(":shared:desktopTest" ":shared:check")
-[[ -z "$playback_tests" ]] || tests+=(":shared:playback:desktopTest")
 
 # ---- Where to install ---------------------------------------------------------------------------
+# The included ks-utility builds find the Android SDK only through ANDROID_HOME.
+if [[ -z "${ANDROID_HOME:-}" && -f local.properties ]]; then
+    sdk="$(sed -n 's/^sdk.dir=//p' local.properties)"
+    [[ -z "$sdk" ]] || export ANDROID_HOME="$sdk"
+fi
 ADB="$(command -v adb || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb")"
 phone_serial= tv_serial=
 if [[ -n "$phone$tv" && -x "$ADB" ]]; then
     # Real devices before emulators.
     for serial in $("$ADB" devices | awk 'NR > 1 && $2 == "device" { print $1 }' | awk '/^emulator-/ { e = e $0 "\n"; next } { print } END { printf "%s", e }'); do
+        # KS_SKIP_DEVICES: serials never to touch (a TV someone is watching).
+        [[ " ${KS_SKIP_DEVICES:-} " != *" $serial "* ]] || continue
         if "$ADB" -s "$serial" shell pm list features < /dev/null | grep -q 'android.software.leanback'; then
             tv_serial="${tv_serial:-$serial}"
         else

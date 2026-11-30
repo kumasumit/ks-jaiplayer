@@ -1,5 +1,6 @@
 package com.ks.jaiplayer.android
 
+import com.ks.utility.playbackengine.android.ExoPlayerEngine
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -23,7 +24,7 @@ import kotlinx.coroutines.flow.map
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.plugins.builtInPlugins
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.ui.DeviceSetting
@@ -123,7 +124,7 @@ class MainActivity : ComponentActivity() {
             onNext = app::next,
             onPrevious = app::previous,
         )
-        pipActions = PipActions(this) { app.controller.perform(it) }.also { it.register() }
+        pipActions = PipActions(this) { app.perform(it) }.also { it.register() }
         // Back closes the browser or the video before it leaves the app. On TV the player's
         // controls take the remote's keys while they show, so Compose never sees Back then.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -223,7 +224,7 @@ class MainActivity : ComponentActivity() {
         val builder = PictureInPictureParams.Builder().setAspectRatio(clamp(ratio))
             .setActions(pipActions.actions(engine.state.value.isPlaying))
         // The animation into the window starts from the picture itself, not the whole screen.
-        com.ks.jaiplayer.ui.VideoBounds.rect?.let { builder.setSourceRectHint(it) }
+        com.ks.utility.playbackengine.ui.VideoBounds.rect?.let { builder.setSourceRectHint(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Video is not resized seamlessly (that is for other content); the system cross-fades it.
             builder.setAutoEnterEnabled(autoEnter).setSeamlessResizeEnabled(false)
@@ -231,12 +232,19 @@ class MainActivity : ComponentActivity() {
         return builder.build()
     }
 
-    /** Phone, Android 8–11: pressing Home while a video plays continues it in picture-in-picture. */
+    /**
+     * Home while a video plays: it pauses at once, unless it goes on in picture-in-picture (the
+     * phone; Android 12 and later enters it by itself, older versions are asked here).
+     */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return // auto-enter does it
-        if (pipSupported && app.screen == Screen.Player && engine.state.value.isPlaying) {
-            runCatching { enterPictureInPictureMode(pipParams(autoEnter = false)) }
+        if (app.screen != Screen.Player || !engine.state.value.isPlaying || engine.isAudioOnly()) return
+        if (!pipSupported) {
+            engine.pause()
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+            !runCatching { enterPictureInPictureMode(pipParams(autoEnter = false)) }.getOrDefault(false)
+        ) {
+            engine.pause()
         }
     }
 
@@ -260,6 +268,7 @@ class MainActivity : ComponentActivity() {
         // Leaving the screen pauses, except picture-in-picture and background audio on the phone.
         val background = app.host.formFactor == FormFactor.Phone && backgroundAudioOn() && engine.isAudioOnly()
         if (!isInPictureInPictureMode && !background) engine.pause()
+        app.onBackground()
     }
 
     override fun onDestroy() {
@@ -268,6 +277,7 @@ class MainActivity : ComponentActivity() {
         PlaybackService.detach()
         session.release()
         pipActions.unregister()
+        app.dispose()
         if (isFinishing) engine.release()
     }
 

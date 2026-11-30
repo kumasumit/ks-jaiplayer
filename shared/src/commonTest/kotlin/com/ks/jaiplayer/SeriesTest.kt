@@ -1,14 +1,21 @@
 package com.ks.jaiplayer
 
 import androidx.compose.ui.input.key.Key
-import com.ks.jaiplayer.player.MediaRef
-import com.ks.jaiplayer.player.PlaybackStatus
+import com.ks.jaiplayer.plugins.resume.ResumeEntry
+import com.ks.jaiplayer.plugins.resume.ResumePlugin
+import com.ks.jaiplayer.ui.onPlayerEvent
+import com.ks.utility.playbackengine.player.PlaybackState
+import com.ks.utility.playbackui.PlayerEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.utility.playbackengine.player.PlaybackStatus
 import com.ks.jaiplayer.player.Playlist
 import com.ks.jaiplayer.player.formatSpeed
 import com.ks.jaiplayer.player.naturalNameOrder
 import com.ks.jaiplayer.player.nextSpeed
 import com.ks.jaiplayer.player.stepSpeed
-import com.ks.jaiplayer.player.clampSpeed
+import com.ks.utility.playbackengine.player.clampSpeed
 import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.PluginContext
 import com.ks.jaiplayer.settings.MemorySettingsStore
@@ -55,8 +62,8 @@ class PlaylistTest {
 
     @Test fun speeds() {
         assertEquals(1.25f, nextSpeed(1f, faster = true))
-        assertEquals(0.75f, nextSpeed(1f, faster = false))
-        assertEquals(2.5f, nextSpeed(2f, faster = true))
+        assertEquals(0.5f, nextSpeed(1f, faster = false))
+        assertEquals(2.25f, nextSpeed(2f, faster = true))
         assertEquals(4f, nextSpeed(4f, faster = true))
         assertEquals(0.25f, nextSpeed(0.25f, faster = false))
         assertEquals(1.05f, stepSpeed(1f, faster = true))
@@ -74,7 +81,7 @@ class PlaylistTest {
 
 class AppStateTest {
     private fun app(engine: FakeEngine, plugins: List<JaiPlugin> = emptyList()) =
-        JaiPlayerState(engine, NoHost, MemorySettingsStore(), listOf("en"), plugins)
+        JaiPlayerState(engine, NoHost, MemorySettingsStore(), listOf("en"), plugins, scope = CoroutineScope(Dispatchers.Unconfined))
 
     @Test fun aSeriesPlaysEpisodeAfterEpisode() {
         val engine = FakeEngine()
@@ -82,15 +89,34 @@ class AppStateTest {
         app.openAll(listOf(ep(1), ep(2)))
         assertEquals(Screen.Player, app.screen)
         assertEquals(ep(1), engine.state.value.media)
-        app.onEnded()
+        assertEquals(listOf(ep(1).title, ep(2).title), app.player.state.value.episodes!!.items.map { it.title })
+        app.player.onEvent(PlayerEvent.Next)
         assertEquals(ep(2), engine.state.value.media)
-        app.onEnded() // last episode: stays on it
+        app.next() // last episode: stays on it
         assertEquals(ep(2), engine.state.value.media)
         app.previous()
         assertEquals(ep(1), engine.state.value.media)
         app.closePlayer()
         assertNull(app.playlist)
         assertEquals(PlaybackStatus.Idle, engine.state.value.status)
+    }
+
+    @Test fun aSavedPositionIsAskedAboutAndKept() {
+        val engine = FakeEngine(PlaybackState(durationMs = 600_000))
+        var kept = emptyList<ResumeEntry>()
+        val app = app(engine, listOf(ResumePlugin(now = { 1 }, onChanged = { kept = it })))
+        app.open(ep(1))
+        engine.state.value = engine.state.value.copy(positionMs = 120_000, durationMs = 600_000)
+        app.closePlayer()
+        assertEquals(120_000, kept.single().positionMs)
+
+        engine.state.value = PlaybackState(durationMs = 600_000)
+        app.open(ep(1))
+        assertEquals(120_000, app.player.state.value.resume?.positionMs)
+        app.onPlayerEvent(PlayerEvent.Resume)
+        assertNull(app.player.state.value.resume)
+        assertEquals(120_000, engine.state.value.positionMs)
+        app.dispose()
     }
 
     @Test fun pluginsAreInstalledAndHearOpens() {

@@ -1,5 +1,6 @@
 # 2026-11-30
 
+* **Update**: [Progress](progress.md): the app moves to ks-utility's playback engine and shared player screen on `dev`.
 * **Update**: [Progress](progress.md): Samsung Tizen and LG webOS withdrawn by the owner; the web app is reverted.
 * **Update**: [Progress](progress.md) and the benchmarks data: 1.13.1 released and verified.
 * **Update**: [Progress](progress.md): the player screen is frozen here and moves to ks-utility as `playback-ui`.

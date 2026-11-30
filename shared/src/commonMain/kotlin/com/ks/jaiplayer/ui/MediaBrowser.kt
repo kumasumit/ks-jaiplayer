@@ -38,7 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ks.jaiplayer.player.MediaRef
+import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.browse_allow
 import com.ks.jaiplayer.resources.browse_empty
