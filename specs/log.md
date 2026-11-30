@@ -1,6 +1,6 @@
 # 2026-11-30
 
-* **Update**: [Progress](progress.md): 1.13.1 released and verified; the TV web app checked in Chrome 130.
+* **Update**: [Progress](progress.md) and the benchmarks data: 1.13.1 released and verified; the TV web app checked in Chrome 130.
 * **Update**: [Progress](progress.md): the first Samsung Tizen and LG webOS web app (not released, untested on TVs).
 * **Update**: [Progress](progress.md): the player screen is frozen here and moves to ks-utility as `playback-ui`.
 * **Update**: [Progress](progress.md): ks-utility v0.21.0, release caller back at `@main`.
