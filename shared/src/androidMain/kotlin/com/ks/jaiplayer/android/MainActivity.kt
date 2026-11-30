@@ -25,6 +25,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.jaiplayer.outOfUse
+import com.ks.jaiplayer.pauseDelayMs
 import com.ks.jaiplayer.plugins.builtInPlugins
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.ui.DeviceSetting
@@ -258,6 +260,37 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // The app switcher may leave the app running (no pause, no stop): another activity becomes the
+    // top one, or only the window's focus is taken.
+    private var topResumed = true
+    private var focused = true
+    private val pauseOutOfUse = Runnable {
+        if (outOfUse(topResumed, focused, isInPictureInPictureMode, isInMultiWindowMode) &&
+            app.screen == Screen.Player && !engine.isAudioOnly()
+        ) {
+            engine.pause()
+            app.onBackground()
+        }
+    }
+
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        topResumed = isTopResumedActivity
+        useChanged()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        focused = hasFocus
+        useChanged()
+    }
+
+    private fun useChanged() {
+        val view = window.decorView
+        view.removeCallbacks(pauseOutOfUse)
+        pauseDelayMs(topResumed, focused)?.let { view.postDelayed(pauseOutOfUse, it) }
+    }
+
     override fun onResume() {
         super.onResume()
         updater?.onForeground()
@@ -273,6 +306,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        window.decorView.removeCallbacks(pauseOutOfUse)
         // A new activity makes its own session, and two sessions may not share an id.
         PlaybackService.detach()
         session.release()
