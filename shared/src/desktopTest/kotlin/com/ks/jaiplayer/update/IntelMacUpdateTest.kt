@@ -9,8 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Releases after 1.13.0 have no Intel Mac installer (specs/plan-per-platform.md). The apps already
- * on Intel Macs must never be given the Apple Silicon one, which they cannot run.
+ * Releases after 1.13.0 have no Intel Mac installer (specs/plan-per-platform.md). An Intel build
+ * must never be given the Apple Silicon one, which it cannot run: to it, such a release is not a
+ * newer version (ks-utility's specs/app-update.md).
  */
 class IntelMacUpdateTest {
     private val repo = requireNotNull(GitHubRepo.parse(GitHubUpdater.REPO))
@@ -24,7 +25,7 @@ class IntelMacUpdateTest {
 
     @Test fun anIntelMacIsNeverGivenTheAppleSiliconInstaller() {
         val outcome = AppUpdate.evaluateReleases(releases, repo, "1.13.0", UpdatePlatform.MACOS_X64)
-        assertEquals(UpdateOutcome.NoInstaller("2.0.0"), outcome)
+        assertEquals(UpdateOutcome.UpToDate("1.13.0"), outcome)
     }
 
     @Test fun anAppleSiliconMacIsOfferedIt() {

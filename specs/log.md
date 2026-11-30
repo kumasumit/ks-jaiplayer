@@ -1,3 +1,7 @@
+# 2026-11-30
+
+* **Update**: [Progress](progress.md): ks-utility v0.21.0, release caller back at `@main`.
+
 # 2026-11-29
 
 * **Update**: `budgets.json` and [Progress](progress.md): the Mac figures.
