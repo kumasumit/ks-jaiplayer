@@ -3,14 +3,16 @@
 "pageVersions": [
   {"version": 1, "date": "2026-11-29", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "First publication"},
   {"version": 2, "date": "2026-11-29", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "1.13.0 released; release file sizes added"},
-  {"version": 3, "date": "2026-11-30", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "1.13.1 released; release file sizes added"}
+  {"version": 3, "date": "2026-11-30", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "1.13.1 released; release file sizes added"},
+  {"version": 4, "date": "2026-11-30", "model": "Claude Sonnet 5.5", "effort": "medium", "change": "1.14.0 released per platform; release file sizes added"}
 ],
 "releases": [
   {"version": "1.11.3", "date": "2026-11-27", "status": "Production"},
   {"version": "1.12.0", "date": "2026-11-29", "status": "Published, then marked pre-release (wrong version in the files)"},
   {"version": "1.12.1", "date": "2026-11-29", "status": "Production"},
   {"version": "1.13.0", "date": "2026-11-29", "status": "Production (commit 1f2fb25)"},
-  {"version": "1.13.1", "date": "2026-11-30", "status": "Production, latest (commit c06ee64); Windows Beta"}
+  {"version": "1.13.1", "date": "2026-11-30", "status": "Production (commit c06ee64); Windows Beta"},
+  {"version": "1.14.0", "date": "2026-11-30", "status": "Production (commit f484a1c), one tag per platform; Windows Beta"}
 ],
 "devices": [
   {"platform": "android-phone", "note": "Pixel 11, Android 17. Phone emulator API 36 for some codec rows."},
@@ -583,6 +585,10 @@
   {"date": "2026-11-30", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.13.1", "commit": "c06ee64", "test": "Installed size", "case": "Release APK file", "value": "3258192", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
   {"date": "2026-11-30", "platform": "google-tv", "device": "Lumio Google TV", "os": "Android 14 (32-bit)", "player": "KS JaiPlayer", "version": "1.13.1", "commit": "c06ee64", "test": "Installed size", "case": "Release APK file", "value": "3262476", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
   {"date": "2026-11-30", "platform": "macos", "device": "MacBook, Apple M5", "os": "macOS 27.2", "player": "KS JaiPlayer", "version": "1.13.1", "commit": "c06ee64", "test": "Installed size", "case": "Release dmg, Apple silicon", "value": "85885641", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
-  {"date": "2026-11-30", "platform": "windows", "device": "Windows (CI build)", "os": "", "player": "KS JaiPlayer", "version": "1.13.1", "commit": "c06ee64", "test": "Installed size", "case": "Release msi", "value": "82367327", "unit": "bytes", "method": "Size of the published release file", "compiled": ""}
+  {"date": "2026-11-30", "platform": "windows", "device": "Windows (CI build)", "os": "", "player": "KS JaiPlayer", "version": "1.13.1", "commit": "c06ee64", "test": "Installed size", "case": "Release msi", "value": "82367327", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-30", "platform": "android-phone", "device": "Pixel 11", "os": "Android 17", "player": "KS JaiPlayer", "version": "1.14.0", "commit": "f484a1c", "test": "Installed size", "case": "Release APK file", "value": "3333047", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-30", "platform": "google-tv", "device": "Lumio Google TV", "os": "Android 14 (32-bit)", "player": "KS JaiPlayer", "version": "1.14.0", "commit": "f484a1c", "test": "Installed size", "case": "Release APK file", "value": "3337331", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-30", "platform": "macos", "device": "MacBook, Apple M5", "os": "macOS 27.2", "player": "KS JaiPlayer", "version": "1.14.0", "commit": "f484a1c", "test": "Installed size", "case": "Release dmg, Apple silicon", "value": "84430637", "unit": "bytes", "method": "Size of the published release file", "compiled": ""},
+  {"date": "2026-11-30", "platform": "windows", "device": "Windows (CI build)", "os": "", "player": "KS JaiPlayer", "version": "1.14.0", "commit": "f484a1c", "test": "Installed size", "case": "Release msi", "value": "82937373", "unit": "bytes", "method": "Size of the published release file", "compiled": ""}
 ]
 }

@@ -1,5 +1,6 @@
 # 2026-11-30
 
+* **Update**: [Progress](progress.md) and the benchmarks data: 1.14.0 released on every platform and verified.
 * **Update**: [Progress](progress.md) and [The fast DEV loop](dev-loop.md): ks-utility `v0.22.0`, release caller back at `@main`.
 * **Update**: [Progress](progress.md): first device results of DEV 1.14.0.
 * **Update**: [Progress](progress.md): the app moves to ks-utility's playback engine and shared player screen on `dev`.
