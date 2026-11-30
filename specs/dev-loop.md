@@ -69,9 +69,9 @@ fell from 298 to 58 s, but building the dmg took 437 s against 290 s (one run ea
 steps mostly do not come from the cache). Building only the platforms a round needs
 (`-f platform=android`, `google-tv`, `mac` or `windows`) avoids it for Android and Windows rounds.
 
-## While the caller is at `@dev`
+## Back on a ks-utility tag
 
-`release.yml` calls ks-utility's faster DEV builds at `@dev`, with its `native-cache-*` inputs, and
-the `ks-utility` pin is on that `dev` commit. Before a production release: the pin on the ks-utility
-tag that contains them, the caller back at `@main`, and the two inputs removed unless that tag
-knows them.
+`release.yml` calls ks-utility's release workflow at `@main` and the `ks-utility` pin is on its
+newest tag, `v0.22.0`, which knows the `native-cache-*` inputs. To try unreleased ks-utility work
+again, a DEV build moves the pin to the `dev` commit and the caller to `@dev`; both go back before a
+production release.

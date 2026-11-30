@@ -1,5 +1,6 @@
 # 2026-11-30
 
+* **Update**: [Progress](progress.md) and [The fast DEV loop](dev-loop.md): ks-utility `v0.22.0`, release caller back at `@main`.
 * **Update**: [Progress](progress.md): first device results of DEV 1.14.0.
 * **Update**: [Progress](progress.md): the app moves to ks-utility's playback engine and shared player screen on `dev`.
 * **Update**: [Progress](progress.md): Samsung Tizen and LG webOS withdrawn by the owner; the web app is reverted.
