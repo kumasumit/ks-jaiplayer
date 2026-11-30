@@ -52,6 +52,7 @@ jobs:
       play-build-type: "play"
       mac-module: ":desktop:mac"
       windows-module: ":desktop:windows"
+      known-limits: "mac: Needs a Mac with Apple Silicon; 1.13.0 is the last version for Intel Macs."
       test-tasks: ":shared:desktopTest :shared:playback:desktopTest :shared:check"
       desktop-test-tasks: ":shared:desktopTest :shared:playback:desktopTest"
       # DEV builds only: the pinned downloads kept between runs, each checked by SHA-256 on every
