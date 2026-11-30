@@ -18,6 +18,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -25,8 +26,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.ks.utility.playbackengine.player.MediaRef
-import com.ks.jaiplayer.outOfUse
-import com.ks.jaiplayer.pauseDelayMs
+import com.ks.jaiplayer.AwayRules
 import com.ks.jaiplayer.plugins.builtInPlugins
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.ui.DeviceSetting
@@ -71,6 +71,10 @@ class MainActivity : ComponentActivity() {
         inPip.value = isInPictureInPictureMode
         // A landscape lock kept in the small window would turn the whole home screen sideways.
         requestedOrientation = if (isInPictureInPictureMode) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else videoOrientation
+        if (isInPictureInPictureMode) {
+            if (away.takeResumeInPictureInPicture()) engine.play()
+            held.value = away.held
+        }
     }
     /** Null in the Google Play build, which Play updates. */
     private var updater: GitHubUpdater? = null
@@ -170,7 +174,9 @@ class MainActivity : ComponentActivity() {
             // Phone, Android 12+: swiping home while a video plays moves it to picture-in-picture
             // smoothly (auto-enter); the params follow the video's shape.
             if (pipSupported && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) LaunchedEffect(Unit) {
-                combine(snapshotFlow { app.screen == Screen.Player }, engine.state.map { it.isPlaying }) { inPlayer, playing -> inPlayer && playing }
+                // A video paused on the way out keeps it, so Home can still take it into the window.
+                val playingOrHeld = combine(engine.state.map { it.isPlaying }, held) { playing, held -> playing || held }
+                combine(snapshotFlow { app.screen == Screen.Player }, playingOrHeld) { inPlayer, playing -> inPlayer && playing }
                     .combine(engine.state.map { engine.videoSize() }) { auto, _ -> auto }
                     .distinctUntilChanged()
                     .collect { auto -> pipAutoEnter = auto; setPictureInPictureParams(pipParams(auto)) }
@@ -260,14 +266,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // The app switcher may leave the app running (no pause, no stop): another activity becomes the
-    // top one, or only the window's focus is taken.
-    private var topResumed = true
-    private var focused = true
-    private val pauseOutOfUse = Runnable {
-        if (outOfUse(topResumed, focused, isInPictureInPictureMode, isInMultiWindowMode) &&
+    // Leaving the player: AwayRules says what pauses and what plays on.
+    private val away = AwayRules()
+    private val held = MutableStateFlow(false)
+    private val pauseWhenAway = Runnable {
+        if (engine.state.value.isPlaying && away.shouldPause(isInPictureInPictureMode, isInMultiWindowMode) &&
             app.screen == Screen.Player && !engine.isAudioOnly()
         ) {
+            away.paused()
+            held.value = true
             engine.pause()
             app.onBackground()
         }
@@ -275,38 +282,53 @@ class MainActivity : ComponentActivity() {
 
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
-        topResumed = isTopResumedActivity
+        away.onTopResumed(isTopResumedActivity)
         useChanged()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        focused = hasFocus
+        away.onFocus(hasFocus)
         useChanged()
     }
 
     private fun useChanged() {
         val view = window.decorView
-        view.removeCallbacks(pauseOutOfUse)
-        pauseDelayMs(topResumed, focused)?.let { view.postDelayed(pauseOutOfUse, it) }
+        view.removeCallbacks(pauseWhenAway)
+        val delay = away.pauseDelayMs()
+        if (delay != null) {
+            view.postDelayed(pauseWhenAway, delay)
+        } else {
+            if (away.takeResumeOnReturn() && app.screen == Screen.Player) engine.play()
+            held.value = away.held
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        away.onResumed(true)
         updater?.onForeground()
+    }
+
+    override fun onPause() {
+        away.onResumed(false)
+        super.onPause()
     }
 
     override fun onStop() {
         super.onStop()
-        // Leaving the screen pauses, except picture-in-picture and background audio on the phone.
+        // A stopped screen pauses, a closed picture-in-picture window with it (Android still calls
+        // that picture-in-picture here); only background audio on the phone goes on.
         val background = app.host.formFactor == FormFactor.Phone && backgroundAudioOn() && engine.isAudioOnly()
-        if (!isInPictureInPictureMode && !background) engine.pause()
+        away.onStopped()
+        held.value = false
+        if (!background) engine.pause()
         app.onBackground()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        window.decorView.removeCallbacks(pauseOutOfUse)
+        window.decorView.removeCallbacks(pauseWhenAway)
         // A new activity makes its own session, and two sessions may not share an id.
         PlaybackService.detach()
         session.release()
