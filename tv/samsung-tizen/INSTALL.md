@@ -1,6 +1,7 @@
 # Install KS JaiPlayer (Beta) on a Samsung TV
 
-Beta: not yet tested on a real Samsung TV. For TVs from 2020 (Tizen 5.5) or newer.
+Beta: not yet tested on a real Samsung TV. For TVs from 2020 (Tizen 5.5) or newer. An `.apk` file does not run on a Samsung
+TV, and a `.wgt` cannot be installed from a USB stick.
 
 A Samsung TV installs an app from outside the store only when it is signed with a certificate that
 lists that TV. So you sign the downloaded `.wgt` with **your own** free Samsung certificate. The

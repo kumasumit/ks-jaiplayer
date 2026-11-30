@@ -33,5 +33,9 @@ open the TV's files or USB drives: it plays network links (http or https).
    ares-install --device TV_NAME ks-jaiplayer.ipk
    ```
 
-Developer Mode ends after a while, and its apps go with it: extend the session in the Developer Mode
-app. To remove KS JaiPlayer: `ares-install --device TV_NAME --remove com.ks.jaiplayer`.
+A Developer Mode session lasts at most 1,000 hours. Press **EXTEND** in the Developer Mode app before
+it runs out: when it expires, Developer Mode turns off, the installed apps are removed, and it cannot
+be extended any more. Ten restarts without a network connection also end it. An `.apk` file does not
+run on an LG TV.
+
+To remove KS JaiPlayer: `ares-install --device TV_NAME --remove com.ks.jaiplayer`.
