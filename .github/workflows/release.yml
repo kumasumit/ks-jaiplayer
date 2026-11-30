@@ -52,7 +52,10 @@ jobs:
       play-build-type: "play"
       mac-module: ":desktop:mac"
       windows-module: ":desktop:windows"
-      known-limits: "mac: Needs a Mac with Apple Silicon; 1.13.0 is the last version for Intel Macs."
+      known-limits: |
+        mac: Needs a Mac with Apple Silicon; 1.13.0 is the last version for Intel Macs.
+        android: Some MKV files can't be jumped through: seeking goes back to the start. A fix comes next.
+        google-tv: Some MKV files can't be jumped through: seeking goes back to the start. A fix comes next.
       test-tasks: ":shared:desktopTest :shared:check"
       desktop-test-tasks: ":shared:desktopTest"
       # DEV builds only: the pinned downloads kept between runs, each checked by SHA-256 on every
