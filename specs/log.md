@@ -1,5 +1,6 @@
 # 2026-12-01
 
+* **Update**: [Progress](progress.md): the Lumio TV round and its test files.
 * **Update**: [Progress](progress.md): the Pixel 11 round, its two fixes and the test files on the phone.
 * **Update**: [Progress](progress.md): DEV 1.15.0, its checks and the owner's hand-test checklist.
 * **Update**: [Progress](progress.md): the app switcher fix on Android and where it is verified.
