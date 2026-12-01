@@ -37,9 +37,9 @@ interface UpdateInstaller {
 
 /**
  * Checks this app's GitHub releases and installs a newer version, following ks-utility's
- * `specs/app-update.md`: one unauthenticated GET of `releases/latest`, at most once a day by
- * itself (10 s after start, then hourly if due), never by itself for a build from source; the
- * download's SHA-256 must match the one GitHub lists, or nothing is opened.
+ * `specs/app-update.md`: one unauthenticated GET of the newest releases (each platform has its
+ * own tags), at most once a day by itself (10 s after start, then hourly if due), never by itself
+ * for a build from source; the download's SHA-256 must match the one GitHub lists, or nothing is opened.
  */
 class GitHubUpdater(
     repo: String,
