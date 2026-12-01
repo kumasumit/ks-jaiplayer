@@ -1,5 +1,6 @@
 # 2026-12-01
 
+* **Update**: [Progress](progress.md): DEV 1.15.0, its checks and the owner's hand-test checklist.
 * **Update**: [Progress](progress.md): the app switcher fix on Android and where it is verified.
 
 # 2026-11-30

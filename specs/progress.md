@@ -9,15 +9,41 @@ tags: [plan, progress, checkpoint]
 
 Updated 2026-12-01. KS JaiPlayer is the suite's active app ([KS-Suite progress](https://github.com/kumasumit/ks-suite/blob/main/specs/progress.md)).
 
-- **Phase:** phase 2 started (owner, 2026-12-01); the shared player items wait for ks-utility's candidate.
-- **Production:** 1.14.0 on every platform (`android-v`, `google-tv-v`, `mac-v` and `windows-v1.14.0`; Windows Beta). `releases/latest` stays v1.13.1, as platform releases do. **Playback module:** `playback-v1.0.0`, the v1.13.1 commit. **ks-utility:** v0.22.0.
+- **Phase:** phase 2 built on `dev` (DEV 1.15.0); phone emulator and Mac checks done, the full TV emulator run and the owner's hand test still to come.
+- **Production:** 1.14.0 on every platform (`android-v`, `google-tv-v`, `mac-v` and `windows-v1.14.0`; Windows Beta). `releases/latest` stays v1.13.1, as platform releases do. **Playback module:** `playback-v1.0.0`, the v1.13.1 commit. **ks-utility:** `dev` commit `3dfb211` (untagged) with the release caller at `@dev`; move both to the tag and `@main` before a production release.
 - **Checkpoint (2026-11-30, end of phase 1):** 1.14.0 is released on Android, Google TV, macOS and Windows (Beta) from `f484a1c`; `dev` holds only records after it. Pin `v0.22.0`, release caller at `@main`. Nothing is building, no device lock is held, nothing is unpushed.
-- **Next action (phase 2, [playback-ui plan](https://github.com/kumasumit/ks-suite/blob/dev/specs/plan-playback-ui.md#after-tonights-release-phase-2-owner-2026-11-30)):** wait for ks-utility's single phase 2 candidate; pin it on `dev` with the caller at `@dev`, run all tests, build DEV, and test after StreamFlix; the owner's hand tests come last. Release order: ks-utility, StreamFlix, JaiPlayer.
-- **Open for phase 2, in ks-utility:** MKV files with Cues only in a chained second SeekHead can't be sought on Android and Google TV (named in the 1.14.0 notes), with a not-seekable notice; macOS subtitles are drawn under the controls; the TV resume hint says "OK resumes" with Start over focused; the TV Sound panel's "Auto" line overlaps its hint; Songs on the shared player (U21).
-- **Open for phase 2, here:** the app switcher on the Pixel (fix on `dev`, below, still to be checked there); macOS in-app updates with the suite's own update signature ([versioning and signing](https://github.com/kumasumit/ks-suite/blob/main/specs/versioning-signing.md), "Mac in-app updates"), which needs ks-utility's `DesktopInstaller`; `CLAUDE.md`'s module layout still lists `:shared:playback` and `:shared:ffmpeg` (for the owner or orchestrator).
+- **Next action:** pin the ks-utility commit with the TV resume hint fix when the suite sends it, run the full TV emulator checks when the suite frees the emulators, rebuild, then the owner's hand test (18:00) and approval; no release or tag before it.
+- **Open for phase 2, in ks-utility:** the TV resume hint says "OK resumes" with Start over focused (`playback-ui`, `ResumeQuestion`; asked for). Song controls still show the ±10 s buttons, though its spec says songs have "no skip buttons" (may mean Skip intro only).
+- **Open here:** `CLAUDE.md`'s module layout still lists `:shared:playback` and `:shared:ffmpeg` (for the owner or orchestrator). Songs show the file name and a note: artist, album and cover art are not read.
 - **App switcher on Android (2026-12-01, on `dev`):** the system's `ACTION_CLOSE_SYSTEM_DIALOGS` broadcast with reason `recentapps` or `homekey` now stops a paused video from playing on at return, also where Android gives only a focus loss; the shade sends neither. Same signal in StreamFlix (agreed 2026-12-01). 61 desktop tests pass. API 36 phone emulator: shade and quick settings give only the focus loss; Recents (key, swipe, 3-button) and Home send the broadcast, and the app receives it; shade pauses and plays on, Recents stays paused on return, Home into Picture-in-Picture and the volume keys keep playing. The emulator also reports the window no longer on top for Recents, so only the unit tests cover the focus-only case. Short emulator checks later that day: 55-inch Google TV, the app receives the Home notice and stays paused on return; Android 12 phone, shade pauses and plays on, Recents stays paused on return, Home into Picture-in-Picture keeps playing. **Not checked:** the real Pixel and TV.
 - **Owner's plan for 2026-12-01 (via the suite):** the owner confirmed that Home and the app switcher pause and stay paused, and only the shade plays on. Pixel and TV not available until the evening hand test; all automated and device tests on emulators (phone; Google TV 55 inch in full, then every size in KS-Suite `specs/testing.md`), the real Mac, Windows on CI; StreamFlix tests first, only short emulator checks here until the suite says they are free. Build the DEV builds, leave the release pull request open, no release or tag; then write the hand-test checklist here and send it.
-- **TV resume hint:** in ks-utility (`playback-ui`, `ResumeQuestion`), so not changed here.
+- **Phase 2 build (2026-12-01):** songs on the shared player (audio file types become songs, a single one a queue of one; a video file is never a song), refused seeks reported, MKV files with a chained SeekHead seek, Mac subtitles above the controls (both from ks-utility), and the Mac app installs signed updates itself (suite keys, `KS_UPDATE_KEY` passed by `secrets: inherit`).
+- **DEV 1.15.0 `753f250`** (2026-12-01, [run 46569690816](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46569690816)): every job green (tests, signing, Mac and Windows verification). API 36 phone emulator: song cover, queue, next, next song follows in the foreground and in the background, a song plays on after Home; the chained-SeekHead MKV seeks; a file without an index says it can't be skipped; shade pauses and plays on; volume keys keep playing; Recents and screen off stay paused; Home keeps playing in Picture-in-Picture; no crash. Mac (local build of `fc74f28`, same player code): song cover, queue and next, subtitles above the controls, chained-SeekHead MKV seek. **Not checked:** Google TV on this build (the full run at every size is pending; `ks-tv-55in` holds an older DEV 1.11.3 signed with another key), the "can't be skipped" notice on the Mac (libVLC sought every file tried), a Mac in-app update (a DEV build never updates itself), Windows by hand.
+
+## Hand-test checklist (owner, 2026-12-01)
+
+Install DEV 1.15.0 from [run 46569690816](https://github.com/kumasumit/ks-jaiplayer/actions/runs/46569690816) (or the newer run the suite names).
+
+**Pixel**
+1. Play a video, open the app switcher (swipe up and hold), come back: it **stays paused**. Try returning by the app's card too. Emulators could not reproduce what the Pixel does here, so this is the main check.
+2. Pull the notification shade down and close it: pauses, then plays on by itself.
+3. Home: goes on in Picture-in-Picture; closing the small window pauses. Volume keys never pause. Screen off and on: stays paused.
+4. One of your MKV files that could not be jumped through (for example "The Vvaan"): the seek bar and double tap work.
+5. Open a music file, then a music folder: cover, Queue, next and previous, the next song follows. Home and screen off keep it playing; use the notification's play, next and previous.
+6. A music video (a video file) plays as a video.
+
+**Google TV**
+7. The same MKV file seeks with the remote.
+8. Home during a video, return: stays paused.
+9. Sound panel: the "Auto" line no longer overlaps its hint.
+10. A music folder: cover, queue, next song; Back leaves the player.
+11. Resume question with Start over focused: the hint (fix pending in ks-utility).
+
+**Mac**
+12. Drag-install the DEV build; a file with subtitles: the line stays above the controls.
+13. A music folder: cover, queue, next song.
+
+**Cannot be tried today:** the Mac in-app update. 1.15.0 still installs by dragging; the first in-app install shows with the release after it, and the signing step first runs at the production release. Windows is checked by CI only (Beta).
 - **Not checked in 1.14.0:** an update from 1.13.1 by hand; Windows on real hardware; the phone's cutout dimming and 2× badge on a device.
 - **Class:** C, confirmed ([Audit](plan-standards.md)).
 - **In 1.13.0 (2026-11-29):** the [playback contract](playback-contract.md) (pinned https on Android, Google TV and, through a loopback proxy, desktop; error codes; capability report), Picture-in-Picture on macOS, web links in the Mac and Windows apps. Performance: three macOS trials, none kept; Android 4× closed.
@@ -70,6 +96,8 @@ is complete; then delete only the files listed here. A file that was on a device
 is not listed, stays; when unsure, ask. Add every file a test creates or pushes, when it does so.
 
 **Android 12 phone emulator (`ks-jaiplayer-phone-31`):** `/sdcard/Movies/ksprobe/a31.mp4` (2026-12-01), made on the Mac in session `ad9c5e2e`'s scratchpad (`a31.mp4`). Test apps `com.ks.jaiplayer.dev.probe` (a local side-by-side build) on it, on `ks-jaiplayer-phone` and on `ks-tv-55in`.
+
+**Emulators, phase 2 (2026-12-01):** in `/sdcard/Movies/ksphase2/` on `ks-jaiplayer-phone`: `SongOne.mp3`, `SongTwo.mp3`, `songs/SongOne.mp3`, `songs/SongTwo.mp3`, `nocues.mkv`, `chained-seekheads.mkv`, `film.mp4`, and `/sdcard/ksui.xml`; on `ks-tv-55in`: `songs/SongOne.mp3`, `songs/SongTwo.mp3`, `nocues.mkv`, `chained-seekheads.mkv`, `a31.mp4`. On the Mac, in session `ad9c5e2e`'s scratchpad: `media/` (`Song One.mp3`, `Song Two.mp3`, `film.mp4`, `film.srt`, `full.mkv`, `nocues.mkv`, `chained-seekheads.mkv`), `songs/` (the two songs), `nr/stream.mp4`.
 
 **Pixel 11 and Lumio TV:** `/sdcard/Movies/ksbudget/sintel-1080p-2min.mkv` on both (added
 2026-11-29, for the budget measurements). Files pushed earlier under `/sdcard/Movies` were removed
