@@ -8,6 +8,7 @@ import androidx.core.content.FileProvider
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.update.GitHubUpdater
 import com.ks.jaiplayer.update.OpenedOn
+import com.ks.jaiplayer.update.SignedSums
 import com.ks.jaiplayer.update.UpdateInstaller
 import com.ks.utility.appupdate.UpdatePlatform
 import java.io.File
@@ -18,7 +19,7 @@ class AndroidInstaller(private val activity: Activity) : UpdateInstaller {
 
     override fun canInstall(): Boolean = activity.packageManager.canRequestPackageInstalls()
 
-    override fun open(file: File): OpenedOn {
+    override fun open(file: File, signed: SignedSums?): OpenedOn {
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.updates", file)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")

@@ -47,6 +47,9 @@ jobs:
       platform: ${{ inputs.platform || 'all' }}
       app-name: ks-jaiplayer
       display-name: KS JaiPlayer
+      # The public halves of the update key, as the desktop app carries them (DesktopUpdates.kt):
+      # publishing signs SHA256SUMS with the private one.
+      update-public-keys: "MCowBQYDK2VwAyEA6mIx9vHeHPRrm15yIMKhVJW+t8bbUAa0FVx5/gkKxRQ= MCowBQYDK2VwAyEAtrGyXoLmofDh0lzNt4J4FGHUqG8mdovcIqk6W1UnWwA="
       android-module: ":mobile:android"
       tv-module: ":tv:google-tv"
       play-build-type: "play"

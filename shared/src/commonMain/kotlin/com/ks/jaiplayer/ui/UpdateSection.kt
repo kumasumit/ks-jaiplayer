@@ -35,11 +35,13 @@ import com.ks.jaiplayer.resources.common_app_update_download_failed
 import com.ks.jaiplayer.resources.common_app_update_downloading
 import com.ks.jaiplayer.resources.common_app_update_install_button
 import com.ks.jaiplayer.resources.common_app_update_install_failed
+import com.ks.jaiplayer.resources.common_app_update_installing
 import com.ks.jaiplayer.resources.common_app_update_no_installer
 import com.ks.jaiplayer.resources.common_app_update_open_failed
 import com.ks.jaiplayer.resources.common_app_update_opened_android
 import com.ks.jaiplayer.resources.common_app_update_opened_mac_closes
 import com.ks.jaiplayer.resources.common_app_update_opened_windows
+import com.ks.jaiplayer.resources.common_app_update_refused
 import com.ks.jaiplayer.resources.common_app_update_section
 import com.ks.jaiplayer.resources.common_app_update_unreadable
 import com.ks.jaiplayer.resources.common_app_update_up_to_date
@@ -115,6 +117,7 @@ private fun statusText(status: UpdateStatus): String? = when (status) {
     is UpdateStatus.Opened -> when (status.on) {
         // The Mac app quits a few seconds after opening the disk image, so Finder can replace it.
         OpenedOn.Mac -> stringResource(Res.string.common_app_update_opened_mac_closes, stringResource(Res.string.app_name))
+        OpenedOn.MacInstalling -> stringResource(Res.string.common_app_update_installing, stringResource(Res.string.app_name))
         OpenedOn.Windows -> stringResource(Res.string.common_app_update_opened_windows)
         OpenedOn.Android -> stringResource(Res.string.common_app_update_opened_android)
     }
@@ -124,6 +127,7 @@ private fun statusText(status: UpdateStatus): String? = when (status) {
         UpdateFailure.Unreadable -> stringResource(Res.string.common_app_update_unreadable)
         UpdateFailure.Download -> stringResource(Res.string.common_app_update_download_failed, status.detail)
         UpdateFailure.Damaged -> stringResource(Res.string.common_app_update_damaged)
+        UpdateFailure.Refused -> stringResource(Res.string.common_app_update_refused)
         UpdateFailure.Install -> stringResource(Res.string.common_app_update_install_failed, status.detail)
         UpdateFailure.Open -> stringResource(Res.string.common_app_update_open_failed, status.detail)
     }

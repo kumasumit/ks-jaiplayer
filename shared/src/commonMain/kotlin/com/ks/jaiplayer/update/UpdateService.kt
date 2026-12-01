@@ -2,11 +2,14 @@ package com.ks.jaiplayer.update
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** Where the downloaded update was handed to the system; each has its own sentence. */
-enum class OpenedOn { Mac, Windows, Android }
+/**
+ * Where the downloaded update went: handed to the system, or being installed by the Mac app
+ * itself, which then closes and opens again. Each has its own sentence.
+ */
+enum class OpenedOn { Mac, MacInstalling, Windows, Android }
 
 /** What can go wrong, each with its own sentence (`common.appUpdate.*`). */
-enum class UpdateFailure { Check, Unreadable, Download, Damaged, Install, Open }
+enum class UpdateFailure { Check, Unreadable, Download, Damaged, Refused, Install, Open }
 
 /** The state of the "App updates" section. */
 sealed interface UpdateStatus {
@@ -37,7 +40,7 @@ interface UpdateService {
     fun setAutoCheck(enabled: Boolean)
     fun checkNow()
 
-    /** Downloads the update found, verifies its SHA-256 and hands it to the system installer. */
+    /** Downloads the update found, verifies it, and installs it or hands it to the system installer. */
     fun install()
 
     /** Android: opens "install unknown apps" for this app. */

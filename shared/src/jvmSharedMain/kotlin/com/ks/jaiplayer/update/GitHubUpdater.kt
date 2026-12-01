@@ -3,10 +3,12 @@ package com.ks.jaiplayer.update
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.utility.appupdate.AppUpdate
 import com.ks.utility.appupdate.GitHubRepo
+import com.ks.utility.appupdate.Release
 import com.ks.utility.appupdate.ReleaseAsset
 import com.ks.utility.appupdate.Sha256
 import com.ks.utility.appupdate.UpdateOutcome
 import com.ks.utility.appupdate.UpdatePlatform
+import com.ks.utility.appupdate.UpdateSignature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,17 +31,33 @@ interface UpdateInstaller {
     /** True when the system lets this app install the file (Android's "install unknown apps"). */
     fun canInstall(): Boolean = true
 
-    /** Hands the verified file to the system; returns where, for the sentence shown. */
-    fun open(file: File): OpenedOn
+    /** True where [open] checks the release's signature, so it is downloaded too (desktop). */
+    val checksSignature: Boolean get() = false
+
+    /**
+     * Installs the verified file or hands it to the system; returns which, for the sentence
+     * shown. [signed] is the release's checksum list and its signature, given only when
+     * [checksSignature] and the release has the list. Throws [UpdateRefused] when they do not
+     * vouch for the file.
+     */
+    fun open(file: File, signed: SignedSums?): OpenedOn
 
     fun openPermissionSettings() {}
 }
+
+/** A release's `SHA256SUMS` and the text of its `SHA256SUMS.sig`; [signature] null without one. */
+class SignedSums(val sums: ByteArray, val signature: String?)
+
+/** The update failed its checks; nothing was opened or changed. */
+class UpdateRefused(cause: Throwable) : Exception(cause.message, cause)
 
 /**
  * Checks this app's GitHub releases and installs a newer version, following ks-utility's
  * `specs/app-update.md`: one unauthenticated GET of the newest releases (each platform has its
  * own tags), at most once a day by itself (10 s after start, then hourly if due), never by itself
- * for a build from source; the download's SHA-256 must match the one GitHub lists, or nothing is opened.
+ * for a build from source; the download's SHA-256 must match the one GitHub lists, or nothing is
+ * opened. On the desktop the release's signature is checked too, and the Mac app installs a signed
+ * update itself.
  */
 class GitHubUpdater(
     repo: String,
@@ -57,7 +75,10 @@ class GitHubUpdater(
     private val _auto = MutableStateFlow(settings.getString(AUTO_KEY) != "false")
     override val autoCheck: StateFlow<Boolean> = _auto
 
-    private var found: Pair<String, ReleaseAsset>? = null
+    /** The update found: its version, installer, and the release's other files. */
+    private var found: Found? = null
+
+    private data class Found(val version: String, val asset: ReleaseAsset, val release: Release?)
     private var job: Job? = null
 
     /** Starts the automatic schedule. */
@@ -105,7 +126,7 @@ class GitHubUpdater(
             is UpdateOutcome.UpToDate -> if (!silent) _status.value = UpdateStatus.UpToDate(outcome.version)
             is UpdateOutcome.NoInstaller -> if (!silent) _status.value = UpdateStatus.NoInstaller(outcome.version)
             is UpdateOutcome.Available -> {
-                found = outcome.version to outcome.asset
+                found = Found(outcome.version, outcome.asset, AppUpdate.parseReleases(body, repo, platform))
                 _status.value = UpdateStatus.Available(outcome.version, outcome.asset.size)
             }
         }
@@ -126,7 +147,7 @@ class GitHubUpdater(
     }
 
     override fun install() {
-        val (version, asset) = found ?: return
+        val (version, asset, release) = found ?: return
         if (job?.isActive == true) return
         if (!installer.canInstall()) {
             _status.value = UpdateStatus.NeedsPermission
@@ -136,20 +157,23 @@ class GitHubUpdater(
             _status.value = UpdateStatus.Downloading(version)
             val dir = installer.downloadDir().apply { deleteRecursively(); mkdirs() }
             val file = File(dir, asset.name)
-            try {
-                download(asset.url, file)
+            val signed = try {
+                downloadChecked(asset, file)
+                if (installer.checksSignature && release != null) signedSums(release, dir) else null
+            } catch (e: DamagedDownload) {
+                file.delete()
+                _status.value = UpdateStatus.Failed(UpdateFailure.Damaged)
+                return@launch
             } catch (e: IOException) {
                 file.delete()
                 _status.value = UpdateStatus.Failed(UpdateFailure.Download, e.message ?: e.javaClass.simpleName)
                 return@launch
             }
-            if (!Sha256.matches(Sha256.hex(file), asset.sha256)) {
-                file.delete()
-                _status.value = UpdateStatus.Failed(UpdateFailure.Damaged)
-                return@launch
-            }
             _status.value = try {
-                UpdateStatus.Opened(installer.open(file))
+                UpdateStatus.Opened(installer.open(file, signed))
+            } catch (e: UpdateRefused) {
+                file.delete()
+                UpdateStatus.Failed(UpdateFailure.Refused)
             } catch (e: Exception) {
                 UpdateStatus.Failed(UpdateFailure.Open, e.message ?: e.javaClass.simpleName)
             }
@@ -157,6 +181,21 @@ class GitHubUpdater(
     }
 
     override fun openInstallPermissionSettings() = installer.openPermissionSettings()
+
+    /** [asset] saved as [to], its SHA-256 the one GitHub lists. */
+    private fun downloadChecked(asset: ReleaseAsset, to: File) {
+        download(asset.url, to)
+        if (!Sha256.matches(Sha256.hex(to), asset.sha256)) throw DamagedDownload()
+    }
+
+    /** The release's checksum list and its signature; null for a release without the list. */
+    private fun signedSums(release: Release, dir: File): SignedSums? {
+        fun fetch(name: String): File? = release.find { it == name }?.let { asset -> File(dir, name).also { downloadChecked(asset, it) } }
+        val sums = fetch(UpdateSignature.SUMS_NAME) ?: return null
+        return SignedSums(sums.readBytes(), fetch(UpdateSignature.SIGNATURE_NAME)?.readText())
+    }
+
+    private class DamagedDownload : IOException("The download does not match its checksum")
 
     private fun download(url: String, to: File) {
         var current = URI(url).toURL()
