@@ -2,6 +2,9 @@ package com.ks.jaiplayer.android
 
 import com.ks.utility.playbackengine.android.ExoPlayerEngine
 import android.app.PictureInPictureParams
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.SharedPreferences
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -131,6 +135,7 @@ class MainActivity : ComponentActivity() {
             onPrevious = app::previous,
         )
         pipActions = PipActions(this) { app.perform(it) }.also { it.register() }
+        listenForHomeAndRecents()
         // Back closes the browser or the video before it leaves the app. On TV the player's
         // controls take the remote's keys while they show, so Compose never sees Back then.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -280,6 +285,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The system announces Home and the app switcher as "close the system dialogs", with the reason;
+     * the notification shade and the volume panel send neither.
+     */
+    private val homeOrRecents = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val reason = intent.getStringExtra("reason")
+            if (reason == "recentapps" || reason == "homekey") away.onHomeOrRecents()
+        }
+    }
+
+    @Suppress("DEPRECATION") // Deprecated for senders; apps still receive it.
+    private fun listenForHomeAndRecents() {
+        ContextCompat.registerReceiver(
+            this, homeOrRecents, IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         away.onTopResumed(isTopResumedActivity)
@@ -329,6 +352,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         window.decorView.removeCallbacks(pauseWhenAway)
+        unregisterReceiver(homeOrRecents)
         // A new activity makes its own session, and two sessions may not share an id.
         PlaybackService.detach()
         session.release()

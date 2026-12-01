@@ -3,9 +3,11 @@ package com.ks.jaiplayer
 /*
  * Leaving the player on Android (KS-Suite playback-ui U2g). A video pauses as soon as the window
  * loses the focus: the app switcher, Home without picture-in-picture, the notification shade.
- * When only the focus was gone (the shade), it plays on by itself once the shade closes. With
- * picture-in-picture, Home moves it into the small window, where it keeps playing. The volume keys
- * and panel take no focus.
+ * When it was only covered (the shade), it plays on by itself once the shade closes. After Home or
+ * the app switcher it stays paused; some phones (the Pixel) report no more than a focus loss for
+ * the switcher too, so the system's own notice of it counts as well. With picture-in-picture, Home
+ * moves the video into the small window, where it keeps playing. The volume keys and panel take no
+ * focus.
  */
 
 /** Rides out the focus flicker of a starting activity; picture-in-picture shows itself sooner. */
@@ -23,6 +25,8 @@ class AwayRules {
     private var topResumed = true
     private var focused = true
     private var coveredOnly = false
+    /** Home or the app switcher since the app was last in use. */
+    private var switchedAway = false
 
     /** The video was paused here and may still play on: back in view, or in picture-in-picture. */
     var held = false
@@ -44,10 +48,16 @@ class AwayRules {
         focused = value
     }
 
+    /** Android says Home or the app switcher was asked for; before or after the pause. */
+    fun onHomeOrRecents() {
+        switchedAway = true
+    }
+
     /** The screen is gone: what was paused stays paused. */
     fun onStopped() {
         held = false
         coveredOnly = false
+        switchedAway = false
     }
 
     /** How long to wait before pausing; null while the app is in use. */
@@ -68,9 +78,12 @@ class AwayRules {
 
     /** Back in use: true when the video plays on, which is only after something merely covered it. */
     fun takeResumeOnReturn(): Boolean {
-        if (!inUse || !held) return false
+        if (!inUse) return false
+        val left = switchedAway
+        switchedAway = false
+        if (!held) return false
         held = false
-        return coveredOnly
+        return coveredOnly && !left
     }
 
     /** Picture-in-picture took over: true when the video, paused on the way there, plays on in it. */

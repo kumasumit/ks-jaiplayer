@@ -1,3 +1,7 @@
+# 2026-12-01
+
+* **Update**: [Progress](progress.md): the app switcher fix on Android and where it is verified.
+
 # 2026-11-30
 
 * **Update**: [Progress](progress.md): checkpoint at the end of phase 1, with the open items and next action for phase 2.

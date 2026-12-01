@@ -52,6 +52,42 @@ class AwayRulesTest {
         assertFalse(rules.takeResumeOnReturn())
     }
 
+    /** The Pixel gives the switcher no more than a focus loss; the system's notice comes first. */
+    @Test fun theAppSwitcherThatOnlyTakesTheFocusStaysPaused() {
+        rules.onHomeOrRecents()
+        rules.onFocus(false)
+        pauseIfDue()
+        rules.onFocus(true)
+        assertFalse(rules.takeResumeOnReturn())
+        assertFalse(rules.held)
+    }
+
+    @Test fun theAppSwitcherOpenedOverTheShadeStaysPaused() {
+        rules.onFocus(false)
+        pauseIfDue()
+        rules.onHomeOrRecents()
+        rules.onFocus(true)
+        assertFalse(rules.takeResumeOnReturn())
+    }
+
+    @Test fun theShadeAfterAReturnFromTheAppSwitcherPlaysOn() {
+        rules.onHomeOrRecents()
+        rules.onFocus(false)
+        rules.onFocus(true)
+        assertFalse(rules.takeResumeOnReturn())
+        rules.onFocus(false)
+        pauseIfDue()
+        rules.onFocus(true)
+        assertTrue(rules.takeResumeOnReturn())
+    }
+
+    @Test fun homeStillPlaysOnInPictureInPicture() {
+        rules.onHomeOrRecents()
+        rules.onFocus(false)
+        pauseIfDue()
+        assertTrue(rules.takeResumeInPictureInPicture())
+    }
+
     @Test fun leavingForAnotherScreenStaysPaused() {
         rules.onFocus(false)
         pauseIfDue()
