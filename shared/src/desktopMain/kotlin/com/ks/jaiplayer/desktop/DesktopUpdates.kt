@@ -15,25 +15,15 @@ import com.ks.utility.appupdate.DesktopInstaller as Installer
 fun desktopAppVersion(): String = System.getProperty("jaiplayer.version")?.takeIf { it.isNotBlank() } ?: "0.0.0"
 
 /**
- * The public halves of the suite's update key (Ed25519): the one in use and a spare. A Mac or
- * Windows release is signed with the private one; the release workflow is given the same two
- * (`update-public-keys` in `.github/workflows/release.yml`).
- */
-val updatePublicKeys = listOf(
-    "MCowBQYDK2VwAyEA6mIx9vHeHPRrm15yIMKhVJW+t8bbUAa0FVx5/gkKxRQ=",
-    "MCowBQYDK2VwAyEAtrGyXoLmofDh0lzNt4J4FGHUqG8mdovcIqk6W1UnWwA=",
-)
-
-/**
  * Where updates are downloaded, and ks-utility's desktop installer (`com.ks.utility.appupdate.
- * DesktopInstaller`), which first checks the release's signature. On macOS a signed update
+ * DesktopInstaller`), which first checks the release's signature against the suite's update keys. On macOS a signed update
  * replaces the app and opens it again; where it cannot, and for an unsigned release, the dmg is
  * opened and the app quits 6 s later so Finder can replace it. Windows starts the installer and
  * quits.
  */
 class DesktopInstaller(
     beforeQuit: () -> Unit,
-    private val trust: Trust = Trust(updatePublicKeys, "com.ks.jaiplayer", desktopAppVersion()),
+    private val trust: Trust = Trust("com.ks.jaiplayer", desktopAppVersion()),
     private val installer: Installer = Installer(DesktopVariant.appName, beforeQuit),
 ) : UpdateInstaller {
     override fun downloadDir(): File = File(DesktopVariant.cacheDir(), "update")
