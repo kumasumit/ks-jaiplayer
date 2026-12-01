@@ -182,7 +182,8 @@ class MainActivity : ComponentActivity() {
                 // A video paused on the way out keeps it, so Home can still take it into the window.
                 val playingOrHeld = combine(engine.state.map { it.isPlaying }, held) { playing, held -> playing || held }
                 combine(snapshotFlow { app.screen == Screen.Player }, playingOrHeld) { inPlayer, playing -> inPlayer && playing }
-                    .combine(engine.state.map { engine.videoSize() }) { auto, _ -> auto }
+                    // A song has no picture: it plays on in the background, not in a window.
+                    .combine(engine.state.map { engine.videoSize() to engine.isAudioOnly() }) { auto, (_, song) -> auto && !song }
                     .distinctUntilChanged()
                     .collect { auto -> pipAutoEnter = auto; setPictureInPictureParams(pipParams(auto)) }
             }
