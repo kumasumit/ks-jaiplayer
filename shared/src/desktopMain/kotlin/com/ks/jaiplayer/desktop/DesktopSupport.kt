@@ -1,6 +1,7 @@
 package com.ks.jaiplayer.desktop
 
 import com.ks.utility.playbackengine.player.MediaRef
+import com.ks.jaiplayer.player.audioExtensions
 import com.ks.jaiplayer.player.naturalNameOrder
 import com.ks.jaiplayer.settings.SettingsStore
 import java.io.File
@@ -10,8 +11,7 @@ import java.util.prefs.Preferences
 /** The file types offered in the Open dialog (others can still be dropped or opened with the app). */
 val mediaExtensions = setOf(
     "mp4", "m4v", "mkv", "webm", "mov", "avi", "wmv", "flv", "mpg", "mpeg", "ts", "m2ts", "mts", "3gp", "ogv",
-    "mp3", "m4a", "aac", "flac", "wav", "ogg", "oga", "opus", "wma", "alac", "aiff",
-)
+) + audioExtensions
 
 val subtitleExtensions = setOf("srt", "ass", "ssa", "vtt", "sub", "idx", "smi")
 

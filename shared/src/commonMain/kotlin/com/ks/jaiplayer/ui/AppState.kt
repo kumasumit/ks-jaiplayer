@@ -15,9 +15,9 @@ import com.ks.jaiplayer.settings.LanguageChoice
 import com.ks.jaiplayer.settings.SettingsStore
 import com.ks.jaiplayer.settings.SoundSettingsStore
 import com.ks.jaiplayer.player.PlayerAction
-import com.ks.utility.playbackui.EpisodeItem
 import com.ks.utility.playbackui.EpisodeList
 import com.ks.utility.playbackui.EpisodeNavigator
+import com.ks.jaiplayer.player.episodeListOf
 import com.ks.utility.playbackui.PlaybackMarks
 import com.ks.utility.playbackui.PlayerEvent
 import com.ks.utility.playbackui.PlayerStateHolder
@@ -64,7 +64,7 @@ class JaiPlayerState(
 
     val language: String get() = resolveLanguage(languageChoice, systemLanguages)
 
-    /** The folder or series playing, as the player screen lists it; null for a single file. */
+    /** The folder, series or songs playing, as the player screen lists them; null for a single video. */
     private val episodes = MutableStateFlow<EpisodeList?>(null)
     private val titles = mutableMapOf<String, String>()
 
@@ -141,7 +141,7 @@ class JaiPlayerState(
         playlist = list
         val media = list.current
         list.items.forEach { titles[it.uri] = it.title }
-        episodes.value = if (list.size > 1) EpisodeList(list.items.map { EpisodeItem(it.uri, it.title) }, list.index) else null
+        episodes.value = episodeListOf(list)
         val saved = if (resume) plugins.savedPosition(media.uri) else null
         if (resume) player.open(media, saved?.first ?: 0, saved?.second ?: 0) else engine.open(media)
         screen = Screen.Player
