@@ -25,8 +25,6 @@ class AndroidMediaLibrary(
 ) : MediaLibrary {
     private class Entry(val media: MediaRef, val folder: MediaFolder)
 
-    private var scanned: List<Entry>? = null
-
     private val permissions: Array<String> =
         if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO)
         else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -43,7 +41,8 @@ class AndroidMediaLibrary(
     override suspend fun files(folder: MediaFolder): List<MediaRef> =
         scan().filter { it.folder.id == folder.id }.map { it.media }.sortedWith(compareBy(naturalNameOrder) { it.title })
 
-    private suspend fun scan(): List<Entry> = scanned ?: withContext(Dispatchers.IO) {
+    // Scanned again at every listing: files added while the app runs must show up.
+    private suspend fun scan(): List<Entry> = withContext(Dispatchers.IO) {
         val volumes = if (Build.VERSION.SDK_INT >= 29) MediaStore.getExternalVolumeNames(context).toList() else listOf("external")
         val all = volumes.flatMap { volume ->
             val video = if (Build.VERSION.SDK_INT >= 29) MediaStore.Video.Media.getContentUri(volume) else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
@@ -52,7 +51,7 @@ class AndroidMediaLibrary(
         }
         // Counts per folder, now that every file is known.
         val counts = all.groupingBy { it.folder.id }.eachCount()
-        all.map { Entry(it.media, it.folder.copy(count = counts.getValue(it.folder.id))) }.also { scanned = it }
+        all.map { Entry(it.media, it.folder.copy(count = counts.getValue(it.folder.id))) }
     }
 
     @Suppress("DEPRECATION") // DATA is the only folder path before Android 10 (API 29).

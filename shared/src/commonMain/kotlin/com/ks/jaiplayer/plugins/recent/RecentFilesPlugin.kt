@@ -41,6 +41,7 @@ import com.ks.jaiplayer.resources.home_recent
 import com.ks.jaiplayer.resources.home_recent_empty
 import com.ks.jaiplayer.resources.home_recent_missing
 import com.ks.jaiplayer.resources.menu_open_recent
+import com.ks.jaiplayer.player.isSong
 import com.ks.jaiplayer.ui.JaiIcons
 import com.ks.jaiplayer.ui.LocalMetrics
 import com.ks.jaiplayer.ui.PlatformHost
@@ -122,7 +123,7 @@ private fun RecentRow(media: MediaRef, host: PlatformHost, open: (MediaRef) -> U
             Modifier.clickable(enabled = exists) { open(media) }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(JaiIcons.Film, null, Modifier.size(m.icon).alpha(if (exists) 1f else 0.4f))
+            Icon(if (isSong(media)) JaiIcons.Music else JaiIcons.Film, null, Modifier.size(m.icon).alpha(if (exists) 1f else 0.4f))
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f).alpha(if (exists) 1f else 0.5f)) {
                 Text(media.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)

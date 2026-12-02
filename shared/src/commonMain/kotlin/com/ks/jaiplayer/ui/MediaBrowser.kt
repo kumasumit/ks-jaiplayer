@@ -1,5 +1,6 @@
 package com.ks.jaiplayer.ui
 
+import com.ks.jaiplayer.player.isSong
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,7 +135,7 @@ fun MediaBrowser(
                 }
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(files!!, key = { it.uri }) { media ->
-                        BrowseRow(JaiIcons.Film, media.title, null, if (media == files!!.first()) Modifier.focusRequester(first) else Modifier) {
+                        BrowseRow(if (isSong(media)) JaiIcons.Music else JaiIcons.Film, media.title, null, if (media == files!!.first()) Modifier.focusRequester(first) else Modifier) {
                             if (mode == BrowseMode.File) onFile(media) else onFolder(files!!.dropWhile { it != media })
                         }
                     }

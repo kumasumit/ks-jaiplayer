@@ -140,6 +140,13 @@ object JaiIcons {
         moveTo(4f, 12f); lineTo(8f, 12f); moveTo(16f, 12f); lineTo(20f, 12f)
     })
 
+    val Music = icon("music", stroked = {
+        moveTo(9f, 18f); lineTo(9f, 5f); lineTo(19f, 3f); lineTo(19f, 16f)
+        moveTo(9f, 10f); lineTo(19f, 8f)
+    }, filled = {
+        addCircle(6.5f, 18f, 2.5f); addCircle(16.5f, 16f, 2.5f)
+    })
+
     val Folder = icon("folder", stroked = {
         moveTo(3.5f, 6f); lineTo(9.5f, 6f); lineTo(11.5f, 8f); lineTo(20.5f, 8f); lineTo(20.5f, 18.5f); lineTo(3.5f, 18.5f); close()
     })
