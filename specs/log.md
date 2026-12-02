@@ -1,5 +1,6 @@
 # 2026-12-02
 
+* **Update**: [Progress](progress.md): checkpoint after round 3, candidate DEV 1.15.0 `b4dae2f`.
 * **Update**: [Song tags](song-tags.md): the owner's decision, no images permission for folder covers.
 * **Update**: [Song tags](song-tags.md): a library song stays a song in Recent after its tags rename it.
 * **Add**: [Song tags](song-tags.md): songs show their title, artist, album and cover.
