@@ -1,3 +1,7 @@
+# 2026-12-02
+
+* **Add**: [Song tags](song-tags.md): songs show their title, artist, album and cover.
+
 # 2026-12-01
 
 * **Update**: [Progress](progress.md): the Lumio TV round and its test files.

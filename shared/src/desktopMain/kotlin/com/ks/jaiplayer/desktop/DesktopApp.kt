@@ -393,6 +393,8 @@ private class DesktopHost(
         return if (chooser.showOpenDialog(window()) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
     }
 
+    override val tags = com.ks.jaiplayer.player.TagReader { media, withArt -> fileOf(media)?.let { com.ks.jaiplayer.player.TagParser.read(it, withArt) } }
+
     override fun exists(media: MediaRef) = fileOf(media)?.isFile == true
 
     override fun location(media: MediaRef) = fileOf(media)?.let(::shortLocation).orEmpty()

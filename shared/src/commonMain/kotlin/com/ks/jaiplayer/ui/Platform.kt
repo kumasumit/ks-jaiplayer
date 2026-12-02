@@ -34,6 +34,9 @@ interface PlatformHost {
     /** A short form of where the file is, shown under its name in the recent list. */
     fun location(media: MediaRef): String
 
+    /** Reads a song's title, artist, album and cover; null where the platform cannot (the player then shows the file name). */
+    val tags: com.ks.jaiplayer.player.TagReader? get() = null
+
     /** The device's media library, browsed in the app instead of a picker (the Google TV app); null elsewhere. */
     val library: MediaLibrary? get() = null
 

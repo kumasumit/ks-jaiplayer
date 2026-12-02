@@ -15,10 +15,13 @@ fun isSong(media: MediaRef): Boolean = listOf(media.title, media.uri.substringBe
  * [list] as the player screen shows it: a folder or series, a queue of songs, or a single song as
  * a queue of one; null for a single video.
  */
-fun episodeListOf(list: Playlist): EpisodeList? {
+fun episodeListOf(list: Playlist, tags: (String) -> SongTags? = { null }): EpisodeList? {
     if (list.size == 1 && !isSong(list.current)) return null
     return EpisodeList(
-        list.items.map { EpisodeItem(it.uri, it.title, song = if (isSong(it)) SongDetails() else null) },
+        list.items.map {
+            if (!isSong(it)) EpisodeItem(it.uri, it.title)
+            else tags(it.uri).let { t -> EpisodeItem(it.uri, t?.title ?: it.title, song = SongDetails(t?.artist, t?.album)) }
+        },
         list.index,
     )
 }

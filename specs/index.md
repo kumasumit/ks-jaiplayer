@@ -15,6 +15,7 @@ okf_version: "0.2"
 * [The fast DEV loop](dev-loop.md) - How a fix goes from the code to the Mac, the phone and the TV without waiting for CI, and when the one CI DEV build runs.
 * [Playback plan](plan-playback.md) - The consolidated, owner-approved playback plan (2026-11-28) in phases with gates; it replaces the "Playback Optimization and StreamFlix Readiness" brief.
 * [Audio codec compatibility](plan-audio-codecs.md) - P1-A of the playback plan - which audio codecs play on each platform, the options for the missing ones with their licence, size and cost, and the recommendation for Gate 2.
+* [Song tags](song-tags.md) - How JaiPlayer reads a song's title, artist, album and cover from the file and where they show.
 * [Android playback CPU](plan-android-cpu.md) - How JaiPlayer's CPU use during Android playback is measured (whole device first), how it compares with other players, and what is ruled in or out.
 * [macOS playback](plan-macos-playback.md) - How JaiPlayer's playback cost on macOS is measured, and the results of Job 2 of the playback optimization brief (10-bit frame path).
 * [Per-platform optimization plan](plan-per-platform.md) - Approved plan for making each build (macOS, Windows, Android phone, Google TV) its own app with its own version, tuned to its OS.

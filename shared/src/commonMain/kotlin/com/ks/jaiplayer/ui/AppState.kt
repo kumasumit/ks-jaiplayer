@@ -25,7 +25,12 @@ import com.ks.utility.playbackui.ProgressListener
 import com.ks.utility.playbackui.marksFromChapters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.ks.jaiplayer.player.SongTags
+import com.ks.jaiplayer.player.isSong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -67,6 +72,13 @@ class JaiPlayerState(
     /** The folder, series or songs playing, as the player screen lists them; null for a single video. */
     private val episodes = MutableStateFlow<EpisodeList?>(null)
     private val titles = mutableMapOf<String, String>()
+
+    /** What the song files say about themselves, read in the background when a list starts; only the playing song keeps its cover. */
+    val songTags = androidx.compose.runtime.mutableStateMapOf<String, SongTags>()
+    private var tagJob: kotlinx.coroutines.Job? = null
+
+    /** Called (on the interface's thread) when tags arrive, for what shows them outside the app's screens (the notification). */
+    var onTagsChanged: () -> Unit = {}
 
     private val navigator = object : EpisodeNavigator {
         override val episodes = this@JaiPlayerState.episodes
@@ -140,12 +152,34 @@ class JaiPlayerState(
         if (playlist != null) onBackground()
         playlist = list
         val media = list.current
-        list.items.forEach { titles[it.uri] = it.title }
-        episodes.value = episodeListOf(list)
+        list.items.forEach { titles[it.uri] = songTags[it.uri]?.title ?: it.title }
+        episodes.value = episodeListOf(list, songTags::get)
+        readTags(list)
         val saved = if (resume) plugins.savedPosition(media.uri) else null
         if (resume) player.open(media, saved?.first ?: 0, saved?.second ?: 0) else engine.open(media)
         screen = Screen.Player
         plugins.mediaOpened(media)
+    }
+
+    /** Reads the tags of the songs in [list], the playing one first and with its cover. */
+    private fun readTags(list: Playlist) {
+        val reader = host.tags ?: return
+        tagJob?.cancel()
+        songTags.keys.toList().forEach { uri -> songTags[uri]?.let { if (it.art != null) songTags[uri] = it.withoutArt() } }
+        val songs = (listOf(list.current) + list.items.filter { it.uri != list.current.uri }).filter { isSong(it) }
+        tagJob = scope.launch {
+            for (media in songs) {
+                val isCurrent = media.uri == list.current.uri
+                if (!isCurrent && songTags.containsKey(media.uri)) continue
+                val tags = withContext(Dispatchers.Default) { runCatching { reader.read(media, withArt = isCurrent) }.getOrNull() } ?: SongTags.Empty
+                songTags[media.uri] = tags
+                tags.title?.let { titles[media.uri] = it }
+                // The recent list keeps the song's name, not the file's.
+                if (isCurrent && tags.title != null && playlist === list) plugins.mediaOpened(media.copy(title = tags.title))
+                if (playlist === list) episodes.value = episodeListOf(list, songTags::get)
+                onTagsChanged()
+            }
+        }
     }
 
     /** The in-app media browser while it is open (the TV app, which often has no system picker). */

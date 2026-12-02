@@ -1,7 +1,11 @@
 package com.ks.jaiplayer.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -51,6 +55,11 @@ fun Player(app: JaiPlayerState) {
         slots = PlayerSlots(
             video = { modifier, fill -> VideoSurface(app.engine, modifier, fill = fill) },
             extras = { ui -> app.plugins.controls.sortedBy { it.first }.forEach { (_, content) -> content(ui.playback) } },
+            artwork = { episode, modifier ->
+                val bytes = app.songTags[episode.id]?.art
+                val picture = remember(bytes) { bytes?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() } }
+                if (picture != null) Image(picture, null, modifier, contentScale = ContentScale.Crop)
+            },
             modifier = Modifier.mediaDropTarget { files -> app.openAll(files) },
             onKey = { key ->
                 val action = app.plugins.keyAction(key)

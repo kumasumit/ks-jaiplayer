@@ -133,7 +133,9 @@ class MainActivity : ComponentActivity() {
             hasPrevious = { app.playlist?.hasPrevious == true },
             onNext = app::next,
             onPrevious = app::previous,
+            songTags = { uri -> app.songTags[uri] },
         )
+        app.onTagsChanged = session::playlistChanged
         pipActions = PipActions(this) { app.perform(it) }.also { it.register() }
         listenForHomeAndRecents()
         // Back closes the browser or the video before it leaves the app. On TV the player's
@@ -413,6 +415,8 @@ class MainActivity : ComponentActivity() {
                 ),
             )
         }
+
+        override val tags = AndroidTagReader(this@MainActivity)
 
         // Google TV often has no system file picker, so the TV app browses the media library.
         override val library: MediaLibrary? = if (form == FormFactor.Tv) {
