@@ -37,4 +37,21 @@ class EpisodesTest {
         assertNotNull(list.items[1].song)
         assertEquals(1, list.index)
     }
+
+    @Test fun aLibraryAudioAddressIsASongWithoutAnExtension() {
+        assertTrue(isSong(MediaRef("content://media/external/audio/media/42", "Monsoon Evening")))
+        assertTrue(isSong(MediaRef("content://com.android.providers.media.documents/document/audio%3A42", "Monsoon Evening")))
+        assertFalse(isSong(MediaRef("content://media/external/video/media/42", "Film")))
+    }
+
+    @Test fun aSongRenamedByItsTagsStaysASongInRecentAcrossRuns() {
+        val store = com.ks.jaiplayer.settings.MemorySettingsStore()
+        val uri = "content://some.provider/files/777"
+        val opened = MediaRef(uri, "monsoon.mp3")
+        com.ks.jaiplayer.plugins.recent.RecentFiles(store).add(opened)
+        // The tags arrive: the same file is added again under its song name.
+        com.ks.jaiplayer.plugins.recent.RecentFiles(store).add(MediaRef(uri, "Monsoon Evening"))
+        assertTrue(isSong(MediaRef(uri, "Monsoon Evening")))
+        assertEquals("content://some.provider/files/777", store.getString("recent.songs"))
+    }
 }

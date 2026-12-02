@@ -1,5 +1,6 @@
 # 2026-12-02
 
+* **Update**: [Song tags](song-tags.md): a library song stays a song in Recent after its tags rename it.
 * **Add**: [Song tags](song-tags.md): songs show their title, artist, album and cover.
 
 # 2026-12-01

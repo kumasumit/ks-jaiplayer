@@ -1,5 +1,7 @@
 package com.ks.jaiplayer.plugins.recent
 
+import com.ks.jaiplayer.player.KnownSongs
+import com.ks.jaiplayer.player.isSong
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.settings.SettingsStore
 
@@ -7,6 +9,7 @@ import com.ks.jaiplayer.settings.SettingsStore
 class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_RECENT) {
 
     fun load(): List<MediaRef> {
+        store.getString(SONGS_KEY)?.lineSequence()?.filter { it.isNotEmpty() }?.forEach(KnownSongs::add)
         val count = store.getString(COUNT_KEY)?.toIntOrNull()?.coerceIn(0, max) ?: 0
         return (0 until count).mapNotNull { i ->
             val uri = store.getString("$PREFIX$i.uri") ?: return@mapNotNull null
@@ -15,7 +18,12 @@ class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_R
     }
 
     /** Puts [media] first; an entry for the same file moves rather than repeats. */
-    fun add(media: MediaRef): List<MediaRef> = save(withAdded(load(), media, max))
+    fun add(media: MediaRef): List<MediaRef> {
+        // A song named by its tags no longer shows what it is: remember it before the name changes.
+        val before = load()
+        if (isSong(media)) KnownSongs.add(media.uri)
+        return save(withAdded(before, media, max))
+    }
 
     fun remove(uri: String): List<MediaRef> = save(load().filterNot { it.uri == uri })
 
@@ -32,6 +40,7 @@ class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_R
             store.putString("$PREFIX$i.title", null)
         }
         store.putString(COUNT_KEY, list.size.toString())
+        store.putString(SONGS_KEY, list.filter { KnownSongs.contains(it.uri) }.joinToString("\n") { it.uri }.ifEmpty { null })
         return list
     }
 
@@ -39,6 +48,7 @@ class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_R
         const val MAX_RECENT = 20
         private const val PREFIX = "recent."
         private const val COUNT_KEY = "recent.count"
+        private const val SONGS_KEY = "recent.songs"
 
         /** The list after playing [media]: it goes first, without duplicates, at most [max] long. */
         fun withAdded(list: List<MediaRef>, media: MediaRef, max: Int = MAX_RECENT): List<MediaRef> =
