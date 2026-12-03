@@ -175,6 +175,8 @@ logs and screenshots in the session folders are not test files.
 
 **Lumio TV (2026-12-03):** pushed `/sdcard/Movies/ksround1/` (the Gilded Age mkv) and `/sdcard/Music/ksround1/tagged/` (`01-monsoon.mp3`, `02-river.m4a`, `03-kalyani.flac`, from `~/ks-test-media/jaiplayer-2026-12-02`). Phone and TV emulators (2026-12-02): `/sdcard/Music/ksround1/` and `/sdcard/Movies/ksround1/` (the Gilded Age mkv).
 
+**Pixel 11 (2026-12-03):** pushed `/sdcard/Music/ksround1/tagged/` (3 songs) and `/sdcard/Movies/ksround1/` (the Gilded Age mkv). DEV `b4dae2f` installed next to PROD.
+
 ## Completion criteria
 
 From the [Playback plan](plan-playback.md).
