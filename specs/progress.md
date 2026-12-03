@@ -173,7 +173,7 @@ logs and screenshots in the session folders are not test files.
 
 **Lumio TV (2026-12-01, night):** pushed to `/sdcard/Movies/ksphase2/`: `chained-seekheads.mkv`, `film.mp4`, `a31.mp4`, `The.Vvaan.2026.720p.DS4K.Hindi.WEB-DL.5.1.ESub.x264-MoviesLeech.mkv`, `series/Show S01E01.mkv` to `S01E03.mkv`, `songs/LongSongA.mp3`, `songs/LongSongB.mp3`, `4k/` (the same four music videos as on the Pixel); also `/sdcard/ksui.xml`. DEV app updated from 1.14.0 `f9ed43b`; TV settings unchanged.
 
-**Lumio TV (2026-12-03):** pushed `/sdcard/Music/ksround1/tagged/` (`01-monsoon.mp3`, `02-river.m4a`, `03-kalyani.flac`, from `~/ks-test-media/jaiplayer-2026-12-02`). Phone and TV emulators (2026-12-02): `/sdcard/Music/ksround1/` and `/sdcard/Movies/ksround1/` (the Gilded Age mkv).
+**Lumio TV (2026-12-03):** pushed `/sdcard/Movies/ksround1/` (the Gilded Age mkv) and `/sdcard/Music/ksround1/tagged/` (`01-monsoon.mp3`, `02-river.m4a`, `03-kalyani.flac`, from `~/ks-test-media/jaiplayer-2026-12-02`). Phone and TV emulators (2026-12-02): `/sdcard/Music/ksround1/` and `/sdcard/Movies/ksround1/` (the Gilded Age mkv).
 
 ## Completion criteria
 
