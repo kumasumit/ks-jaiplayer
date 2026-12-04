@@ -1,3 +1,7 @@
+# 2026-12-04
+
+* **Update**: [Progress](progress.md): candidate DEV 1.15.0 `2816ed8`, the TV check and the owner's pass.
+
 # 2026-12-02
 
 * **Update**: [Progress](progress.md): checkpoint after round 3, candidate DEV 1.15.0 `b4dae2f`.
