@@ -1,5 +1,6 @@
 # 2026-12-04
 
+* **Update**: [Progress](progress.md) and [The fast DEV loop](dev-loop.md): ks-utility `v0.23.1`, release caller back at `@main`, the owner's pass of DEV `0b39de9`.
 * **Update**: [Progress](progress.md): candidate DEV 1.15.0 `2816ed8`, the TV check and the owner's pass.
 
 # 2026-12-02

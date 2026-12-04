@@ -72,6 +72,6 @@ steps mostly do not come from the cache). Building only the platforms a round ne
 ## Back on a ks-utility tag
 
 `release.yml` calls ks-utility's release workflow at `@main` and the `ks-utility` pin is on its
-newest tag, `v0.22.0`, which knows the `native-cache-*` inputs. To try unreleased ks-utility work
+newest tag, `v0.23.1`, which knows the `native-cache-*` inputs. To try unreleased ks-utility work
 again, a DEV build moves the pin to the `dev` commit and the caller to `@dev`; both go back before a
 production release.
