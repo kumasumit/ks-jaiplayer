@@ -38,12 +38,14 @@ class EpisodesTest {
         assertEquals(1, list.index)
     }
 
+    // issue: JP-007
     @Test fun aLibraryAudioAddressIsASongWithoutAnExtension() {
         assertTrue(isSong(MediaRef("content://media/external/audio/media/42", "Monsoon Evening")))
         assertTrue(isSong(MediaRef("content://com.android.providers.media.documents/document/audio%3A42", "Monsoon Evening")))
         assertFalse(isSong(MediaRef("content://media/external/video/media/42", "Film")))
     }
 
+    // issue: JP-007
     @Test fun aSongRenamedByItsTagsStaysASongInRecentAcrossRuns() {
         val store = com.ks.jaiplayer.settings.MemorySettingsStore()
         val uri = "content://some.provider/files/777"

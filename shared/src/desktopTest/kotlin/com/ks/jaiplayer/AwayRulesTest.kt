@@ -20,6 +20,7 @@ class AwayRulesTest {
         assertFalse(rules.takeResumeOnReturn())
     }
 
+    // issue: JP-002
     @Test fun theShadePausesAndPlaysOnWhenItCloses() {
         rules.onFocus(false)
         assertEquals(NO_FOCUS_PAUSE_MS, rules.pauseDelayMs())
@@ -31,6 +32,7 @@ class AwayRulesTest {
         assertFalse(rules.takeResumeOnReturn(), "once")
     }
 
+    // issue: JP-001
     @Test fun theAppSwitcherStaysPausedOnReturn() {
         rules.onTopResumed(false)
         assertEquals(NOT_TOP_PAUSE_MS, rules.pauseDelayMs())
@@ -43,6 +45,7 @@ class AwayRulesTest {
         assertFalse(rules.held)
     }
 
+    // issue: JP-001
     @Test fun theAppSwitcherThatTakesTheFocusFirstAlsoStaysPaused() {
         rules.onFocus(false)
         pauseIfDue()
@@ -53,6 +56,7 @@ class AwayRulesTest {
     }
 
     /** The Pixel gives the switcher no more than a focus loss; the system's notice comes first. */
+    // issue: JP-003
     @Test fun theAppSwitcherThatOnlyTakesTheFocusStaysPaused() {
         rules.onHomeOrRecents()
         rules.onFocus(false)
@@ -62,6 +66,7 @@ class AwayRulesTest {
         assertFalse(rules.held)
     }
 
+    // issue: JP-003
     @Test fun theAppSwitcherOpenedOverTheShadeStaysPaused() {
         rules.onFocus(false)
         pauseIfDue()
@@ -70,6 +75,7 @@ class AwayRulesTest {
         assertFalse(rules.takeResumeOnReturn())
     }
 
+    // issue: JP-003
     @Test fun theShadeAfterAReturnFromTheAppSwitcherPlaysOn() {
         rules.onHomeOrRecents()
         rules.onFocus(false)
@@ -88,6 +94,7 @@ class AwayRulesTest {
         assertTrue(rules.takeResumeInPictureInPicture())
     }
 
+    // issue: JP-002
     @Test fun leavingForAnotherScreenStaysPaused() {
         rules.onFocus(false)
         pauseIfDue()

@@ -1,5 +1,6 @@
 # 2026-12-04
 
+* **New**: [Issues](issues.md): the issue ledger, backfilled with the issues fixed since 2026-11-30; their tests carry `// issue:` markers.
 * **Update**: [Progress](progress.md): 1.15.0 published on every platform by the plain tag `v1.15.0`.
 * **Update**: [Progress](progress.md): the 1.15.0 release by the plain tag, and why the four platform tags stay unreleased.
 * **Update**: [Progress](progress.md) and [The fast DEV loop](dev-loop.md): ks-utility `v0.23.1`, release caller back at `@main`, the owner's pass of DEV `0b39de9`.

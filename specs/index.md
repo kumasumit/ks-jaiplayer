@@ -9,6 +9,7 @@ okf_version: "0.2"
 
 # Plans
 
+* [Issues](issues.md) - The ledger of JaiPlayer's issues, each with its ID, when it was found, its fix and the regression test that keeps it fixed.
 * [Progress](progress.md) - KS JaiPlayer's checkpoint: phase, work done, pending tasks, blockers and the exact next action.
 * [Audit against the suite standards](plan-standards.md) - KS JaiPlayer checked against KS-Suite's architecture, security and storage standards, with each item classified and the plan for the next release.
 * [Release 1.13 plan](plan-release-1.13.md) - The scope and acceptance criteria of the consolidated 1.13.0 candidate - the secure playback contract, macOS picture-in-picture and performance work.

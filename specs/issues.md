@@ -1,0 +1,21 @@
+---
+type: Reference
+title: Issues
+description: The ledger of JaiPlayer's issues, each with its ID, when it was found, its fix and the regression test that keeps it fixed.
+tags: [issues, regression, testing]
+---
+
+# Issues
+
+Rules: [Issue tracking and regression tests](https://github.com/kumasumit/KS-Suite/blob/main/specs/issue-tracking.md). Prefix `JP`, newest first. Backfilled on 2026-12-04 with the issues fixed since 2026-11-30; `--:--` is a time the report does not give.
+
+| ID | Found | Platform | Issue | Status | Fixed in | Test |
+|---|---|---|---|---|---|---|
+| JP-008 | 2026-12-04 --:-- | macOS | The Mac update from 1.13.0 to 1.15.0 hit the Gatekeeper prompt, and "Move to Trash" deleted the app | upstream | ks-utility (KU ID to follow) | ks-utility's: a tip in its update messages |
+| JP-007 | 2026-12-02 --:-- | Android | A library song with no file extension, renamed by its tags, stopped being a song in Recent and opened as a video | fixed | 1d44b54 | [EpisodesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/EpisodesTest.kt): `aLibraryAudioAddressIsASongWithoutAnExtension`, `aSongRenamedByItsTagsStaysASongInRecentAcrossRuns` |
+| JP-006 | 2026-12-01 --:-- | Google TV | Recent files and the folder picker showed songs with a film icon | manual | 2550b04 | The icon is drawn on screen; hand-test checklist item 16 |
+| JP-005 | 2026-12-01 --:-- | Google TV | The folder picker read the media list once per app run, so files added while the app ran did not show | manual | 2550b04 | Needs the device's media store; hand-test checklist item 15 |
+| JP-004 | 2026-12-01 --:-- | Android | A song opened an empty picture-in-picture window on Home | manual | 5bbf12e | Needs the activity and the system's picture-in-picture; hand-test checklist item 14 |
+| JP-003 | 2026-11-30 20:00 | Android | On the Pixel the app switcher only takes the window focus, so the video played on when the app came back | fixed | df42fe0 | [AwayRulesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/AwayRulesTest.kt): `theAppSwitcherThatOnlyTakesTheFocusStaysPaused` and two more |
+| JP-002 | 2026-11-30 --:-- | Android | Leaving the player did not pause at once, the notification shade did not play on when closed, and a closed small window kept the video playing | fixed | 328095b | [AwayRulesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/AwayRulesTest.kt): `theShadePausesAndPlaysOnWhenItCloses`, `leavingForAnotherScreenStaysPaused` |
+| JP-001 | 2026-11-30 --:-- | Android | A video kept playing when the app switcher took the app out of use | fixed | 09e14c0 | [AwayRulesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/AwayRulesTest.kt): `theAppSwitcherStaysPausedOnReturn`, `theAppSwitcherThatTakesTheFocusFirstAlsoStaysPaused` |

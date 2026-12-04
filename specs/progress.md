@@ -66,6 +66,11 @@ Install DEV 1.15.0 `965cc16` from [run 46688276236](https://github.com/kumasumit
 12. Drag-install the DEV build; a file with subtitles: the line stays above the controls.
 13. A music folder: cover, queue, next song.
 
+**Issue ledger** ([Issues](issues.md), manual rows)
+14. Pixel: play a song, press Home: no empty small window, the song plays on (JP-004).
+15. Google TV: add a file to a music folder while the app runs; open the folder picker: the file shows without a restart (JP-005).
+16. Google TV: Recent files and the folder picker show a music note for songs and a film for videos (JP-006).
+
 **Cannot be tried today:** the Mac in-app update. 1.15.0 still installs by dragging; the first in-app install shows with the release after it, and the signing step first runs at the production release. Windows is checked by CI only (Beta).
 - **Not checked in 1.14.0:** an update from 1.13.1 by hand; Windows on real hardware; the phone's cutout dimming and 2× badge on a device.
 - **Class:** C, confirmed ([Audit](plan-standards.md)).
