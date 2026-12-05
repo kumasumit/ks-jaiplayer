@@ -25,6 +25,9 @@ interface JaiPlugin {
     /** The name shown in Settings › Plugins. */
     val name: String get() = id
 
+    /** The name as a language-file string, so Settings shows it in the app's language; null shows [name]. */
+    val nameResource: org.jetbrains.compose.resources.StringResource? get() = null
+
     /**
      * The plugin API this plugin was built for. A plugin added as a jar (desktop) whose version
      * differs from [PLUGIN_API_VERSION] is not loaded; see specs/writing-plugins.md.

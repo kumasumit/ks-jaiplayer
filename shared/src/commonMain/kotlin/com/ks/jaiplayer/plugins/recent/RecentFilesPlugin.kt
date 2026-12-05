@@ -52,6 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 class RecentFilesPlugin : JaiPlugin {
     override val id = "recent-files"
     override val name = "Recent files"
+    override val nameResource get() = Res.string.home_recent
 
     private var recent by mutableStateOf(emptyList<MediaRef>())
 

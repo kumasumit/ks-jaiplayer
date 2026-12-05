@@ -77,7 +77,14 @@ interface BrightnessControl {
 }
 
 /** One plugin as Settings shows it. [file] is the jar of an added plugin; [problem] why it cannot load. */
-class PluginInfo(val id: String, val name: String, val file: String?, val problem: PluginProblem?)
+class PluginInfo(
+    val id: String,
+    val name: String,
+    val file: String?,
+    val problem: PluginProblem?,
+    /** The name in the language files (a built-in plugin); null shows [name] (an added jar). */
+    val nameResource: StringResource? = null,
+)
 
 enum class PluginProblem { WrongVersion, Unreadable }
 

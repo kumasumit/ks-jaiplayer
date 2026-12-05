@@ -33,7 +33,7 @@ class DesktopPlugins(
 
     override val plugins: List<PluginInfo> by lazy {
         val builtInIds = builtIn.map { it.id }.toSet()
-        builtIn.map { PluginInfo(it.id, it.name, null, null) } + added.map { a ->
+        builtIn.map { PluginInfo(it.id, it.name, null, null, it.nameResource) } + added.map { a ->
             val problem = when {
                 a.id == null || a.id in builtInIds -> PluginProblem.Unreadable
                 a.api != PLUGIN_API_VERSION -> PluginProblem.WrongVersion

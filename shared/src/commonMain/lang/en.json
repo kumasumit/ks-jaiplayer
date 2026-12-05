@@ -77,6 +77,7 @@
   "menu.helpSite": "KS JaiPlayer on GitHub",
   "player.timeOf": "{position} of {duration}",
   "settings.plugins": "Plugins",
+  "settings.pluginTracks": "Subtitles and audio tracks",
   "settings.pluginBuiltIn": "Built in",
   "settings.pluginAdded": "Added: {file}",
   "settings.pluginWrongVersion": "Made for another version of KS JaiPlayer",

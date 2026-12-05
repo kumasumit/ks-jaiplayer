@@ -1,5 +1,6 @@
 package com.ks.jaiplayer.plugins.tracks
 
+import com.ks.jaiplayer.resources.settings_plugin_tracks
 import androidx.compose.ui.input.key.Key
 import com.ks.utility.playbackengine.player.PlayerEngine
 import com.ks.jaiplayer.plugin.JaiPlugin
@@ -19,6 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 class TracksPlugin : JaiPlugin {
     override val id = "tracks"
     override val name = "Subtitles and audio tracks"
+    override val nameResource get() = Res.string.settings_plugin_tracks
 
     override fun install(context: PluginContext) {
         val engine = context.engine

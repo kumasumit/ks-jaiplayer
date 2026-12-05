@@ -1,5 +1,7 @@
 package com.ks.jaiplayer.plugins.resume
 
+import com.ks.jaiplayer.resources.common_resume
+import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.plugin.JaiPlugin
 import com.ks.jaiplayer.plugin.PluginContext
 import kotlin.time.Clock
@@ -17,6 +19,7 @@ class ResumePlugin(
 ) : JaiPlugin {
     override val id = "resume"
     override val name = "Resume"
+    override val nameResource get() = Res.string.common_resume
 
     override fun install(context: PluginContext) {
         val store = ResumePositions(context.settings)

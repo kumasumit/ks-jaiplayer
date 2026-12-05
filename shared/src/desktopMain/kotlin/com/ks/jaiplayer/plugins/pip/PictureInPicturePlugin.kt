@@ -27,6 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 class PictureInPicturePlugin(private val pip: PictureInPicture) : JaiPlugin {
     override val id = "picture-in-picture"
     override val name = "Picture in picture"
+    override val nameResource get() = Res.string.player_picture_in_picture
 
     override fun install(context: PluginContext) {
         if (!pip.supported) return

@@ -177,7 +177,7 @@ private fun PluginsSection(manager: PluginManager) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(info.name)
+                Text(info.nameResource?.let { stringResource(it) } ?: info.name)
                 Text(note, style = MaterialTheme.typography.bodySmall, color = if (info.problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = on && canSwitch, onCheckedChange = null, enabled = canSwitch)
