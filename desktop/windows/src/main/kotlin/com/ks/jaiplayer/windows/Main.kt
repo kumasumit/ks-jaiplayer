@@ -24,6 +24,7 @@ fun main(args: Array<String>) {
             initialLinks = links,
             integration = WindowsIntegration(),
             folderPicker = FolderPicker::pick,
+            ownMenuBar = true,
         ),
     )
 }

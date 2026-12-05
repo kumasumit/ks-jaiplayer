@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -110,6 +111,8 @@ class DesktopConfig(
     val videoOutput: com.ks.utility.playbackengine.vlc.NativeVideoOutput? = null,
     /** This OS's Now Playing, media keys and stay-awake; null for none. */
     val integration: DesktopIntegration? = null,
+    /** Windows: the menu bar is drawn by the app (language and theme at once); the native one cannot be themed. */
+    val ownMenuBar: Boolean = false,
 )
 
 /**
@@ -225,8 +228,14 @@ fun runDesktopApp(config: DesktopConfig) {
             ProvideLanguage(app.language) {
                 val appName = stringResource(Res.string.app_name) + if (DesktopVariant.isDev) " DEV" else ""
                 window.title = app.playlist?.current?.title?.takeIf { app.screen == Screen.Player } ?: appName
-                AppMenuBar(app, config, quit)
-                androidx.compose.foundation.layout.Box {
+                val menus = appMenus(app, config, quit, window)
+                if (!config.ownMenuBar) NativeMenuBar(menus)
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier.onPreviewKeyEvent { config.ownMenuBar && handleMenuShortcut(menus, it) },
+                ) {
+                    // Windows: the bar is drawn by the app, so it follows the language and theme at once.
+                    if (config.ownMenuBar && !app.fullScreen) AppMenuBar(menus, menuBarPalette(darkScreen))
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
                     JaiPlayerApp(app)
                     // The transparent title bar's strip still moves the window (the traffic lights
                     // are drawn by macOS above it).
@@ -236,73 +245,96 @@ fun runDesktopApp(config: DesktopConfig) {
                         ) {}
                     }
                 }
+                }
             }
         }
     }
 }
 
+/** The menus, as data: the macOS system menu bar and the Windows app-drawn bar both show these. */
 @Composable
-private fun FrameWindowScope.AppMenuBar(app: JaiPlayerState, config: DesktopConfig, quit: () -> Unit) {
+private fun appMenus(app: JaiPlayerState, config: DesktopConfig, quit: () -> Unit, window: Frame): List<TopMenu> {
     fun shortcut(key: Key, shift: Boolean = false) =
-        if (config.useMetaShortcuts) KeyShortcut(key, meta = true, shift = shift) else KeyShortcut(key, ctrl = true, shift = shift)
+        if (config.useMetaShortcuts) MenuShortcut(key, meta = true, shift = shift) else MenuShortcut(key, ctrl = true, shift = shift)
     val inPlayer = app.screen == Screen.Player
     val playback by app.engine.state.collectAsState()
     val screenState = PluginScreenState(inPlayer, playback)
     val list = app.playlist
 
     @Composable
-    fun MenuScope.pluginEntries(group: MenuGroup) {
-        app.plugins.menuEntries.filter { it.first == group }.forEach { (_, entry) -> PluginEntry(entry, screenState) }
-    }
+    fun pluginEntries(group: MenuGroup): List<MenuNode> =
+        app.plugins.menuEntries.filter { it.first == group }.map { (_, entry) -> pluginNode(entry, screenState) }
 
+    val file = buildList {
+        add(MenuItemNode(stringResource(Res.string.home_open_file), shortcut = shortcut(Key.O), onClick = app::pickAndOpen))
+        add(MenuItemNode(stringResource(Res.string.home_open_series), shortcut = shortcut(Key.O, shift = true), onClick = app::pickFolderAndOpen))
+        addAll(pluginEntries(MenuGroup.File))
+        add(MenuSeparator)
+        add(MenuItemNode(stringResource(Res.string.player_close), enabled = inPlayer, shortcut = shortcut(Key.W), onClick = app::closePlayer))
+        if (!config.systemAppMenu) {
+            add(MenuItemNode(stringResource(Res.string.common_settings), onClick = { app.showSettings = true }))
+            add(MenuSeparator)
+            add(MenuItemNode(stringResource(Res.string.menu_quit), shortcut = shortcut(Key.Q), onClick = quit))
+        }
+    }
+    // Menu items carry no single-key shortcuts: the player window handles those keys itself.
+    val playbackMenu = buildList {
+        add(MenuItemNode(stringResource(if (playback.isPlaying) Res.string.common_pause else Res.string.player_play), onClick = { app.perform(PlayerAction.TogglePlay) }))
+        add(MenuItemNode(pluralStringResource(Res.plurals.player_seek_back, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekBack) }))
+        add(MenuItemNode(pluralStringResource(Res.plurals.player_seek_forward, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekForward) }))
+        add(MenuSeparator)
+        add(MenuItemNode(stringResource(Res.string.player_previous), enabled = list?.hasPrevious == true, onClick = app::previous))
+        add(MenuItemNode(stringResource(Res.string.player_next), enabled = list?.hasNext == true, onClick = app::next))
+        add(MenuItemNode(stringResource(Res.string.player_speed), children = playbackSpeeds.map { speed ->
+            MenuItemNode(formatSpeed(speed), checked = abs(playback.speed - speed) < 0.001f, onClick = { app.engine.setSpeed(speed) })
+        }))
+        add(MenuSeparator)
+        add(MenuItemNode(stringResource(Res.string.player_mute), onClick = { app.controller.perform(PlayerAction.ToggleMute) }))
+        addAll(pluginEntries(MenuGroup.Playback))
+    }
+    val view = listOf(
+        MenuItemNode(stringResource(Res.string.player_full_screen), enabled = inPlayer,
+            shortcut = if (config.useMetaShortcuts) MenuShortcut(Key.F, meta = true, ctrl = true) else MenuShortcut(Key.F11),
+            onClick = { app.fullScreen = !app.fullScreen }),
+    )
+    val windowMenu = if (config.systemAppMenu) listOf(
+        MenuItemNode(stringResource(Res.string.menu_minimize), shortcut = shortcut(Key.M), onClick = { window.state = Frame.ICONIFIED }),
+        MenuItemNode(stringResource(Res.string.menu_zoom), onClick = {
+            window.extendedState = if (window.extendedState and Frame.MAXIMIZED_BOTH != 0) Frame.NORMAL else Frame.MAXIMIZED_BOTH
+        }),
+    ) else null
+    val help = listOf(
+        MenuItemNode(stringResource(Res.string.menu_help_site), onClick = {
+            runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(HELP_URL)) }
+        }),
+    )
+    return listOfNotNull(
+        TopMenu(stringResource(Res.string.menu_file), true, file),
+        TopMenu(stringResource(Res.string.menu_playback), inPlayer, playbackMenu),
+        TopMenu(stringResource(Res.string.menu_view), true, view),
+        windowMenu?.let { TopMenu(stringResource(Res.string.menu_window), true, it) },
+        TopMenu(stringResource(Res.string.menu_help), true, help),
+    )
+}
+
+/** macOS: the system menu bar. */
+@Composable
+private fun FrameWindowScope.NativeMenuBar(menus: List<TopMenu>) {
     MenuBar {
-        Menu(stringResource(Res.string.menu_file)) {
-            Item(stringResource(Res.string.home_open_file), shortcut = shortcut(Key.O), onClick = app::pickAndOpen)
-            Item(stringResource(Res.string.home_open_series), shortcut = shortcut(Key.O, shift = true), onClick = app::pickFolderAndOpen)
-            pluginEntries(MenuGroup.File)
-            Separator()
-            Item(stringResource(Res.string.player_close), enabled = inPlayer, shortcut = shortcut(Key.W), onClick = app::closePlayer)
-            if (!config.systemAppMenu) {
-                Item(stringResource(Res.string.common_settings), onClick = { app.showSettings = true })
-                Separator()
-                Item(stringResource(Res.string.menu_quit), shortcut = shortcut(Key.Q), onClick = quit)
+        menus.forEach { top -> Menu(top.label, enabled = top.enabled) { nativeItems(top.items) } }
+    }
+}
+
+@Composable
+private fun MenuScope.nativeItems(items: List<MenuNode>) {
+    items.forEach { node ->
+        when (node) {
+            MenuSeparator -> Separator()
+            is MenuItemNode -> when {
+                node.children != null -> Menu(node.label, enabled = node.enabled) { nativeItems(node.children) }
+                node.checked != null -> CheckboxItem(node.label, checked = node.checked, enabled = node.enabled, onCheckedChange = { node.onClick() })
+                else -> Item(node.label, enabled = node.enabled, shortcut = node.shortcut?.toKeyShortcut(), onClick = node.onClick)
             }
-        }
-        // Menu items carry no single-key shortcuts: the player window handles those keys itself.
-        Menu(stringResource(Res.string.menu_playback), enabled = inPlayer) {
-            Item(stringResource(if (playback.isPlaying) Res.string.common_pause else Res.string.player_play), onClick = { app.perform(PlayerAction.TogglePlay) })
-            Item(pluralStringResource(Res.plurals.player_seek_back, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekBack) })
-            Item(pluralStringResource(Res.plurals.player_seek_forward, 10, "10"), onClick = { app.controller.perform(PlayerAction.SeekForward) })
-            Separator()
-            Item(stringResource(Res.string.player_previous), enabled = list?.hasPrevious == true, onClick = app::previous)
-            Item(stringResource(Res.string.player_next), enabled = list?.hasNext == true, onClick = app::next)
-            Menu(stringResource(Res.string.player_speed)) {
-                playbackSpeeds.forEach { speed ->
-                    CheckboxItem(formatSpeed(speed), checked = abs(playback.speed - speed) < 0.001f, onCheckedChange = { app.engine.setSpeed(speed) })
-                }
-            }
-            Separator()
-            Item(stringResource(Res.string.player_mute), onClick = { app.controller.perform(PlayerAction.ToggleMute) })
-            pluginEntries(MenuGroup.Playback)
-        }
-        Menu(stringResource(Res.string.menu_view)) {
-            Item(stringResource(Res.string.player_full_screen), enabled = inPlayer,
-                shortcut = if (config.useMetaShortcuts) KeyShortcut(Key.F, meta = true, ctrl = true) else KeyShortcut(Key.F11),
-                onClick = { app.fullScreen = !app.fullScreen })
-        }
-        // macOS convention: a Window menu (minimize, zoom) and a Help menu.
-        if (config.systemAppMenu) {
-            Menu(stringResource(Res.string.menu_window)) {
-                Item(stringResource(Res.string.menu_minimize), shortcut = shortcut(Key.M), onClick = { window.state = Frame.ICONIFIED })
-                Item(stringResource(Res.string.menu_zoom), onClick = {
-                    window.extendedState = if (window.extendedState and Frame.MAXIMIZED_BOTH != 0) Frame.NORMAL else Frame.MAXIMIZED_BOTH
-                })
-            }
-        }
-        Menu(stringResource(Res.string.menu_help)) {
-            Item(stringResource(Res.string.menu_help_site), onClick = {
-                runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(HELP_URL)) }
-            })
         }
     }
 }
@@ -345,16 +377,12 @@ private val windowIcon: androidx.compose.ui.graphics.painter.Painter? by lazy {
 private const val HELP_URL = "https://github.com/kumasumit/ks-jaiplayer"
 
 @Composable
-private fun MenuScope.PluginEntry(entry: MenuEntry, state: PluginScreenState) {
-    val children = entry.children
-    if (children == null) {
-        Item(entry.label(), enabled = entry.enabled(state), onClick = entry.onClick)
-    } else {
-        Menu(entry.label(), enabled = entry.enabled(state)) {
-            children().forEach { PluginEntry(it, state) }
-        }
-    }
-}
+private fun pluginNode(entry: MenuEntry, state: PluginScreenState): MenuItemNode = MenuItemNode(
+    entry.label(),
+    enabled = entry.enabled(state),
+    children = entry.children?.invoke()?.map { pluginNode(it, state) },
+    onClick = entry.onClick,
+)
 
 /** File dialogs and file checks for macOS and Windows. */
 private class DesktopHost(
