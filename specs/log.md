@@ -1,3 +1,7 @@
+# 2026-12-05
+
+* **Update**: [Issues](issues.md): JP-012 and JP-013 (Windows menu bar language and theme), fixed by an app-drawn menu bar on Windows.
+
 # 2026-12-04
 
 * **New**: [Issues](issues.md): the issue ledger, backfilled with the issues fixed since 2026-11-30; their tests carry `// issue:` markers.
