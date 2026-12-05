@@ -59,6 +59,7 @@ import com.ks.jaiplayer.update.GitHubUpdater
  */
 class MainActivity : ComponentActivity() {
     private lateinit var app: JaiPlayerState
+    private lateinit var themeSetting: com.ks.jaiplayer.theme.ThemeModeSetting
     private lateinit var engine: ExoPlayerEngine
     private lateinit var session: PlayerSession
     private lateinit var pipActions: PipActions
@@ -116,6 +117,7 @@ class MainActivity : ComponentActivity() {
             engine.setTunneling(deviceFlag(TUNNELING, default = false))
         }
         val settings = PrefsStore(getSharedPreferences("settings", MODE_PRIVATE))
+        themeSetting = com.ks.jaiplayer.theme.ThemeModeSetting(settings)
         // The Play build has no updater; a DEV build (ID ending .dev) never offers production files.
         updater = if (isPlayBuild(this) || packageName.endsWith(".dev")) null else androidUpdater(this, settings, updatePlatformOf(form))
         app = JaiPlayerState(
@@ -155,6 +157,14 @@ class MainActivity : ComponentActivity() {
         })
         handleViewIntent(intent)
         setContent {
+            // The status and navigation bars' icons follow the theme: dark icons on light screens.
+            val darkScreen = app.screen == Screen.Player || themeSetting.isDark(androidx.compose.foundation.isSystemInDarkTheme())
+            LaunchedEffect(darkScreen) {
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !darkScreen
+                    isAppearanceLightNavigationBars = !darkScreen
+                }
+            }
             // Immersive full screen and screen kept on while a video plays.
             LaunchedEffect(Unit) {
                 snapshotFlow { app.screen == Screen.Player }.collect { inPlayer ->
@@ -382,8 +392,12 @@ class MainActivity : ComponentActivity() {
             override fun reset() { window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE } }
         }
 
-        override val systemColors: androidx.compose.material3.ColorScheme?
-            get() = if (dynamicColorsSupported(form) && systemColorsOn.value) androidx.compose.material3.dynamicDarkColorScheme(this@MainActivity) else null
+        override fun systemColors(dark: Boolean): androidx.compose.material3.ColorScheme? =
+            if (dynamicColorsSupported(form) && systemColorsOn.value) {
+                if (dark) androidx.compose.material3.dynamicDarkColorScheme(this@MainActivity) else androidx.compose.material3.dynamicLightColorScheme(this@MainActivity)
+            } else null
+
+        override val theme: com.ks.jaiplayer.settings.ThemeSetting get() = themeSetting
 
         override val deviceSettings: List<DeviceSetting> = buildList {
             if (dynamicColorsSupported(form)) add(

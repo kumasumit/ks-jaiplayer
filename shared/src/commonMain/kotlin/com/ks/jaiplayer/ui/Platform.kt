@@ -56,11 +56,14 @@ interface PlatformHost {
     val plugins: PluginManager? get() = null
 
     /**
-     * The system's colour scheme for the screens outside the player (Material You on the phone,
-     * Android 12+, while its switch is on); null keeps the app's own colours. Read during
-     * composition, so a snapshot state behind it re-themes the app when it changes.
+     * The system's colour scheme, light or [dark], for the screens outside the player (Material You
+     * on the phone, Android 12+, while its switch is on); null keeps the app's own colours. Read
+     * during composition, so a snapshot state behind it re-themes the app when it changes.
      */
-    val systemColors: androidx.compose.material3.ColorScheme? get() = null
+    fun systemColors(dark: Boolean): androidx.compose.material3.ColorScheme? = null
+
+    /** The theme choice (Settings, Appearance, Theme); the default offers none and stays dark. */
+    val theme: com.ks.jaiplayer.settings.ThemeSetting get() = com.ks.jaiplayer.settings.DarkOnlyTheme
 
     /** Switches that only make sense on this platform, shown under "This device" in Settings. */
     val deviceSettings: List<DeviceSetting> get() = emptyList()

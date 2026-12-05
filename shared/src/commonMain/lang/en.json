@@ -59,6 +59,7 @@
   "browse.empty": "No videos or music were found on this TV or its USB drives.",
   "browse.noAccess": "KS JaiPlayer needs your permission to read the videos and music on this TV.",
   "browse.allow": "Allow",
+  "settings.appearance": "Appearance",
   "settings.thisDevice": "This device",
   "settings.matchFrameRate": "Match the video's frame rate",
   "settings.matchFrameRateHint": "The TV switches to the video's frame rate when it can do so without a blank screen.",

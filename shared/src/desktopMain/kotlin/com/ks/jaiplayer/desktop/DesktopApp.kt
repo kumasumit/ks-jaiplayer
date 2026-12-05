@@ -144,7 +144,8 @@ fun runDesktopApp(config: DesktopConfig) {
         val settings = remember { PrefsSettingsStore() }
         // Built-in plugins plus the jars added to the plugins folder (only those switched on load).
         val pluginManager = remember { DesktopPlugins(settings, config.plugins) }
-        val host = remember { DesktopHost(config.nativeFolderDialog, config.folderPicker, pluginManager, if (config.transparentTitleBar) MAC_TITLE_BAR_DP else 0) { windowRef[0] } }
+        val theme = remember { com.ks.jaiplayer.theme.ThemeModeSetting(settings) }
+        val host = remember { DesktopHost(config.nativeFolderDialog, config.folderPicker, pluginManager, if (config.transparentTitleBar) MAC_TITLE_BAR_DP else 0, theme) { windowRef[0] } }
         val updater = remember { desktopUpdater(settings) { engine.release() } }
         val app = remember { JaiPlayerState(engine, host, settings, config.systemLanguages, pluginManager.active(), updater) }
 
@@ -210,6 +211,16 @@ fun runDesktopApp(config: DesktopConfig) {
             }
             LaunchedEffect(Unit) {
                 snapshotFlow { windowState.placement }.collect { app.fullScreen = it == WindowPlacement.Fullscreen }
+            }
+            // The title bar (Windows) follows the theme; the player screen is always dark.
+            val darkScreen = app.screen == Screen.Player || theme.isDark(androidx.compose.foundation.isSystemInDarkTheme())
+            LaunchedEffect(darkScreen, theme.selected) {
+                config.integration?.applyTheme(window, darkScreen)
+                // macOS: the traffic lights and window edge follow the choice; System default leaves them to the OS.
+                if (config.transparentTitleBar) window.rootPane.putClientProperty(
+                    "apple.awt.windowAppearance",
+                    if (theme.selected == "system") null else if (darkScreen) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua",
+                )
             }
             ProvideLanguage(app.language) {
                 val appName = stringResource(Res.string.app_name) + if (DesktopVariant.isDev) " DEV" else ""
@@ -351,6 +362,7 @@ private class DesktopHost(
     private val folderPicker: ((Frame?, () -> File?, (File?) -> Unit) -> Unit)?,
     override val plugins: PluginManager,
     override val titleBarInsetDp: Int,
+    override val theme: com.ks.jaiplayer.settings.ThemeSetting,
     private val window: () -> Frame?,
 ) : PlatformHost {
     override val formFactor = FormFactor.Desktop

@@ -25,6 +25,12 @@ import com.ks.jaiplayer.resources.common_language_english
 import com.ks.jaiplayer.resources.common_language_hindi
 import com.ks.jaiplayer.resources.common_language_system
 import com.ks.jaiplayer.resources.common_settings
+import com.ks.jaiplayer.resources.common_theme_dark
+import com.ks.jaiplayer.resources.common_theme_light
+import com.ks.jaiplayer.resources.common_theme_system
+import com.ks.jaiplayer.resources.common_theme_title
+import com.ks.jaiplayer.resources.settings_appearance
+import com.ks.jaiplayer.settings.ThemeSetting
 import com.ks.jaiplayer.settings.LanguageChoice
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
@@ -71,6 +77,8 @@ fun SettingsDialog(app: JaiPlayerState) {
                         Text(stringResource(label), Modifier.padding(start = 12.dp))
                     }
                 }
+                HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                AppearanceSection(app.host.theme)
                 app.host.deviceSettings.takeIf { it.isNotEmpty() }?.let { settings ->
                     HorizontalDivider(Modifier.padding(vertical = 16.dp))
                     Text(
@@ -94,6 +102,39 @@ fun SettingsDialog(app: JaiPlayerState) {
             TextButton(onClick = { app.showSettings = false }) { Text(stringResource(Res.string.common_close)) }
         },
     )
+}
+
+/** Settings, Appearance, Theme: System default, Light and Dark, applied at once. Hidden where the app offers no choice. */
+@Composable
+private fun AppearanceSection(theme: ThemeSetting) {
+    if (theme.choices.isEmpty()) return
+    Text(
+        stringResource(Res.string.settings_appearance),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
+    Text(
+        stringResource(Res.string.common_theme_title),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+    theme.choices.forEach { id ->
+        val label = when (id) {
+            "light" -> Res.string.common_theme_light
+            "dark" -> Res.string.common_theme_dark
+            else -> Res.string.common_theme_system
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .selectable(theme.selected == id, role = Role.RadioButton) { theme.select(id) }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = theme.selected == id, onClick = null)
+            Text(stringResource(label), Modifier.padding(start = 12.dp))
+        }
+    }
 }
 
 @Composable

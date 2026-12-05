@@ -31,6 +31,9 @@ interface DesktopIntegration {
     /** The playback now; [nowPlaying] is null when nothing is open. */
     fun update(nowPlaying: NowPlaying?, hasVideo: Boolean)
 
+    /** The window is on a [dark] or a light screen (theme choice): Windows colours its title bar to match. */
+    fun applyTheme(window: java.awt.Window, dark: Boolean) {}
+
     /** Called when the app quits. */
     fun stop()
 

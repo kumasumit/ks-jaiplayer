@@ -15,7 +15,7 @@ import java.net.URI
  * Windows integrations through JNA, with no native code to build:
  * - the display stays awake while a video plays (`SetThreadExecutionState`);
  * - each opened file goes to the taskbar and Start jump list (`SHAddToRecentDocs`);
- * - the title bar is dark like the app (`DwmSetWindowAttribute`, Windows 10 1809 and later).
+ * - the title bar follows the theme, dark or light (`DwmSetWindowAttribute`, Windows 10 1809 and later).
  * - the system media overlay and media keys ([MediaControls], SMTC);
  * - previous, play/pause and next under the taskbar thumbnail ([ThumbBar]).
  * Every call is made on the window's thread, which lives as long as the app, as
@@ -28,12 +28,6 @@ class WindowsIntegration : DesktopIntegration {
     private var thumbBar: ThumbBar? = null
 
     override fun start(window: java.awt.Window, labels: com.ks.jaiplayer.desktop.IntegrationLabels, perform: (PlayerAction) -> Unit) {
-        runCatching {
-            val hwnd = Native.getWindowPointer(window) ?: return@runCatching
-            val on = Memory(4).apply { setInt(0, 1) }
-            // DWMWA_USE_IMMERSIVE_DARK_MODE is 20 (19 before Windows 10 20H1).
-            if (Dwm.INSTANCE.DwmSetWindowAttribute(hwnd, 20, on, 4) != 0) Dwm.INSTANCE.DwmSetWindowAttribute(hwnd, 19, on, 4)
-        }
         // The media overlay and media keys; button presses arrive on a Windows thread.
         runCatching {
             val hwnd = Native.getWindowPointer(window) ?: return@runCatching
@@ -43,6 +37,16 @@ class WindowsIntegration : DesktopIntegration {
         runCatching {
             val hwnd = Native.getWindowPointer(window) ?: return@runCatching
             thumbBar = ThumbBar.create(hwnd, labels) { perform(it) }
+        }
+    }
+
+    /** The title bar is dark on a dark screen and light on a light one. */
+    override fun applyTheme(window: java.awt.Window, dark: Boolean) {
+        runCatching {
+            val hwnd = Native.getWindowPointer(window) ?: return@runCatching
+            val on = Memory(4).apply { setInt(0, if (dark) 1 else 0) }
+            // DWMWA_USE_IMMERSIVE_DARK_MODE is 20 (19 before Windows 10 20H1).
+            if (Dwm.INSTANCE.DwmSetWindowAttribute(hwnd, 20, on, 4) != 0) Dwm.INSTANCE.DwmSetWindowAttribute(hwnd, 19, on, 4)
         }
     }
 

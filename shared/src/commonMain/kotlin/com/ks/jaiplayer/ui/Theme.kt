@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -33,10 +34,10 @@ fun metricsFor(form: FormFactor) = when (form) {
 }
 
 /**
- * KS JaiPlayer's colours: near-black so video stands out. [JaiTheme] takes the system's colours
+ * KS JaiPlayer's colours: near-black in the dark scheme so video stands out; the player screen always uses it. [JaiTheme] takes the system's colours
  * instead outside the player where the platform offers them (Material You on Android 12+).
  */
-private val colors = darkColorScheme(
+val darkColors = darkColorScheme(
     primary = Color(0xFF5B95FF), // the icon's blue
     onPrimary = Color(0xFF06163F),
     secondary = Color(0xFF9EC9FF),
@@ -51,8 +52,24 @@ private val colors = darkColorScheme(
     error = Color(0xFFFF8A80),
 )
 
+/** The light scheme: the same blue, darker so it reads on white. */
+val lightColors = lightColorScheme(
+    primary = Color(0xFF1F5FD6),
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFF2F5F9E),
+    background = Color(0xFFF7F8FA),
+    onBackground = Color(0xFF15171B),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF15171B),
+    surfaceVariant = Color(0xFFE6E9EF),
+    onSurfaceVariant = Color(0xFF454A54),
+    surfaceContainer = Color(0xFFEDEFF3),
+    outline = Color(0xFF9AA0AB),
+    error = Color(0xFFB3261E),
+)
+
 @Composable
-fun JaiTheme(form: FormFactor, systemColors: ColorScheme? = null, content: @Composable () -> Unit) {
+fun JaiTheme(form: FormFactor, dark: Boolean = true, systemColors: ColorScheme? = null, content: @Composable () -> Unit) {
     val metrics = metricsFor(form)
     val density = LocalDensity.current
     CompositionLocalProvider(
@@ -60,6 +77,6 @@ fun JaiTheme(form: FormFactor, systemColors: ColorScheme? = null, content: @Comp
         LocalFormFactor provides form,
         LocalDensity provides Density(density.density, density.fontScale * metrics.fontScale),
     ) {
-        MaterialTheme(colorScheme = systemColors ?: colors, content = content)
+        MaterialTheme(colorScheme = systemColors ?: if (dark) darkColors else lightColors, content = content)
     }
 }
