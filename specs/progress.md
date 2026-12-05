@@ -121,6 +121,16 @@ Install DEV 1.15.0 `965cc16` from [run 46688276236](https://github.com/kumasumit
 - **TV screen sizes (2026-11-29, the owner's request relayed by StreamFlix):** home, settings, player controls and audio effects on the 43, 50, 65 and 75 inch emulators (all 960×540 dp; large text on one): nothing cut off for good, no crash. Real TVs of those sizes and Hindi not checked.
 - **Next action:** the owner's test of the DEV build; then ks-utility's tag and the release, with the owner's approval.
 
+## Test files: the aiDevTest folder (owner, 2026-12-05)
+
+Rule (KS-Suite `specs/dev-loop.md`, "Test files: the aiDevTest folder"): every test file put on a device goes only in an `aiDevTest` folder, so it can be deleted in one step once the tested build is stable in production. It covers sample videos, audio, subtitles, 4K/HDR, 5.1 and broken files. The owner's own files are never touched or moved.
+
+- **Pixel 11 and Lumio TV:** `/sdcard/Movies/aiDevTest/`
+- **Mac:** `~/ks-test-media/aiDevTest/`
+- **Not yet created.** Tomorrow's device round puts small clips there first (neither device had any media on 2026-12-05, so playback went untested).
+- **Release checklist:** after the tested build is stable in production, delete the `aiDevTest` folders on the Pixel, the TV and the Mac (and any emulator that has one).
+- **Files added before the rule** sit outside `aiDevTest` and are cleaned up at the same point, only those listed below, and only when the owner says development is complete (the rule in the next section stays): `/sdcard/Movies/ksprobe/`, `ksphase2/`, `kspb/`, `ksbudget/` and `/sdcard/ksui.xml` on the emulators, the Pixel and the TV as listed in "Test files on devices"; on the Mac `~/ks-test-media/jaiplayer-2026-12-01`, `-12-02` and `-12-04` (`series/` and `streamflix/` are not JaiPlayer's alone: ask first).
+
 ## Test files on devices
 
 Owner's rule (2026-11-29, via the suite): keep test files while JaiPlayer or StreamFlix development
