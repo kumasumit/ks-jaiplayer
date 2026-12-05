@@ -11,6 +11,8 @@ Rules: [Issue tracking and regression tests](https://github.com/kumasumit/KS-Sui
 
 | ID | Found | Platform | Issue | Status | Fixed in | Test |
 |---|---|---|---|---|---|---|
+| JP-011 | 2026-12-05 22:45 | Google TV | The Settings panel fills the screen from the top edge to the bottom edge (y 0–1080), with no margin for the TV's safe area (overscan); found on the Lumio TV | open | | Fix and regression test in the next round |
+| JP-010 | 2026-12-05 22:45 | Android | On the Pixel 11 in landscape, the empty main screen's line "Files you play will appear here." (Hindi too) is clipped at the bottom edge: it gets 13 px of height | open | | Fix and regression test in the next round |
 | JP-009 | 2026-12-05 --:-- | all | In Hindi, Settings, Plugins showed the plugin names (Recent files, Resume, Subtitles and audio tracks, Picture in picture) in English: each name was a hard-coded string | fixed | a22931a | [PluginNamesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/desktop/PluginNamesTest.kt): `everyBuiltInPluginNameComesFromTheLanguageFiles` |
 | JP-008 | 2026-12-04 --:-- | macOS | The Mac update from 1.13.0 to 1.15.0 hit the Gatekeeper prompt, and "Move to Trash" deleted the app | upstream | ks-utility (KU ID to follow) | ks-utility's: a tip in its update messages |
 | JP-007 | 2026-12-02 --:-- | Android | A library song with no file extension, renamed by its tags, stopped being a song in Recent and opened as a video | fixed | 1d44b54 | [EpisodesTest](https://github.com/kumasumit/ks-jaiplayer/blob/dev/shared/src/desktopTest/kotlin/com/ks/jaiplayer/EpisodesTest.kt): `aLibraryAudioAddressIsASongWithoutAnExtension`, `aSongRenamedByItsTagsStaysASongInRecentAcrossRuns` |
