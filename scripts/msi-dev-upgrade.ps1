@@ -35,11 +35,22 @@ if ($Check) {
     Write-Host "DEV upgrade: a build of the same version replaces the older one ($($upgrading.Count) row)"
     exit 0
 }
-foreach ($row in $upgrading) {
-    $attributes = ([int]$row[3]) -bor 256
-    $view = Invoke $db 'OpenView' 'InvokeMethod' @("UPDATE ``Upgrade`` SET ``Attributes``=$attributes WHERE ``UpgradeCode``='$($row[0])' AND ``ActionProperty``='$($row[4])'")
-    Invoke $view 'Execute' 'InvokeMethod' $null | Out-Null
-    Invoke $view 'Close' 'InvokeMethod' $null | Out-Null
+# Attributes is part of the Upgrade table's primary key, so UPDATE is refused: each row is deleted and put back with the flag.
+$view = Invoke $db 'OpenView' 'InvokeMethod' @("SELECT * FROM ``Upgrade``")
+Invoke $view 'Execute' 'InvokeMethod' $null | Out-Null
+$records = @()
+while ($true) {
+    $rec = Invoke $view 'Fetch' 'InvokeMethod' $null
+    if (-not $rec) { break }
+    $records += , $rec
 }
+foreach ($rec in $records) {
+    $attributes = [int](Invoke $rec 'IntegerData' 'GetProperty' @([int]5))
+    if (($attributes -band 2) -ne 0 -or ($attributes -band 256) -ne 0) { continue }
+    Invoke $view 'Modify' 'InvokeMethod' @([int]6, $rec) | Out-Null          # msiViewModifyDelete
+    Invoke $rec 'IntegerData' 'SetProperty' @([int]5, [int]($attributes -bor 256)) | Out-Null
+    Invoke $view 'Modify' 'InvokeMethod' @([int]1, $rec) | Out-Null          # msiViewModifyInsert
+}
+Invoke $view 'Close' 'InvokeMethod' $null | Out-Null
 Invoke $db 'Commit' 'InvokeMethod' $null | Out-Null
 Write-Host "Same-version DEV upgrade enabled in $Msi"
