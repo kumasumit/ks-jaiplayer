@@ -37,7 +37,7 @@ fun main(args: Array<String>) {
             vlcArgs = MAC_VLC_ARGS,
             hardwareDecoding = MAC_HARDWARE_DECODING,
             systemLanguages = preferredLanguages(),
-            initialFiles = args.map(::File).filter { it.exists() },
+            initialFiles = com.ks.jaiplayer.desktop.commandLineFiles(args),
             initialLinks = args.filter(::isWebLink),
             systemAppMenu = true,
             useMetaShortcuts = true,

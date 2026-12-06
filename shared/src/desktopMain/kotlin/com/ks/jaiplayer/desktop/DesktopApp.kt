@@ -124,7 +124,7 @@ object ExternalOpen {
     internal val requests = Channel<() -> List<MediaRef>>(Channel.UNLIMITED)
 
     fun open(files: List<File>) {
-        if (files.isNotEmpty()) requests.trySend { collectMedia(files).map(::mediaRefOf) }
+        if (files.isNotEmpty()) requests.trySend { withMissing(files).map(::mediaRefOf) }
     }
 
     /** Plays the http and https links among [links]; anything else is left alone. */
@@ -133,6 +133,15 @@ object ExternalOpen {
         if (web.isNotEmpty()) requests.trySend { web.map(::mediaRefOfLink) }
     }
 }
+
+/**
+ * The files to open from [paths]: folders expand to their media, and a path that does not exist stays
+ * in the list so the player says it cannot be found instead of ignoring it (JP-026).
+ */
+fun withMissing(paths: List<File>): List<File> = paths.flatMap { if (it.exists()) collectMedia(listOf(it)) else listOf(it) }
+
+/** The command-line arguments that are files or folders: everything but web links, found or not (JP-026). */
+fun commandLineFiles(args: Array<String>): List<File> = args.filterNot(::isWebLink).map(::File)
 
 /** Runs the desktop app (macOS or Windows): one window, the shared interface and a menu bar. */
 fun runDesktopApp(config: DesktopConfig) {

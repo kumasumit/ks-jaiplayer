@@ -12,6 +12,14 @@ class MediaFoldersTest {
         dir.deleteRecursively()
     }
 
+    // issue: JP-026
+    @Test fun aMissingCommandLinePathIsKeptSoThePlayerCanSayItIsNotFound() {
+        val missing = File(kotlin.io.path.createTempDirectory("gone").toFile(), "nothing.mp4")
+        val args = arrayOf(missing.path, "https://example.com/v.mp4")
+        assertEquals(listOf(missing), commandLineFiles(args))
+        assertEquals(listOf(missing), withMissing(commandLineFiles(args)))
+    }
+
     private fun createTempDirTree(): File {
         val dir = kotlin.io.path.createTempDirectory("series").toFile()
         listOf("Season 2/E1.mp4", "Season 1/E10.mkv", "Season 1/E2.mkv", "Season 1/notes.txt", ".hidden/E0.mkv", "Season 1/._E3.mkv")

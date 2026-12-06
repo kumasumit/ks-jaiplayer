@@ -53,9 +53,9 @@ object SingleInstance {
                         s.soTimeout = 3_000
                         val lines = s.getInputStream().bufferedReader().readLines()
                         if (lines.firstOrNull() == MAGIC) {
-                            // Only existing files and http(s) links: the socket accepts nothing else.
+                            // Paths (a missing one gets the "can't be found" message, JP-026) and http(s) links: nothing else.
                             val (web, paths) = lines.drop(1).take(MAX_FILES).partition(::isWebLink)
-                            ExternalOpen.open(paths.map(::File).filter { it.exists() })
+                            ExternalOpen.open(paths.map(::File))
                             ExternalOpen.openLinks(web)
                         }
                     }

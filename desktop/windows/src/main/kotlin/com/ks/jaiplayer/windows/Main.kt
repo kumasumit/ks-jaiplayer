@@ -10,7 +10,7 @@ import java.util.Locale
 
 /** Windows entry point: the file ("Open with") or web link to play comes as a command-line argument. */
 fun main(args: Array<String>) {
-    val files = args.map(::File).filter { it.exists() }
+    val files = com.ks.jaiplayer.desktop.commandLineFiles(args)
     val links = args.filter(::isWebLink)
     // A second launch passes its files and links to the running window and ends here.
     if (!SingleInstance.claim(files, links)) return
