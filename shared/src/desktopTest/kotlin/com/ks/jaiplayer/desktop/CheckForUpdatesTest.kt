@@ -3,6 +3,7 @@ package com.ks.jaiplayer.desktop
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -18,7 +19,9 @@ import com.ks.jaiplayer.update.UpdateStatus
 import com.ks.utility.playbackengine.player.MediaRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 private object UpdateTestHost : PlatformHost {
     override val formFactor = FormFactor.Desktop
@@ -59,6 +62,23 @@ class CheckForUpdatesTest {
             // While the status is "Checking…" the button is still enabled.
             onNodeWithText("Check for updates").assertIsEnabled()
             waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
+        }
+    }
+
+    // issue: JP-023
+    @Test
+    fun theAnswerSitsBelowTheCheckButtonAtFullWidthOnAPhone() {
+        val updates = DevUpdateService("1.16.1-dev+abc")
+        val state = JaiPlayerState(FakeEngine(), UpdateTestHost, MemorySettingsStore(), listOf("en"), emptyList(), updates, scope = CoroutineScope(Dispatchers.Unconfined))
+        state.showSettings = true
+        runDesktopComposeUiTest(width = 360, height = 800) {
+            setContent { JaiPlayerApp(state) }
+            onNodeWithText("Check for updates").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
+            val button = onNodeWithText("Check for updates").performScrollTo().getBoundsInRoot()
+            val answer = onNodeWithText("Checked just now", substring = true).performScrollTo().getBoundsInRoot()
+            assertTrue(answer.top >= button.bottom, "the answer is below the button, not beside it")
+            assertTrue(answer.right - answer.left >= 200.dp, "the answer has the width of the dialog, not a squeezed column")
         }
     }
 }

@@ -80,13 +80,14 @@ fun UpdateSection(updates: UpdateService) {
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Never disabled: a disabled button drops the D-pad focus to the top of the dialog on the TV (JP-022). A press while a check runs does nothing.
-            OutlinedButton(onClick = updates::checkNow) {
-                Text(stringResource(Res.string.common_app_update_check_button))
-            }
-            Spacer(Modifier.width(12.dp))
-            statusText(status)?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
+        // Never disabled: a disabled button drops the D-pad focus to the top of the dialog on the TV (JP-022). A press while a check runs does nothing.
+        OutlinedButton(onClick = updates::checkNow) {
+            Text(stringResource(Res.string.common_app_update_check_button))
+        }
+        // The answer sits below the button, at full width: beside it the phone squeezed it into a narrow column (JP-023).
+        statusText(status)?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
         }
         when (val s = status) {
             is UpdateStatus.Available -> {

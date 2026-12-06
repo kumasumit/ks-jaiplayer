@@ -1,5 +1,6 @@
 # 2026-12-06
 
+* **Update**: [Issues](issues.md): JP-023: the Check for updates answer sits below the button at full width on a phone. Device crawl of the DEV build on the Pixel (English and Hindi) and TV: no other finding; `scripts/jaiplayer-crawl.sh` is the JaiPlayer driver.
 * **Update**: [Issues](issues.md): JP-019 again: a DEV .msi gets a fresh ProductCode and PackageCode per build (jpackage's are the same for one version, error 1638); the check step refuses a DEV .msi that kept jpackage's.
 * **Update**: [Issues](issues.md): JP-019 (DEV .msi replaces a same-version DEV build), JP-020 (Help menu scrolls to App updates, visible answer per press), JP-021 (long title wrap, routed to ks-utility).
 * **Update**: [Issues](issues.md): JP-018: a DEV build has the "Check for updates" action (Settings on every platform, Help menu on desktop); it asks nothing and says it looks for no production version.

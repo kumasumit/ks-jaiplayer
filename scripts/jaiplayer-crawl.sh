@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# JaiPlayer DEV screen crawl on an Android phone or TV (device-screen-crawl skill). Usage: ADB_SERIAL=… OUT=… LANG_CODE=en|hi scripts/jaiplayer-crawl.sh
+set -u
+export PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity
+export LANG_EN=$(cd "$(dirname "$0")/.." && pwd)/shared/src/commonMain/lang/en.json LANG_HI=$(cd "$(dirname "$0")/.." && pwd)/shared/src/commonMain/lang/hi.json
+export ALLOW="JaiPlayer,DEV,KS"
+source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"
+t() { tap "$1" || tap "$2"; }
+crawl_start; A shell am force-stop $PKG; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
+shot home
+t "Settings" "सेटिंग"; shot settings; A shell input swipe 540 1700 540 600 300; shot settings-scrolled
+t "Close" "बंद करें"; sleep 1; shot home-after
+t "Open file" "फ़ाइल खोलें"; sleep 1; shot open-file; A shell input keyevent KEYCODE_BACK; sleep 1; A shell am start -n "$ACTIVITY" >/dev/null
+t "Open series" "सीरीज़"; sleep 1; shot open-series; A shell input keyevent KEYCODE_BACK; sleep 1
+A shell rm -f /sdcard/crawl.xml; crawl_end
