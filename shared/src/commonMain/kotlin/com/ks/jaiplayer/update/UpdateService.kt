@@ -78,6 +78,7 @@ class DevUpdateService(
     override fun setAutoCheck(enabled: Boolean) {}
     // Every press gives a visible answer: "Checking…" for a moment, then the DEV sentence again.
     override fun checkNow() {
+        if (_status.value == UpdateStatus.Checking) return
         _status.value = UpdateStatus.Checking
         scope.launch {
             delay(400)

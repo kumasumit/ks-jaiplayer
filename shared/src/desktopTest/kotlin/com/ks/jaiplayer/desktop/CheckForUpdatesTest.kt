@@ -2,6 +2,7 @@ package com.ks.jaiplayer.desktop
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -43,6 +44,21 @@ class CheckForUpdatesTest {
             waitForIdle()
             waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
             onNodeWithText("Checked just now", substring = true).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    // issue: JP-022
+    @Test
+    fun theCheckButtonStaysEnabledWhileItChecksSoTheRemoteKeepsItsFocus() {
+        val updates = DevUpdateService("1.16.1-dev+abc")
+        val state = JaiPlayerState(FakeEngine(), UpdateTestHost, MemorySettingsStore(), listOf("en"), emptyList(), updates, scope = CoroutineScope(Dispatchers.Unconfined))
+        state.showSettings = true
+        runDesktopComposeUiTest(width = 720, height = 800) {
+            setContent { JaiPlayerApp(state) }
+            onNodeWithText("Check for updates").performScrollTo().performClick()
+            // While the status is "Checking…" the button is still enabled.
+            onNodeWithText("Check for updates").assertIsEnabled()
+            waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
         }
     }
 }

@@ -81,7 +81,8 @@ fun UpdateSection(updates: UpdateService) {
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = updates::checkNow, enabled = status !is UpdateStatus.Checking && status !is UpdateStatus.Downloading) {
+            // Never disabled: a disabled button drops the D-pad focus to the top of the dialog on the TV (JP-022). A press while a check runs does nothing.
+            OutlinedButton(onClick = updates::checkNow) {
                 Text(stringResource(Res.string.common_app_update_check_button))
             }
             Spacer(Modifier.width(12.dp))
