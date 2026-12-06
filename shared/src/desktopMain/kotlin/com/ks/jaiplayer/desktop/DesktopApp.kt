@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -144,6 +143,8 @@ fun runDesktopApp(config: DesktopConfig) {
         val engine = remember { VlcPlayerEngine.create(config.vlcLocations, config.vlcArgs, config.hardwareDecoding, config.videoOutput) }
         val windowState = rememberWindowState(size = DpSize(1120.dp, 720.dp))
         val windowRef = remember { arrayOfNulls<Frame>(1) }
+        val menusNow = remember { arrayOf<List<TopMenu>>(emptyList()) }
+        val fullScreenMemory = remember { FullScreenMemory() }
         val settings = remember { PrefsSettingsStore() }
         // Built-in plugins plus the jars added to the plugins folder (only those switched on load).
         val pluginManager = remember { DesktopPlugins(settings, config.plugins) }
@@ -159,6 +160,8 @@ fun runDesktopApp(config: DesktopConfig) {
             title = DesktopVariant.appName,
             // The window's own icon (Windows title bar and taskbar, the Dock when run from Gradle).
             icon = windowIcon,
+            // Shortcuts of the app-drawn bar (Windows), whatever has the focus.
+            onPreviewKeyEvent = remember { windowShortcutHandler(config.ownMenuBar) { menusNow[0] } },
         ) {
             windowRef[0] = window
             LaunchedEffect(Unit) { com.ks.utility.playbackengine.vlc.FrameStats.mark("windowComposed") }
@@ -210,7 +213,7 @@ fun runDesktopApp(config: DesktopConfig) {
                 }
             }
             LaunchedEffect(app.fullScreen) {
-                windowState.placement = if (app.fullScreen) WindowPlacement.Fullscreen else WindowPlacement.Floating
+                if (app.fullScreen) fullScreenMemory.enter(windowState) else fullScreenMemory.leave(windowState)
             }
             LaunchedEffect(Unit) {
                 snapshotFlow { windowState.placement }.collect { app.fullScreen = it == WindowPlacement.Fullscreen }
@@ -229,10 +232,9 @@ fun runDesktopApp(config: DesktopConfig) {
                 val appName = stringResource(Res.string.app_name) + if (DesktopVariant.isDev) " DEV" else ""
                 window.title = app.playlist?.current?.title?.takeIf { app.screen == Screen.Player } ?: appName
                 val menus = appMenus(app, config, quit, window)
+                menusNow[0] = menus
                 if (!config.ownMenuBar) NativeMenuBar(menus)
-                androidx.compose.foundation.layout.Column(
-                    androidx.compose.ui.Modifier.onPreviewKeyEvent { config.ownMenuBar && handleMenuShortcut(menus, it) },
-                ) {
+                androidx.compose.foundation.layout.Column {
                     // Windows: the bar is drawn by the app, so it follows the language and theme at once.
                     if (config.ownMenuBar && !app.fullScreen) AppMenuBar(menus, menuBarPalette(darkScreen))
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {

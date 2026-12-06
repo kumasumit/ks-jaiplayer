@@ -67,12 +67,15 @@ internal fun shortcutMatches(shortcut: MenuShortcut, key: Key, ctrl: Boolean, sh
     shortcut.key == key && shortcut.ctrl == ctrl && shortcut.shift == shift && shortcut.alt == alt && shortcut.meta == meta
 
 /** Runs the enabled menu item whose shortcut [event] is; true when it did. */
-internal fun handleMenuShortcut(menus: List<TopMenu>, event: KeyEvent): Boolean {
-    if (event.type != KeyEventType.KeyDown) return false
+internal fun handleMenuShortcut(menus: List<TopMenu>, event: KeyEvent): Boolean =
+    event.type == KeyEventType.KeyDown &&
+        runMenuShortcut(menus, event.key, event.isCtrlPressed, event.isShiftPressed, event.isAltPressed, event.isMetaPressed)
+
+internal fun runMenuShortcut(menus: List<TopMenu>, key: Key, ctrl: Boolean, shift: Boolean, alt: Boolean, meta: Boolean): Boolean {
     fun find(items: List<MenuNode>): MenuItemNode? = items.firstNotNullOfOrNull { n ->
         if (n !is MenuItemNode) null
         else if (n.children != null) find(n.children)
-        else n.takeIf { it.enabled && it.shortcut != null && shortcutMatches(it.shortcut, event.key, event.isCtrlPressed, event.isShiftPressed, event.isAltPressed, event.isMetaPressed) }
+        else n.takeIf { it.enabled && it.shortcut != null && shortcutMatches(it.shortcut, key, ctrl, shift, alt, meta) }
     }
     val item = menus.filter { it.enabled }.firstNotNullOfOrNull { find(it.items) } ?: return false
     item.onClick()

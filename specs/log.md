@@ -1,3 +1,7 @@
+# 2026-12-06
+
+* **Update**: [Issues](issues.md): JP-014 (window size after full screen) and JP-015 (F11 after closing a menu), Windows.
+
 # 2026-12-05
 
 * **Update**: [Issues](issues.md): JP-012 and JP-013 (Windows menu bar language and theme), fixed by an app-drawn menu bar on Windows.
