@@ -67,6 +67,7 @@ class FullScreenMemoryTest {
     }
 
     // issue: JP-014
+    // issue: JP-016
     @Test
     fun theFrameComesBackInTheWindowsOwnUnitsAtEveryScale() {
         for (scale in listOf(1.25f, 1.5f, 1.75f, 2f)) {
