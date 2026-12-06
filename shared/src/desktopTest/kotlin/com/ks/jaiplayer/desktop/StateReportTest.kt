@@ -1,0 +1,27 @@
+package com.ks.jaiplayer.desktop
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class StateReportTest {
+    @Test fun aProductionBuildNeverReportsAndADevBuildNeedsTheVariable() {
+        assertNull(StateReport.target(false) { "x.json" })
+        assertNull(StateReport.target(true) { null })
+        assertNull(StateReport.target(true) { " " })
+        assertEquals(File("x.json"), StateReport.target(true) { "x.json" })
+    }
+
+    @Test fun theReportIsOneJsonLineWithEscapes() {
+        val json = StateReport.json("Home", "NotFound", "a \"b\" \\ c", null, false, 900, 675)
+        assertEquals(
+            "{\"screen\":\"Home\",\"openProblem\":\"NotFound\",\"openProblemName\":\"a \\\"b\\\" \\\\ c\",\"title\":null,\"settingsOpen\":false,\"widthPx\":900,\"heightPx\":675}",
+            json,
+        )
+        val file = File.createTempFile("state", ".json")
+        StateReport.write(file, json)
+        assertEquals(json, file.readText())
+        file.delete()
+    }
+}

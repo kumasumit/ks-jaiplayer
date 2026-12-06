@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# One command reruns JaiPlayer's device checks on the Android devices (owner rule 2026-12-06: no hand tests; every check is code).
+#   scripts/device-checks.sh [apk-folder]      installs the DEV apk from the folder first, when given
+# Needs adb, the device-screen-crawl skill (~/.claude/skills/device-screen-crawl) and the DEV build. Each check prints PASS or FAIL;
+# the exit code is 1 when any failed. Devices are found by model (override with TV_SERIAL, PIXEL_SERIAL). Test files go to aiDevTest only.
+# The Windows laptop runs scripts/windows/jp-checks.ps1; the Mac runs scripts/mac-checks.sh.
+set -u
+root="$(cd "$(dirname "$0")/.." && pwd)"
+export ANDROID_HOME="${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' "$root/local.properties" 2>/dev/null)}"
+export PATH="$PATH:${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}/platform-tools"
+stamp="$(date +%Y%m%d-%H%M%S)"; out_root="${OUT_ROOT:-$root/build/device-checks/$stamp}"
+fails=0
+check() { # check NAME command…
+  local name="$1"; shift
+  if "$@" >"$out_root/$name.log" 2>&1; then echo "PASS  $name"; else echo "FAIL  $name  (see $out_root/$name.log)"; fails=$((fails + 1)); fi
+}
+mkdir -p "$out_root"
+serial_of() { adb devices -l | awk -v m="$1" '$0 ~ m {print $1; exit}'; }
+TV="${TV_SERIAL:-$(serial_of LUMIO_VISION)}"; PIXEL="${PIXEL_SERIAL:-$(serial_of Pixel)}"
+
+if [ -n "${1:-}" ]; then
+  for apk in "$1"/*android*.apk; do [ -n "$PIXEL" ] && check "install-pixel" adb -s "$PIXEL" install -r "$apk"; done
+  for apk in "$1"/*google-tv*.apk; do [ -n "$TV" ] && check "install-tv" adb -s "$TV" install -r "$apk"; done
+fi
+
+if [ -n "$TV" ]; then
+  # A 1-minute colour-bar clip with sound, made here, pushed to aiDevTest only.
+  clip="$out_root/jp-test-clip.mp4"
+  ffmpeg -loglevel error -y -f lavfi -i testsrc=duration=60:size=640x360:rate=24 -f lavfi -i sine=frequency=440:duration=60 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$clip" 2>/dev/null \
+    && adb -s "$TV" shell mkdir -p /sdcard/Movies/aiDevTest && adb -s "$TV" push -q "$clip" /sdcard/Movies/aiDevTest/
+  tv_pass() { # tv_pass LANG OUTDIR: one D-pad crawl pass (Home, Settings, Check for updates twice, Open file with the clip, the player)
+    ( export ADB_SERIAL="$TV" LANG_CODE="$1" OUT="$out_root/tv-$1"; source "$root/scripts/jaiplayer-tv-crawl.sh"; crawl_start; crawl_pass; crawl_end )
+  }
+  tv_language() { # tv_language english|hindi|system: Settings, Language, by D-pad (first row system, second English, third Hindi)
+    ( export ADB_SERIAL="$TV" LANG_CODE=en OUT="$out_root/tv-lang"; source "$root/scripts/jaiplayer-tv-crawl.sh"; mkdir -p "$OUT"; FAILS=0
+      A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 3
+      k UP UP UP UP UP CENTER; sleep 1
+      case "$1" in system) ;; english) k DOWN;; hindi) k DOWN DOWN;; esac
+      k CENTER; sleep 1; k BACK )
+  }
+  check "tv-english-crawl" tv_pass en
+  tv_language hindi; check "tv-hindi-crawl" tv_pass hi
+  tv_language system   # leave the device on its own language
+else
+  echo "SKIP  tv (no Lumio TV connected)"
+fi
+
+if [ -n "$PIXEL" ]; then
+  pixel_pass() { ( export ADB_SERIAL="$PIXEL" LANG_CODE="$1" OUT="$out_root/pixel-$1"; "$root/scripts/jaiplayer-crawl.sh" ); }
+  pixel_language() { # pixel_language hindi|system: Settings, then the language row by its label, then Close (touch taps, guarded)
+    ( export ADB_SERIAL="$PIXEL" LANG_CODE=en OUT="$out_root/pixel-lang" PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity ALLOW="JaiPlayer,DEV,KS"
+      source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"; crawl_start
+      A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
+      tap "Settings" || tap "सेटिंग"
+      if [ "$1" = hindi ]; then tap "हिंदी"; else tap "Same as the system" || tap "सिस्टम की भाषा"; fi
+      tap "Close" || tap "बंद करें" )
+  }
+  check "pixel-english-crawl" pixel_pass en
+  pixel_language hindi; check "pixel-hindi-crawl" pixel_pass hi
+  pixel_language system
+else
+  echo "SKIP  pixel (no Pixel connected)"
+fi
+echo "device checks: $fails failed. Logs and screenshots: $out_root"
+[ "$fails" -eq 0 ]

@@ -182,6 +182,14 @@ fun runDesktopApp(config: DesktopConfig) {
         ) {
             windowRef[0] = window
             LaunchedEffect(Unit) { com.ks.utility.playbackengine.vlc.FrameStats.mark("windowComposed") }
+            // DEV test hook: what is on screen, to the file named by JAIPLAYER_STATE_FILE (StateReport).
+            StateReport.target(DesktopVariant.isDev)?.let { file ->
+                LaunchedEffect(Unit) {
+                    snapshotFlow {
+                        StateReport.json(app.screen.name, app.openProblem?.name, app.openProblemName, app.playlist?.current?.title, app.showSettings, window.width, window.height)
+                    }.collect { StateReport.write(file, it) }
+                }
+            }
             // Packaging only (desktop/AppCds.kt): show the home screen, then the player, then quit,
             // so the classes a normal start uses are recorded for the AppCDS archive.
             if (System.getenv("JAIPLAYER_CDS_TRAIN") == "1") LaunchedEffect(Unit) {
