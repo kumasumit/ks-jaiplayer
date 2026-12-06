@@ -72,11 +72,11 @@ class LayoutSizesTest {
     @Test
     fun theHomeScreenAtTheMinimumSizeKeepsEverythingReachableAtWindowsScales() {
         for (scale in listOf(1f, 1.25f, 1.5f, 1.75f)) {
-            // The window is 600x450 dp: that many pixels times the scale.
+            // The window is 480x360 dp: that many pixels times the scale.
             runDesktopComposeUiTest(width = (480 * scale).toInt(), height = (360 * scale).toInt()) {
                 setContent {
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides Density(scale)) {
-                        androidx.compose.foundation.layout.Box(Modifier.size(600.dp, 450.dp)) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(480.dp, 360.dp)) {
                             JaiPlayerApp(JaiPlayerState(FakeEngine(), SizeTestHost, MemorySettingsStore(), listOf("en"), listOf(com.ks.jaiplayer.plugins.recent.RecentFilesPlugin()), scope = CoroutineScope(Dispatchers.Unconfined)))
                         }
                     }

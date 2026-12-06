@@ -1,6 +1,5 @@
 # 2026-12-06
 
-* **Update**: [Issues](issues.md): JP-029: one minimum window of 600 x 450 dp at every scale (it was 480 x 360).
 * **Update**: [Issues](issues.md): JP-027 (opening a file closes an earlier "Can't play" dialog) and JP-028 (only a file that played goes to Recent files).
 * **Update**: [Issues](issues.md): JP-026: a missing path given on the command line shows the "can't be found" message instead of being ignored.
 * **Update**: [Issues](issues.md): JP-024 (Help menu check: the whole answer scrolls into view in a small window) and JP-025 (a missing or non-media file gives a message in English and Hindi instead of a silent black player); the user guides say where the version is shown.

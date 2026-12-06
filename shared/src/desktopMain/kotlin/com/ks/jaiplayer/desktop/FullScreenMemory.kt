@@ -99,7 +99,7 @@ internal class FrameAccess(private val frame: java.awt.Frame) : WindowAccess {
 
 /**
  * The minimum window size as a number of the window's own units at a Windows [scale]. On the laptop one unit is one
- * physical pixel, so 600x450 dp is 750x562 at 125% (the first fix used the dp numbers as pixels, JP-014).
+ * physical pixel, so 480x360 dp is 600x450 at 125% (the first fix used 480x360 pixels, JP-014).
  */
 internal fun minimumPixels(scale: Float) =
     kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP * scale).toInt() to kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP * scale).toInt()
