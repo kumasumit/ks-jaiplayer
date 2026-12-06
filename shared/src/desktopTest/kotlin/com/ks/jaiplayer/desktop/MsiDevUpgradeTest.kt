@@ -20,12 +20,12 @@ class MsiDevUpgradeTest {
         assertContains(script, "-Check")
         // Two DEV builds of one version must not share jpackage's deterministic ProductCode (1638 otherwise).
         assertContains(script, "[guid]::NewGuid()")
-        assertContains(script, "UPDATE ``Property`` SET ``Value``='${'$'}new' WHERE ``Property``='ProductCode'")
-        assertContains(script, "KsJpackageProductCode")
-        assertContains(script, "is still jpackage's deterministic one")
+        assertContains(script, "UPDATE ``Property`` SET ``Value``='${'$'}guid' WHERE ``Property``='ProductCode'")
+        assertContains(script, "KsDevBuild")
+        assertContains(script, "marker[0][0] -ne \$code[0][0]")
         // The same version is covered inclusively (flag 256), and the fixed UpgradeCode is not touched.
         assertContains(script, "-band 256")
-        assertFalse(script.contains("SET ``Value``='${'$'}new' WHERE ``Property``='UpgradeCode'"))
+        assertFalse(script.contains("SET ``Value``='${'$'}guid' WHERE ``Property``='UpgradeCode'"))
         val gradle = File(root, "desktop/windows/build.gradle.kts").readText()
         assertContains(gradle, "scripts/msi-dev-upgrade.ps1")
         assertContains(gradle, "onlyIf { isDev && ")
