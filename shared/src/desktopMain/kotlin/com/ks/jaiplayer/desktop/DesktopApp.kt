@@ -224,6 +224,9 @@ fun runDesktopApp(config: DesktopConfig) {
                 window.minimumSize = java.awt.Dimension(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP, com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP)
                 snapshotFlow { Triple(windowState.placement, windowState.size, windowState.position) }.collect { (placement, size, position) ->
                     if (placement == WindowPlacement.Fullscreen || !size.isSpecified || !position.isSpecified) return@collect
+                    // The window system's own minimum is not scaled the same way at every Windows scale: keep 480x360 dp here.
+                    if (placement == WindowPlacement.Floating && atLeastMinimum(size) != size) { windowState.size = atLeastMinimum(size); return@collect }
+                    if (placement == WindowPlacement.Floating) fullScreenMemory.noteNormal(FrameAccess(window))
                     val maximized = placement == WindowPlacement.Maximized
                     val old = loadBounds(settings)
                     // While maximised keep the floating frame, so un-maximising and restarting find it.
@@ -233,7 +236,8 @@ fun runDesktopApp(config: DesktopConfig) {
                 }
             }
             LaunchedEffect(app.fullScreen) {
-                if (app.fullScreen) fullScreenMemory.enter(windowState) else fullScreenMemory.leave(windowState)
+                if (app.fullScreen) fullScreenMemory.enter(windowState, FrameAccess(window))
+                else { fullScreenMemory.leave(windowState); fullScreenMemory.settle(windowState, FrameAccess(window)) }
             }
             LaunchedEffect(Unit) {
                 snapshotFlow { windowState.placement }.collect { app.fullScreen = it == WindowPlacement.Fullscreen }

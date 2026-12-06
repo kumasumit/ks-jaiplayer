@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,28 @@ class LayoutSizesTest {
                 waitForIdle()
                 // The dialog title is on screen; in Hindi the longer labels wrap or scroll inside the dialog, never crash or clip it away.
                 if (language == "en") onNodeWithText("Settings").assertIsDisplayed()
+            }
+        }
+    }
+
+    // issue: JP-014
+    @Test
+    fun theHomeScreenAtTheMinimumSizeKeepsEverythingReachableAtWindowsScales() {
+        for (scale in listOf(1f, 1.25f, 1.5f, 1.75f)) {
+            // The window is 480x360 dp: that many pixels times the scale.
+            runDesktopComposeUiTest(width = (480 * scale).toInt(), height = (360 * scale).toInt()) {
+                setContent {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides Density(scale)) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(480.dp, 360.dp)) {
+                            JaiPlayerApp(JaiPlayerState(FakeEngine(), SizeTestHost, MemorySettingsStore(), listOf("en"), listOf(com.ks.jaiplayer.plugins.recent.RecentFilesPlugin()), scope = CoroutineScope(Dispatchers.Unconfined)))
+                        }
+                    }
+                }
+                onNodeWithContentDescription("Settings").assertIsDisplayed()
+                onNodeWithText("Open file", substring = true).assertIsDisplayed()
+                // The page scrolls: the hint and the recent files can be brought into view.
+                onNodeWithText("drop a video", substring = true).performScrollTo().assertIsDisplayed()
+                onNodeWithText("Recent files").performScrollTo().assertIsDisplayed()
             }
         }
     }

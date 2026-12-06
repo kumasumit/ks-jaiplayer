@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,11 +70,16 @@ fun HomeScreen(app: JaiPlayerState) {
             .padding(m.safe),
     ) {
         val topGap = homeTopGap(widthClassOf(maxWidth.value))
-        IconButton(onClick = { app.showSettings = true }, modifier = Modifier.align(Alignment.TopEnd).tvFocusRing()) {
-            Icon(JaiIcons.Settings, stringResource(Res.string.common_settings), Modifier.size(m.icon))
+        // The settings button has its own row at the top right, so it never overlaps the title.
+        Row(Modifier.fillMaxWidth().align(Alignment.TopEnd), horizontalArrangement = Arrangement.End) {
+            IconButton(onClick = { app.showSettings = true }, modifier = Modifier.tvFocusRing()) {
+                Icon(JaiIcons.Settings, stringResource(Res.string.common_settings), Modifier.size(m.icon))
+            }
         }
+        // The whole page scrolls, so at the smallest window (or a big scale) the hint and the recent files stay reachable.
         Column(
-            Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxWidth().padding(top = topGap),
+            Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxWidth()
+                .padding(top = m.icon + 24.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = topGap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Wordmark(dev = app.host.isDev)
@@ -119,7 +125,7 @@ fun HomeScreen(app: JaiPlayerState) {
 }
 
 /** Space above the content: tighter in a compact window. */
-internal fun homeTopGap(width: WidthClass) = if (width == WidthClass.Compact) 24.dp else 48.dp
+internal fun homeTopGap(width: WidthClass) = if (width == WidthClass.Compact) 0.dp else 16.dp
 
 @Composable
 private fun Wordmark(dev: Boolean) {

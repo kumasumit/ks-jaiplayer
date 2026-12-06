@@ -2,6 +2,7 @@ package com.ks.jaiplayer.desktop
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
@@ -15,29 +16,86 @@ internal class FullScreenMemory {
     private var placement: WindowPlacement? = null
     private var size = androidx.compose.ui.unit.DpSize.Unspecified
     private var position: WindowPosition = WindowPosition.PlatformDefault
+    // The window's own frame (the units the window system uses, whatever the Windows scale) before full screen.
+    private var frame: java.awt.Rectangle? = null
+    // The last normal (not maximised, not full screen) frame, kept so a maximised window can come back to it.
+    private var normal: java.awt.Rectangle? = null
 
-    fun enter(state: WindowState) {
+    /** Called while the window is in its normal state. */
+    fun noteNormal(access: WindowAccess) {
+        normal = access.bounds
+    }
+
+    fun enter(state: WindowState, access: WindowAccess? = null) {
         if (state.placement != WindowPlacement.Fullscreen) {
             placement = state.placement
             size = state.size
             position = state.position
+            frame = access?.bounds
         }
         state.placement = WindowPlacement.Fullscreen
     }
 
     fun leave(state: WindowState) {
-        val before = placement
-        placement = null
-        if (before == WindowPlacement.Maximized) {
-            state.placement = WindowPlacement.Maximized
-            return
-        }
-        // Size and position go with the placement in one change, so the layout follows the restored size.
-        if (size.isSpecified) state.size = size
-        if (position.isSpecified) state.position = position
+        // Always step out through the normal placement; a maximised window is maximised again in [settle].
+        if (size.isSpecified && placement != WindowPlacement.Maximized) state.size = size
+        if (position.isSpecified && placement != WindowPlacement.Maximized) state.position = position
         state.placement = WindowPlacement.Floating
     }
+
+    /**
+     * After the window system has left full screen, puts the frame back in the window's own units (on Windows at
+     * 125% a frame restored by the system came back as 1/1.25 of its size, JP-014), maximises again if it was
+     * maximised, and nudges the size so the content is laid out and drawn at the real scale.
+     */
+    suspend fun settle(state: WindowState, access: WindowAccess, pause: suspend () -> Unit = { kotlinx.coroutines.delay(150) }) {
+        val wasMaximized = placement == WindowPlacement.Maximized
+        val target = if (wasMaximized) normal else frame
+        placement = null
+        pause()
+        if (target != null && access.bounds != target) access.bounds = target
+        if (wasMaximized) {
+            state.placement = WindowPlacement.Maximized
+            pause()
+            if (!access.maximized) access.maximized = true
+        } else if (target != null) {
+            // A one-pixel change and back makes the window lay out and draw at its real size and scale (JP-014c).
+            access.nudge()
+        }
+    }
 }
+
+/** The part of a window the full-screen restore reads and sets, in the window system's own units. */
+internal interface WindowAccess {
+    var bounds: java.awt.Rectangle
+    var maximized: Boolean
+    fun nudge()
+}
+
+internal class FrameAccess(private val frame: java.awt.Frame) : WindowAccess {
+    override var bounds: java.awt.Rectangle
+        get() = frame.bounds
+        set(value) { frame.bounds = value }
+    override var maximized: Boolean
+        get() = frame.extendedState and java.awt.Frame.MAXIMIZED_BOTH == java.awt.Frame.MAXIMIZED_BOTH
+        set(value) { frame.extendedState = if (value) frame.extendedState or java.awt.Frame.MAXIMIZED_BOTH else frame.extendedState and java.awt.Frame.MAXIMIZED_BOTH.inv() }
+    override fun nudge() {
+        val b = frame.bounds
+        frame.setSize(b.width + 1, b.height)
+        frame.setSize(b.width, b.height)
+        frame.invalidate(); frame.validate(); frame.repaint()
+    }
+}
+
+/** The smallest window the layouts are made for, in dp (the unit of Compose's window size). */
+internal fun atLeastMinimum(size: androidx.compose.ui.unit.DpSize) = androidx.compose.ui.unit.DpSize(
+    size.width.coerceAtLeast(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP.dp),
+    size.height.coerceAtLeast(com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP.dp),
+)
+
+/** The minimum in physical pixels at a Windows scale: 480x360 dp is 600x450 px at 125%. */
+internal fun minimumPixels(scale: Float) =
+    kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP * scale).toInt() to kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP * scale).toInt()
 
 /**
  * The shortcut handler for the whole window (JP-015): it sees every key whatever has the focus, so a shortcut

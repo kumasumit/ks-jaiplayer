@@ -103,8 +103,9 @@ private fun RecentSection(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             )
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(recent, key = { it.uri }) { media -> RecentRow(media, host, open, remove) }
+            // A plain column: the home screen scrolls as a whole (the list is short), so nothing is cut off.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                recent.forEach { media -> androidx.compose.runtime.key(media.uri) { RecentRow(media, host, open, remove) } }
             }
         }
     }
