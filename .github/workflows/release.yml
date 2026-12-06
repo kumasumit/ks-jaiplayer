@@ -52,6 +52,8 @@ jobs:
       play-build-type: "play"
       mac-module: ":desktop:mac"
       windows-module: ":desktop:windows"
+      # Windows is no longer a Beta (owner, 2026-12-06; the hands-on pass is in specs/progress.md).
+      beta-platforms: ""
       known-limits: |
         mac: Needs a Mac with Apple Silicon; 1.13.0 is the last version for Intel Macs.
       test-tasks: ":shared:desktopTest :shared:check"

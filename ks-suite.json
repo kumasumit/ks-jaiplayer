@@ -3,7 +3,6 @@
   "group": "media",
   "icon": "playCircle",
   "platforms": ["android", "google-tv", "windows", "macos"],
-  "platformStatus": { "windows": "beta" },
   "stack": "Kotlin Multiplatform",
   "tagline": {
     "en": "Media player for phone, TV and desktop, with a native playback engine on each.",
