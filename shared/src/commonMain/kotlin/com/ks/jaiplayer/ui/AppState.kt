@@ -80,6 +80,8 @@ class JaiPlayerState(
     /** Why the last file could not be opened, with its name (JP-025); null once the message is dismissed. */
     var openProblem by mutableStateOf<OpenProblem?>(null)
     var openProblemName by mutableStateOf("")
+    /** The address of the item that has been seen to play: only then it is added to Recent files (JP-028). */
+    private var openedUri: String? = null
 
     /** How long a file may stay without a length, position or error before it counts as "can't be played" (a non-media file opens silently). */
     var openTimeoutMs = 8_000L
@@ -137,6 +139,8 @@ class JaiPlayerState(
     /** Plays [items] one after another (a series, a folder, several dropped files), from [start]. */
     fun openAll(items: List<MediaRef>, start: Int = 0) {
         if (items.isEmpty()) return
+        // A new file closes any earlier "can't play" dialog: it must not stay over the video (JP-027).
+        openProblem = null
         val first = items[start.coerceIn(items.indices)]
         // A missing file or an empty name opens nothing: a message, and the screen stays (JP-025).
         if (first.uri.isBlank() || (!first.isStream && !host.exists(first))) {
@@ -183,7 +187,7 @@ class JaiPlayerState(
         val saved = if (resume) plugins.savedPosition(media.uri) else null
         if (resume) player.open(media, saved?.first ?: 0, saved?.second ?: 0) else engine.open(media)
         screen = Screen.Player
-        plugins.mediaOpened(media)
+        openedUri = null
         watchOpening(media)
     }
 
@@ -205,6 +209,10 @@ class JaiPlayerState(
             if (failed && playlist?.current?.uri == media.uri) {
                 closePlayer()
                 reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
+            } else if (playlist?.current?.uri == media.uri) {
+                // Only a file that opened goes to Recent files (JP-028).
+                openedUri = media.uri
+                plugins.mediaOpened(media.copy(title = songTags[media.uri]?.title ?: media.title))
             }
         }
     }
@@ -223,7 +231,7 @@ class JaiPlayerState(
                 songTags[media.uri] = tags
                 tags.title?.let { titles[media.uri] = it }
                 // The recent list keeps the song's name, not the file's.
-                if (isCurrent && tags.title != null && playlist === list) plugins.mediaOpened(media.copy(title = tags.title))
+                if (isCurrent && tags.title != null && playlist === list && openedUri == media.uri) plugins.mediaOpened(media.copy(title = tags.title))
                 if (playlist === list) episodes.value = episodeListOf(list, songTags::get)
                 onTagsChanged()
             }

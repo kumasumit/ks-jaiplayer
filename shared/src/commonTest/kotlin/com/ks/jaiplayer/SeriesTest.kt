@@ -130,8 +130,11 @@ class AppStateTest {
                 context.settings.putString("x", "1")
             }
         }
-        val app = app(FakeEngine(), listOf(plugin))
+        val engine = FakeEngine()
+        val app = app(engine, listOf(plugin))
         app.openAll(listOf(ep(1), ep(2)))
+        // Plugins hear of a file once it has been seen to play (JP-028): the engine reports a length.
+        engine.state.value = engine.state.value.copy(durationMs = 60_000)
         app.next()
         assertEquals(listOf(ep(1), ep(2)), opened)
         app.plugins.keyAction(Key.K)!!.invoke()
