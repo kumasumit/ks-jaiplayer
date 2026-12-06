@@ -129,7 +129,7 @@ Rule (KS-Suite `specs/dev-loop.md`, "Test files: the aiDevTest folder"): every t
 - **Pixel 11 and Lumio TV:** `/sdcard/Movies/aiDevTest/`
 - **Mac:** `~/ks-test-media/aiDevTest/`
 - **Not yet created.** Tomorrow's device round puts small clips there first (neither device had any media on 2026-12-05, so playback went untested).
-- **Release checklist:** after the tested build is stable in production, delete the `aiDevTest` folders on the Pixel, the TV and the Mac (and any emulator that has one).
+- **Release checklist:** update `README.md` and `README.hi.md` if the release changes what a user sees (suite `specs/user-docs.md`). After the tested build is stable in production, delete the `aiDevTest` folders on the Pixel, the TV and the Mac (and any emulator that has one).
 - **Files added before the rule** sit outside `aiDevTest` and are cleaned up at the same point, only those listed below, and only when the owner says development is complete (the rule in the next section stays): `/sdcard/Movies/ksprobe/`, `ksphase2/`, `kspb/`, `ksbudget/` and `/sdcard/ksui.xml` on the emulators, the Pixel and the TV as listed in "Test files on devices"; on the Mac `~/ks-test-media/jaiplayer-2026-12-01`, `-12-02` and `-12-04` (`series/` and `streamflix/` are not JaiPlayer's alone: ask first).
 
 ## Test files on devices
