@@ -6,10 +6,14 @@ export LANG_EN=$(cd "$(dirname "$0")/.." && pwd)/shared/src/commonMain/lang/en.j
 export ALLOW="JaiPlayer,DEV,KS"
 source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"
 t() { tap "$1" || tap "$2"; }
+# "Open file" and "Open series" open Android's own picker: that is the expected result, not leaving the app.
+shot_picker() { local n="$1"; sleep 1.2; A exec-out screencap -p > "$OUT/$n.png"; A shell uiautomator dump /sdcard/crawl.xml >/dev/null 2>&1; A pull -q /sdcard/crawl.xml "$OUT/$n.xml"
+  if grep -Eq 'package="(com.google.android.documentsui|com.android.documentsui)"' "$OUT/$n.xml"; then return 0; fi
+  printf 'NO_PICKER\t%s\t-\t-\n' "$n" >> "$OUT/findings.tsv"; FAILS=$((FAILS+1)); }
 crawl_start; A shell am force-stop $PKG; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
 shot home
 t "Settings" "सेटिंग"; shot settings; A shell input swipe 540 1700 540 600 300; shot settings-scrolled
 t "Close" "बंद करें"; sleep 1; shot home-after
-t "Open file" "फ़ाइल खोलें"; sleep 1; shot open-file; A shell input keyevent KEYCODE_BACK; sleep 1; A shell am start -n "$ACTIVITY" >/dev/null
-t "Open series" "सीरीज़"; sleep 1; shot open-series; A shell input keyevent KEYCODE_BACK; sleep 1
+t "Open file" "फ़ाइल खोलें"; sleep 1; shot_picker open-file; A shell input keyevent KEYCODE_BACK; sleep 1; A shell am start -n "$ACTIVITY" >/dev/null
+t "Open series" "सीरीज़"; sleep 1; shot_picker open-series; A shell input keyevent KEYCODE_BACK; sleep 1
 A shell rm -f /sdcard/crawl.xml; crawl_end
