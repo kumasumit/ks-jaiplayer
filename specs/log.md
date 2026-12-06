@@ -1,6 +1,6 @@
 # 2026-12-06
 
-* **Update**: [Issues](issues.md): JP-014 (window size after full screen) and JP-015 (F11 after closing a menu), Windows; the window now has a minimum size, remembers its frame (clamped to the screens) and the home screen lays out by width class. Round 3 (125% scaling findings): full-screen restore in the window system'"'"'s units, minimum in dp, Home scrolls.
+* **Update**: [Issues](issues.md): JP-014 (window size after full screen) and JP-015 (F11 after closing a menu), Windows; the window now has a minimum size, remembers its frame (clamped to the screens) and the home screen lays out by width class. JP-016 (fatal reentry dialog leaving full screen) fixed and the minimum size set in the window'"'"'s own units. Round 3 (125% scaling findings): full-screen restore in the window system'"'"'s units, minimum in dp, Home scrolls.
 
 # 2026-12-05
 

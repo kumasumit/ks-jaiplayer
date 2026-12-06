@@ -60,7 +60,9 @@ internal class FullScreenMemory {
             if (!access.maximized) access.maximized = true
         } else if (target != null) {
             // A one-pixel change and back makes the window lay out and draw at its real size and scale (JP-014c).
-            access.nudge()
+            // Each resize is posted as its own later event: a resize made while Compose is drawing or laying out
+            // throws "Reentry into ignoringRedrawRequests" (JP-016).
+            access.post { access.nudgeUp(); access.post { access.nudgeDown() } }
         }
     }
 }
@@ -69,7 +71,10 @@ internal class FullScreenMemory {
 internal interface WindowAccess {
     var bounds: java.awt.Rectangle
     var maximized: Boolean
-    fun nudge()
+    /** Runs [block] later, as a separate event, never inside the call that is running now. */
+    fun post(block: () -> Unit)
+    fun nudgeUp()
+    fun nudgeDown()
 }
 
 internal class FrameAccess(private val frame: java.awt.Frame) : WindowAccess {
@@ -79,23 +84,35 @@ internal class FrameAccess(private val frame: java.awt.Frame) : WindowAccess {
     override var maximized: Boolean
         get() = frame.extendedState and java.awt.Frame.MAXIMIZED_BOTH == java.awt.Frame.MAXIMIZED_BOTH
         set(value) { frame.extendedState = if (value) frame.extendedState or java.awt.Frame.MAXIMIZED_BOTH else frame.extendedState and java.awt.Frame.MAXIMIZED_BOTH.inv() }
-    override fun nudge() {
+    override fun post(block: () -> Unit) = javax.swing.SwingUtilities.invokeLater(block)
+    private var nudged: java.awt.Rectangle? = null
+    override fun nudgeUp() {
         val b = frame.bounds
+        nudged = b
         frame.setSize(b.width + 1, b.height)
-        frame.setSize(b.width, b.height)
-        frame.invalidate(); frame.validate(); frame.repaint()
+    }
+    override fun nudgeDown() {
+        nudged?.let { frame.setSize(it.width, it.height) }
+        nudged = null
     }
 }
 
-/** The smallest window the layouts are made for, in dp (the unit of Compose's window size). */
-internal fun atLeastMinimum(size: androidx.compose.ui.unit.DpSize) = androidx.compose.ui.unit.DpSize(
-    size.width.coerceAtLeast(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP.dp),
-    size.height.coerceAtLeast(com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP.dp),
-)
-
-/** The minimum in physical pixels at a Windows scale: 480x360 dp is 600x450 px at 125%. */
+/**
+ * The minimum window size as a number of the window's own units at a Windows [scale]. On the laptop one unit is one
+ * physical pixel, so 480x360 dp is 600x450 at 125% (the first fix used 480x360 pixels, JP-014).
+ */
 internal fun minimumPixels(scale: Float) =
     kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP * scale).toInt() to kotlin.math.round(com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP * scale).toInt()
+
+/** The window size raised to the minimum at [scale] (Compose's window size holds the window's own units). */
+internal fun atLeastMinimum(size: androidx.compose.ui.unit.DpSize, scale: Float): androidx.compose.ui.unit.DpSize {
+    val (w, h) = minimumPixels(scale)
+    return androidx.compose.ui.unit.DpSize(size.width.coerceAtLeast(w.dp), size.height.coerceAtLeast(h.dp))
+}
+
+/** The Windows scale of the screen the window is on (1 when unknown). */
+internal fun screenScale(frame: java.awt.Window): Float =
+    runCatching { frame.graphicsConfiguration.defaultTransform.scaleX.toFloat() }.getOrDefault(1f).takeIf { it >= 1f } ?: 1f
 
 /**
  * The shortcut handler for the whole window (JP-015): it sees every key whatever has the focus, so a shortcut

@@ -39,13 +39,31 @@ class FullScreenMemoryTest {
         // Out of full screen the system leaves it borderless and not maximised (JP-014b): it is maximised again.
         access.maximized = false
         kotlinx.coroutines.test.runTest { memory.settle(state, access) { } }
+        access.pump()
         assertEquals(WindowPlacement.Maximized, state.placement)
         assertTrue(access.maximized)
     }
 
-    private class FakeAccess(override var bounds: java.awt.Rectangle, override var maximized: Boolean = false) : WindowAccess {
+    /**
+     * A window whose resizes must not happen inside another resize or inside the call that is running (Compose throws
+     * "Reentry into ignoringRedrawRequests" then, JP-016): at most one resize per event, and posted work runs as its own event.
+     */
+    private class FakeAccess(bounds: java.awt.Rectangle, override var maximized: Boolean = false) : WindowAccess {
+        private val queue = ArrayDeque<() -> Unit>()
+        private var resizesThisEvent = 0
         var nudges = 0
-        override fun nudge() { nudges++ }
+        override var bounds: java.awt.Rectangle = bounds
+            set(value) { resize(); field = value }
+        private fun resize() {
+            resizesThisEvent++
+            check(resizesThisEvent <= 1) { "Reentry into ignoringRedrawRequests: a second resize in the same event" }
+        }
+        override fun post(block: () -> Unit) { queue.addLast(block) }
+        override fun nudgeUp() { resize(); nudges++ }
+        override fun nudgeDown() { resize() }
+        /** Runs every posted event, each as its own event. */
+        fun pump() { while (queue.isNotEmpty()) { resizesThisEvent = 0; queue.removeFirst()() } }
+        fun endEvent() { resizesThisEvent = 0 }
     }
 
     // issue: JP-014
@@ -60,7 +78,10 @@ class FullScreenMemoryTest {
             // The system comes back with the frame divided by the scale (the bug on the laptop).
             access.bounds = java.awt.Rectangle((48 / scale).toInt(), (48 / scale).toInt(), (1120 / scale).toInt(), (720 / scale).toInt())
             memory.leave(state)
+            access.endEvent()
+            // The first full-screen cycle of a fresh window: the restore must not resize twice in one event (JP-016).
             kotlinx.coroutines.test.runTest { memory.settle(state, access) { } }
+            access.pump()
             assertEquals(before, access.bounds, "scale $scale")
             assertEquals(1, access.nudges, "the content is laid out again at scale $scale")
         }
@@ -69,8 +90,12 @@ class FullScreenMemoryTest {
     // issue: JP-014
     @Test
     fun theMinimumIs480By360DpWhateverTheScale() {
-        assertEquals(DpSize(480.dp, 360.dp), atLeastMinimum(DpSize(384.dp, 288.dp)))
-        assertEquals(DpSize(900.dp, 600.dp), atLeastMinimum(DpSize(900.dp, 600.dp)))
+        // The window's own units are physical pixels on the laptop: 480x360 dp is 600x450 at 125%.
+        assertEquals(DpSize(600.dp, 450.dp), atLeastMinimum(DpSize(480.dp, 360.dp), 1.25f))
+        assertEquals(DpSize(720.dp, 540.dp), atLeastMinimum(DpSize(480.dp, 360.dp), 1.5f))
+        assertEquals(DpSize(840.dp, 630.dp), atLeastMinimum(DpSize(600.dp, 450.dp), 1.75f))
+        assertEquals(DpSize(900.dp, 700.dp), atLeastMinimum(DpSize(900.dp, 700.dp), 1.25f))
+        assertEquals(DpSize(480.dp, 360.dp), atLeastMinimum(DpSize(100.dp, 100.dp), 1f))
         assertEquals(600 to 450, minimumPixels(1.25f))
         assertEquals(720 to 540, minimumPixels(1.5f))
         assertEquals(840 to 630, minimumPixels(1.75f))

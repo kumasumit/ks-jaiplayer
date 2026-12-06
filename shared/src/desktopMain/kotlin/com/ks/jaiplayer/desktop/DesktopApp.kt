@@ -221,11 +221,16 @@ fun runDesktopApp(config: DesktopConfig) {
             }
             // Never smaller than the layouts are made for; remember the frame (not in full screen).
             LaunchedEffect(Unit) {
-                window.minimumSize = java.awt.Dimension(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP, com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP)
+                val scale = { screenScale(window) }
+                window.minimumSize = minimumPixels(scale()).let { java.awt.Dimension(it.first, it.second) }
                 snapshotFlow { Triple(windowState.placement, windowState.size, windowState.position) }.collect { (placement, size, position) ->
                     if (placement == WindowPlacement.Fullscreen || !size.isSpecified || !position.isSpecified) return@collect
                     // The window system's own minimum is not scaled the same way at every Windows scale: keep 480x360 dp here.
-                    if (placement == WindowPlacement.Floating && atLeastMinimum(size) != size) { windowState.size = atLeastMinimum(size); return@collect }
+                    if (placement == WindowPlacement.Floating) {
+                        window.minimumSize = minimumPixels(scale()).let { java.awt.Dimension(it.first, it.second) }
+                        val least = atLeastMinimum(size, scale())
+                        if (least != size) { windowState.size = least; return@collect }
+                    }
                     if (placement == WindowPlacement.Floating) fullScreenMemory.noteNormal(FrameAccess(window))
                     val maximized = placement == WindowPlacement.Maximized
                     val old = loadBounds(settings)
