@@ -2,6 +2,8 @@
  JaiPlayer DEV build checks on Windows, run as-is on the laptop (owner rule 2026-12-06: no hand tests). Prints PASS, FAIL or SKIP per check,
  exits 1 when any check failed.
    powershell -ExecutionPolicy Bypass -File scripts\windows\jp-checks.ps1 -Msi <new .msi> [-PreviousMsi <older .msi>] [-Media <a short video file>]
+ Run it from a normal (non-elevated) window when the msi installs per user. If it must run elevated, the app starts elevated too (the script
+ prints a NOTE on every launch), which is not a true user launch.
  Needs the DEV .msi (its app reports its state to the file named by JAIPLAYER_STATE_FILE, a DEV-only hook, StateReport.kt).
  Checks: JP-019 (the new DEV build installs over the older one, one entry, exit code 0, not 1638), launch, JP-026 (a missing path on the
  command line gives the "can't be found" state), JP-025 (a non-media file gives "can't play" within 12 s and the screen stays Home),
@@ -16,6 +18,7 @@ function Check($name, [scriptblock]$body) {
 }
 function Skip($name, $why) { Write-Host "SKIP  $name  ($why)" }
 New-Item -ItemType Directory -Force $Work | Out-Null
+$elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $Msi = (Resolve-Path $Msi).Path
 
 function Install($file, $label) {
@@ -31,7 +34,7 @@ if ($PreviousMsi) {
     Check 'JP-019 older DEV build installs' { $c = Install (Resolve-Path $PreviousMsi).Path 'previous'; if ($c -eq 0) { $true } else { "msiexec exit $c" } }
 }
 Check 'JP-019 the new DEV build installs over the installed one (exit 0, never 1638)' { $c = Install $Msi 'new'; if ($c -eq 0) { $true } else { "msiexec exit $c, see $Work\new.log" } }
-Check 'JP-019 exactly one KS JaiPlayer DEV entry in Apps and features' { $n = (Entries).Count; if ($n -eq 1) { $true } else { "$n entries" } }
+Check 'JP-019 exactly one KS JaiPlayer DEV entry in Apps and features' { $n = @(Entries).Count; if ($n -eq 1) { $true } else { "$n entries" } }
 
 $exe = @("$env:ProgramFiles", "${env:ProgramFiles(x86)}", "$env:LOCALAPPDATA\Programs", "$env:LOCALAPPDATA") |
     ForEach-Object { Get-ChildItem -Path $_ -Filter 'KS JaiPlayer DEV.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 } | Select-Object -First 1
@@ -41,7 +44,11 @@ $state = Join-Path $Work 'state.json'
 function Launch([string[]]$arguments) {
     Remove-Item $state -ErrorAction SilentlyContinue
     $env:JAIPLAYER_STATE_FILE = $state
-    Start-Process -FilePath $exe.FullName -ArgumentList $arguments | Out-Null
+    if ($script:elevated) { Write-Host 'NOTE  the script is elevated, so the app starts elevated too; run it from a normal window after the install step for a true user launch' }
+    # Paths with spaces are quoted; no argument list at all when there is nothing to pass (PowerShell 5.1 refuses an empty one).
+    $quoted = @($arguments | Where-Object { $_ } | ForEach-Object { '"' + $_ + '"' })
+    if ($quoted.Count -gt 0) { Start-Process -FilePath $exe.FullName -ArgumentList $quoted | Out-Null }
+    else { Start-Process -FilePath $exe.FullName | Out-Null }
 }
 function State { if (Test-Path $state) { try { Get-Content $state -Raw | ConvertFrom-Json } catch { $null } } }
 function Until($seconds, [scriptblock]$condition) {
