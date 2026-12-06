@@ -15,7 +15,7 @@ class WindowMemoryTest {
     @Test
     fun theFrameIsKeptAndComesBackExactly() {
         val store = MemorySettingsStore()
-        val b = WindowBounds(200, 120, 630, 375, maximized = true)
+        val b = WindowBounds(200, 120, 630, 475, maximized = true)
         saveBounds(store, b)
         assertEquals(b, loadBounds(store))
         assertEquals(b, clampToScreens(b, listOf(main)))
@@ -36,7 +36,7 @@ class WindowMemoryTest {
     @Test
     fun aTinyOrHugeFrameIsMadeUsable() {
         val tiny = clampToScreens(WindowBounds(0, 0, 100, 80), listOf(main))!!
-        assertEquals(480, tiny.width); assertEquals(360, tiny.height)
+        assertEquals(600, tiny.width); assertEquals(450, tiny.height)
         val huge = clampToScreens(WindowBounds(-500, -500, 9000, 9000), listOf(main))!!
         assertEquals(1920, huge.width); assertEquals(1040, huge.height)
         assertNull(clampToScreens(WindowBounds(0, 0, 800, 600), emptyList()))

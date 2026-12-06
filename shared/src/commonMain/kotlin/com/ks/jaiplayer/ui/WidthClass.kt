@@ -10,5 +10,5 @@ fun widthClassOf(widthDp: Float): WidthClass = when {
 }
 
 /** The smallest window the app is laid out for; below this content would be cropped. */
-const val MIN_WINDOW_WIDTH_DP = 480
-const val MIN_WINDOW_HEIGHT_DP = 360
+const val MIN_WINDOW_WIDTH_DP = 600
+const val MIN_WINDOW_HEIGHT_DP = 450

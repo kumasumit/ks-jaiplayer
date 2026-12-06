@@ -14,7 +14,7 @@ tags: [release, notes, windows]
 - The menu bar (File, Playback, View, Help) now changes language at once, with no restart (JP-012).
 - The menu bar follows the theme: dark when the app is dark, light when it is light, and System default follows Windows (JP-013). The title bar follows too.
 - Leaving full screen puts the window back exactly as it was: its size, its place, and maximised if it was maximised, at any Windows scale such as 125% or 150% (JP-014).
-- The window cannot be made smaller than 480 x 360 (at the screen's scale), and the home screen scrolls, so nothing is cut off in a small window (JP-014).
+- The window cannot be made smaller than 600 x 450 (at the screen's scale), and the home screen scrolls, so nothing is cut off in a small window (JP-014).
 - F11 works right after a menu is closed with Escape (JP-015).
 - No more "Reentry into ignoringRedrawRequests" error when leaving full screen for the first time (JP-016).
 - The window remembers its size and place when you close the app and open it again, and comes back on a screen that is still there.
