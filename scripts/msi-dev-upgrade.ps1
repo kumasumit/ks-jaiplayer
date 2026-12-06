@@ -35,22 +35,36 @@ if ($Check) {
     Write-Host "DEV upgrade: a build of the same version replaces the older one ($($upgrading.Count) row)"
     exit 0
 }
-# Attributes is part of the Upgrade table's primary key, so UPDATE is refused: each row is deleted and put back with the flag.
+# Attributes is part of the Upgrade table's primary key, so UPDATE and Modify are refused: each row is deleted by SQL
+# and inserted again with the flag.
 $view = Invoke $db 'OpenView' 'InvokeMethod' @("SELECT * FROM ``Upgrade``")
 Invoke $view 'Execute' 'InvokeMethod' $null | Out-Null
-$records = @()
+$all = @()
 while ($true) {
     $rec = Invoke $view 'Fetch' 'InvokeMethod' $null
     if (-not $rec) { break }
-    $records += , $rec
-}
-foreach ($rec in $records) {
-    $attributes = [int](Invoke $rec 'IntegerData' 'GetProperty' @([int]5))
-    if (($attributes -band 2) -ne 0 -or ($attributes -band 256) -ne 0) { continue }
-    Invoke $view 'Modify' 'InvokeMethod' @([int]6, $rec) | Out-Null          # msiViewModifyDelete
-    Invoke $rec 'IntegerData' 'SetProperty' @([int]5, [int]($attributes -bor 256)) | Out-Null
-    Invoke $view 'Modify' 'InvokeMethod' @([int]1, $rec) | Out-Null          # msiViewModifyInsert
+    $all += , @{
+        Code = Invoke $rec 'StringData' 'GetProperty' @([int]1)
+        Min = Invoke $rec 'StringData' 'GetProperty' @([int]2)
+        Max = Invoke $rec 'StringData' 'GetProperty' @([int]3)
+        Language = Invoke $rec 'StringData' 'GetProperty' @([int]4)
+        Attributes = [int](Invoke $rec 'IntegerData' 'GetProperty' @([int]5))
+        Remove = Invoke $rec 'StringData' 'GetProperty' @([int]6)
+        Action = Invoke $rec 'StringData' 'GetProperty' @([int]7)
+    }
 }
 Invoke $view 'Close' 'InvokeMethod' $null | Out-Null
+function Literal($text) { if ([string]::IsNullOrEmpty($text)) { 'NULL' } else { "'" + $text.Replace("'", "''") + "'" } }
+function Run($sql) {
+    $v = Invoke $db 'OpenView' 'InvokeMethod' @($sql)
+    Invoke $v 'Execute' 'InvokeMethod' $null | Out-Null
+    Invoke $v 'Close' 'InvokeMethod' $null | Out-Null
+}
+foreach ($r in $all) {
+    if (($r.Attributes -band 2) -ne 0 -or ($r.Attributes -band 256) -ne 0) { continue }
+    Run "DELETE FROM ``Upgrade`` WHERE ``UpgradeCode``=$(Literal $r.Code) AND ``ActionProperty``=$(Literal $r.Action)"
+    Run ("INSERT INTO ``Upgrade`` (``UpgradeCode``,``VersionMin``,``VersionMax``,``Language``,``Attributes``,``Remove``,``ActionProperty``) VALUES (" +
+        "$(Literal $r.Code),$(Literal $r.Min),$(Literal $r.Max),$(Literal $r.Language),$($r.Attributes -bor 256),$(Literal $r.Remove),$(Literal $r.Action))")
+}
 Invoke $db 'Commit' 'InvokeMethod' $null | Out-Null
 Write-Host "Same-version DEV upgrade enabled in $Msi"
