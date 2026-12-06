@@ -52,5 +52,13 @@ fun desktopUpdater(settings: SettingsStore, beforeQuit: () -> Unit): GitHubUpdat
     // A DEV build never offers production files (KS-Suite "DEV and PROD side by side").
     if (DesktopVariant.isDev) return null
     val platform = UpdatePlatform.current() ?: return null
-    return GitHubUpdater(GitHubUpdater.REPO, desktopAppVersion(), platform, settings, DesktopInstaller(beforeQuit)).also { it.start() }
+    val installer = DesktopInstaller(beforeQuit)
+    removeInstalledUpdates(installer.downloadDir(), desktopAppVersion())
+    return GitHubUpdater(GitHubUpdater.REPO, desktopAppVersion(), platform, settings, installer).also { it.start() }
 }
+
+/**
+ * Deletes the downloaded installers of this version and older at every start (JP-017, ks-utility KU-037), so the
+ * 87 MB disk image of the version that now runs does not stay in the cache. An installer of a newer version stays.
+ */
+internal fun removeInstalledUpdates(dir: File, version: String): Int = com.ks.utility.appupdate.AppUpdate.removeInstalledDownloads(dir, version)
