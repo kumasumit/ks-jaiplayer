@@ -15,6 +15,9 @@ enum class UpdateFailure { Check, Unreadable, Download, Damaged, Refused, Instal
 sealed interface UpdateStatus {
     data object Idle : UpdateStatus
     data object Checking : UpdateStatus
+
+    /** A DEV build never looks for production versions (KS-Suite "DEV and PROD side by side"). */
+    data object DevBuild : UpdateStatus
     data class UpToDate(val version: String) : UpdateStatus
     data class Available(val version: String, val sizeBytes: Long) : UpdateStatus
     data class NoInstaller(val version: String) : UpdateStatus
@@ -55,4 +58,19 @@ fun formatSize(bytes: Long): String {
     while (v >= 1024 && i < units.lastIndex) { v /= 1024; i++ }
     val tenths = kotlin.math.round(v * 10).toLong()
     return if (i == 0 || tenths % 10 == 0L) "${tenths / 10} ${units[i]}" else "${tenths / 10}.${tenths % 10} ${units[i]}"
+}
+
+/**
+ * The update service of a DEV build: the "Check for updates" action is there, but it never asks
+ * GitHub, because a DEV build must not be offered production files. It says so instead.
+ */
+class DevUpdateService(override val currentVersion: String) : UpdateService {
+    override val isDevBuild = true
+    private val _status = kotlinx.coroutines.flow.MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
+    override val status: StateFlow<UpdateStatus> = _status
+    override val autoCheck: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    override fun setAutoCheck(enabled: Boolean) {}
+    override fun checkNow() { _status.value = UpdateStatus.DevBuild }
+    override fun install() {}
 }

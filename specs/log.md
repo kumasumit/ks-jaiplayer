@@ -1,5 +1,6 @@
 # 2026-12-06
 
+* **Update**: [Issues](issues.md): JP-018: a DEV build has the "Check for updates" action (Settings on every platform, Help menu on desktop); it asks nothing and says it looks for no production version.
 * **Update**: `README.md` (English) and `README.hi.md` (Hindi) are now user guides with the nine sections of the suite's `specs/user-docs.md`; the developer part is below the guide. The release checklist has the step "update README.md and README.hi.md".
 * **Update**: [Issues](issues.md): JP-012 to JP-016 verified on the Windows laptop (round 4, 2026-12-06) with their fix commits.
 * **New**: [Release notes 1.16.1](release-notes-1.16.1.md): the fixes in plain words; Windows is no longer a Beta (`beta-platforms` is empty, `ks-suite.json` drops the status).

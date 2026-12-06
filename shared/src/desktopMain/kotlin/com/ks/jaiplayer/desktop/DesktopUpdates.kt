@@ -1,11 +1,13 @@
 package com.ks.jaiplayer.desktop
 
 import com.ks.jaiplayer.settings.SettingsStore
+import com.ks.jaiplayer.update.DevUpdateService
 import com.ks.jaiplayer.update.GitHubUpdater
 import com.ks.jaiplayer.update.OpenedOn
 import com.ks.jaiplayer.update.SignedSums
 import com.ks.jaiplayer.update.UpdateInstaller
 import com.ks.jaiplayer.update.UpdateRefused
+import com.ks.jaiplayer.update.UpdateService
 import com.ks.utility.appupdate.UpdatePlatform
 import com.ks.utility.appupdate.DesktopInstaller.Trust
 import java.io.File
@@ -48,9 +50,9 @@ class DesktopInstaller(
     }
 }
 
-fun desktopUpdater(settings: SettingsStore, beforeQuit: () -> Unit): GitHubUpdater? {
-    // A DEV build never offers production files (KS-Suite "DEV and PROD side by side").
-    if (DesktopVariant.isDev) return null
+fun desktopUpdater(settings: SettingsStore, beforeQuit: () -> Unit): UpdateService? {
+    // A DEV build never offers production files (KS-Suite "DEV and PROD side by side"): it has the action, which says so.
+    if (DesktopVariant.isDev) return DevUpdateService(desktopAppVersion())
     val platform = UpdatePlatform.current() ?: return null
     val installer = DesktopInstaller(beforeQuit)
     removeInstalledUpdates(installer.downloadDir(), desktopAppVersion())

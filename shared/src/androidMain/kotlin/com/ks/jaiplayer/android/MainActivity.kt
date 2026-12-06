@@ -118,8 +118,14 @@ class MainActivity : ComponentActivity() {
         }
         val settings = PrefsStore(getSharedPreferences("settings", MODE_PRIVATE))
         themeSetting = com.ks.jaiplayer.theme.ThemeModeSetting(settings)
-        // The Play build has no updater; a DEV build (ID ending .dev) never offers production files.
-        updater = if (isPlayBuild(this) || packageName.endsWith(".dev")) null else androidUpdater(this, settings, updatePlatformOf(form))
+        // The Play build has no updater (the store updates it). A DEV build (ID ending .dev) never offers production
+        // files, but has the "Check for updates" action, which says so.
+        val isDev = packageName.endsWith(".dev")
+        updater = if (isPlayBuild(this) || isDev) null else androidUpdater(this, settings, updatePlatformOf(form))
+        val updates: com.ks.jaiplayer.update.UpdateService? = updater
+            ?: if (isDev) com.ks.jaiplayer.update.DevUpdateService(
+                runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0.0.0",
+            ) else null
         app = JaiPlayerState(
             engine = engine,
             host = host(form),
@@ -127,7 +133,7 @@ class MainActivity : ComponentActivity() {
             systemLanguages = LocaleList.getDefault().let { list -> (0 until list.size()).map { list[it].toLanguageTag() } },
             // Google TV: unfinished files appear on the home screen's Continue watching row.
             plugins = builtInPlugins(onResumeChanged = if (form == FormFactor.Tv) WatchNext(this)::publish else { _ -> }),
-            updates = updater,
+            updates = updates,
         )
         session = PlayerSession(
             this, engine,

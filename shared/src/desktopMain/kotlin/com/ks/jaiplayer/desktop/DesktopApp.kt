@@ -32,6 +32,7 @@ import com.ks.jaiplayer.resources.common_settings
 import com.ks.jaiplayer.resources.home_open_file
 import com.ks.jaiplayer.resources.menu_file
 import com.ks.jaiplayer.resources.menu_playback
+import com.ks.jaiplayer.resources.common_app_update_check_button
 import com.ks.jaiplayer.resources.menu_quit
 import com.ks.jaiplayer.resources.menu_view
 import com.ks.jaiplayer.resources.menu_help_site
@@ -334,11 +335,17 @@ private fun appMenus(app: JaiPlayerState, config: DesktopConfig, quit: () -> Uni
             window.extendedState = if (window.extendedState and Frame.MAXIMIZED_BOTH != 0) Frame.NORMAL else Frame.MAXIMIZED_BOTH
         }),
     ) else null
-    val help = listOf(
-        MenuItemNode(stringResource(Res.string.menu_help_site), onClick = {
+    val updates = app.updates
+    val help = buildList {
+        // Check for updates: the same action as in Settings (a DEV build answers that it looks for no production version).
+        if (updates != null) add(MenuItemNode(stringResource(Res.string.common_app_update_check_button), onClick = {
+            app.showSettings = true
+            updates.checkNow()
+        }))
+        add(MenuItemNode(stringResource(Res.string.menu_help_site), onClick = {
             runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(HELP_URL)) }
-        }),
-    )
+        }))
+    }
     return listOfNotNull(
         TopMenu(stringResource(Res.string.menu_file), true, file),
         TopMenu(stringResource(Res.string.menu_playback), inPlayer, playbackMenu),

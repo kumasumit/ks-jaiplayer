@@ -44,7 +44,9 @@ import com.ks.jaiplayer.resources.common_app_update_opened_windows
 import com.ks.jaiplayer.resources.common_app_update_refused
 import com.ks.jaiplayer.resources.common_app_update_section
 import com.ks.jaiplayer.resources.common_app_update_unreadable
+import com.ks.jaiplayer.resources.update_dev_build
 import com.ks.jaiplayer.resources.common_app_update_up_to_date
+import com.ks.jaiplayer.update.DevUpdateService
 import com.ks.jaiplayer.update.OpenedOn
 import com.ks.jaiplayer.update.UpdateFailure
 import com.ks.jaiplayer.update.UpdateService
@@ -61,20 +63,22 @@ fun UpdateSection(updates: UpdateService) {
         Text(stringResource(Res.string.common_app_update_section), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         Text(
-            if (updates.isDevBuild) stringResource(Res.string.common_app_update_dev)
+            if (updates.isDevBuild && updates !is DevUpdateService) stringResource(Res.string.common_app_update_dev)
             else stringResource(Res.string.common_app_update_current, updates.currentVersion),
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.common_app_update_auto), Modifier.weight(1f))
-            Switch(checked = auto, onCheckedChange = updates::setAutoCheck)
+        if (updates !is DevUpdateService) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.common_app_update_auto), Modifier.weight(1f))
+                Switch(checked = auto, onCheckedChange = updates::setAutoCheck)
+            }
+            Text(
+                stringResource(Res.string.common_app_update_auto_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(
-            stringResource(Res.string.common_app_update_auto_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = updates::checkNow, enabled = status !is UpdateStatus.Checking && status !is UpdateStatus.Downloading) {
@@ -110,6 +114,7 @@ fun UpdateSection(updates: UpdateService) {
 private fun statusText(status: UpdateStatus): String? = when (status) {
     UpdateStatus.Idle -> null
     UpdateStatus.Checking -> stringResource(Res.string.common_app_update_checking)
+    UpdateStatus.DevBuild -> stringResource(Res.string.update_dev_build)
     is UpdateStatus.UpToDate -> stringResource(Res.string.common_app_update_up_to_date, status.version)
     is UpdateStatus.Available -> stringResource(Res.string.common_app_update_available, status.version)
     is UpdateStatus.NoInstaller -> stringResource(Res.string.common_app_update_no_installer, status.version)
