@@ -12,7 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -59,6 +61,14 @@ import org.jetbrains.compose.resources.stringResource
 fun UpdateSection(updates: UpdateService) {
     val status by updates.status.collectAsState()
     val auto by updates.autoCheck.collectAsState()
+    // The answer comes after the section was scrolled into view, so it is scrolled into view itself (JP-024).
+    val answerInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    androidx.compose.runtime.LaunchedEffect(status) {
+        if (status != UpdateStatus.Idle) {
+            androidx.compose.runtime.withFrameNanos { }
+            answerInView.bringIntoView()
+        }
+    }
     Column(Modifier.fillMaxWidth()) {
         Text(stringResource(Res.string.common_app_update_section), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
@@ -87,7 +97,7 @@ fun UpdateSection(updates: UpdateService) {
         // The answer sits below the button, at full width: beside it the phone squeezed it into a narrow column (JP-023).
         statusText(status)?.let {
             Spacer(Modifier.height(6.dp))
-            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
+            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(answerInView))
         }
         when (val s = status) {
             is UpdateStatus.Available -> {

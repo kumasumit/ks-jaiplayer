@@ -4,7 +4,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.ks.jaiplayer.resources.Res
+import com.ks.jaiplayer.resources.common_close
+import com.ks.jaiplayer.resources.error_cannot_open
+import com.ks.jaiplayer.resources.error_not_found
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Modifier
 
 /** The whole app, the same on every platform; the platform only supplies [JaiPlayerState]. */
@@ -27,6 +35,18 @@ fun JaiPlayerApp(app: JaiPlayerState) {
                     MediaBrowser(library, mode, onFile = { app.browsed(listOf(it)) }, onFolder = app::browsed, onClose = { app.browse = null })
                 }
                 if (app.showSettings) SettingsDialog(app)
+                app.openProblem?.let { problem ->
+                    AlertDialog(
+                        onDismissRequest = { app.openProblem = null },
+                        text = {
+                            Text(
+                                if (problem == OpenProblem.NotFound) stringResource(Res.string.error_not_found, app.openProblemName)
+                                else stringResource(Res.string.error_cannot_open, app.openProblemName),
+                            )
+                        },
+                        confirmButton = { TextButton(onClick = { app.openProblem = null }) { Text(stringResource(Res.string.common_close)) } },
+                    )
+                }
             }
         }
     }

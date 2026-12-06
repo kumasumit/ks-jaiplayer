@@ -29,6 +29,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import com.ks.utility.playbackengine.player.PlayerError
 import com.ks.jaiplayer.player.SongTags
 import com.ks.jaiplayer.player.isSong
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +45,9 @@ import com.ks.jaiplayer.update.UpdateService
 enum class Screen { Home, Player }
 
 /** The state of the whole app, the same on every platform. */
+/** A file that could not be opened (JP-025). */
+enum class OpenProblem { NotFound, CannotPlay }
+
 class JaiPlayerState(
     val engine: PlayerEngine,
     val host: PlatformHost,
@@ -68,6 +74,14 @@ class JaiPlayerState(
     /** The Help menu's "Check for updates": Settings opens scrolled to "App updates" and marks it. */
     var showUpdatesInSettings by mutableStateOf(false)
     var showSettings by mutableStateOf(false)
+
+    /** Why the last file could not be opened, with its name (JP-025); null once the message is dismissed. */
+    var openProblem by mutableStateOf<OpenProblem?>(null)
+    var openProblemName by mutableStateOf("")
+
+    /** How long a file may stay without a length, position or error before it counts as "can't be played" (a non-media file opens silently). */
+    var openTimeoutMs = 8_000L
+    private var openWatch: kotlinx.coroutines.Job? = null
 
     val language: String get() = resolveLanguage(languageChoice, systemLanguages)
 
@@ -116,11 +130,18 @@ class JaiPlayerState(
     }
 
     /** Plays one file. */
-    fun open(media: MediaRef) = play(Playlist(listOf(media)), resume = true)
+    fun open(media: MediaRef) = openAll(listOf(media))
 
     /** Plays [items] one after another (a series, a folder, several dropped files), from [start]. */
     fun openAll(items: List<MediaRef>, start: Int = 0) {
-        if (items.isNotEmpty()) play(Playlist(items, start.coerceIn(items.indices)), resume = true)
+        if (items.isEmpty()) return
+        val first = items[start.coerceIn(items.indices)]
+        // A missing file or an empty name opens nothing: a message, and the screen stays (JP-025).
+        if (first.uri.isBlank() || (!first.isStream && !host.exists(first))) {
+            reportOpenProblem(OpenProblem.NotFound, first.title.ifBlank { first.uri })
+            return
+        }
+        play(Playlist(items, start.coerceIn(items.indices)), resume = true)
     }
 
     fun next() { playlist?.next()?.let(::play) }
@@ -161,6 +182,26 @@ class JaiPlayerState(
         if (resume) player.open(media, saved?.first ?: 0, saved?.second ?: 0) else engine.open(media)
         screen = Screen.Player
         plugins.mediaOpened(media)
+        watchOpening(media)
+    }
+
+    private fun reportOpenProblem(problem: OpenProblem, name: String) {
+        openProblemName = name
+        openProblem = problem
+    }
+
+    /** A file that is not media gives no error and no length: after a while it is closed with a message (JP-025). */
+    private fun watchOpening(media: MediaRef) {
+        openWatch?.cancel()
+        openWatch = scope.launch {
+            val failed = withTimeoutOrNull(openTimeoutMs) {
+                engine.state.first { it.error != null && it.error != PlayerError.EngineMissing || it.durationMs > 0 || it.positionMs > 0 }
+            }?.let { it.error != null && it.error != PlayerError.EngineMissing } ?: !media.isStream
+            if (failed && playlist?.current?.uri == media.uri) {
+                closePlayer()
+                reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
+            }
+        }
     }
 
     /** Reads the tags of the songs in [list], the playing one first and with its cover. */
@@ -198,6 +239,7 @@ class JaiPlayerState(
     }
 
     fun closePlayer() {
+        openWatch?.cancel()
         player.onEvent(PlayerEvent.Close)
         engine.stop()
         playlist = null

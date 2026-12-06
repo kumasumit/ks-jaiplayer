@@ -27,7 +27,7 @@ Every version is on the [Releases page](https://github.com/kumasumit/ks-jaiplaye
 
 **Android phone and Google TV:** download the matching `.apk` (the one ending `-android` for a phone, `-google-tv` for a TV). Allow installing from the app you used to open it when Android asks, then open the file. On Google TV, copy the file to the TV or install it with a file manager app.
 
-The app checks for new versions once a day and tells you when one is out.
+The app checks for new versions once a day and tells you when one is out. To check by hand, use **Help → Check for updates** (desktop) or **Settings → App updates → Check for updates**. The version you have is shown under **Settings → App updates** (there is no separate About window).
 
 ## First-time setup
 

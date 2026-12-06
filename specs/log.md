@@ -1,5 +1,6 @@
 # 2026-12-06
 
+* **Update**: [Issues](issues.md): JP-024 (Help menu check: the whole answer scrolls into view in a small window) and JP-025 (a missing or non-media file gives a message in English and Hindi instead of a silent black player); the user guides say where the version is shown.
 * **Update**: [Issues](issues.md): JP-023: the Check for updates answer sits below the button at full width on a phone. Device crawl of the DEV build on the Pixel (English and Hindi) and TV: no other finding; `scripts/jaiplayer-crawl.sh` is the JaiPlayer driver.
 * **Update**: [Issues](issues.md): JP-019 again: a DEV .msi gets a fresh ProductCode and PackageCode per build (jpackage's are the same for one version, error 1638); the check step refuses a DEV .msi that kept jpackage's.
 * **Update**: [Issues](issues.md): JP-019 (DEV .msi replaces a same-version DEV build), JP-020 (Help menu scrolls to App updates, visible answer per press), JP-021 (long title wrap, routed to ks-utility).

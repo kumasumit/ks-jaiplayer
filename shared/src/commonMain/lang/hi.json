@@ -33,6 +33,7 @@
   "menu.quit": "KS JaiPlayer बंद करें",
   "error.vlcMissing.title": "वीडियो प्लेयर नहीं मिला",
   "error.vlcMissing.body": "KS JaiPlayer अपना वीडियो प्लेयर शुरू नहीं कर सका। KS JaiPlayer दोबारा इंस्टॉल करें, फिर उसे खोलें।",
+  "error.notFound": "फ़ाइल {name} नहीं मिली। नाम जांचें और दोबारा कोशिश करें।",
   "error.cannotOpen": "{name} को चलाया नहीं जा सका।",
   "error.playback": "किसी गड़बड़ी की वजह से प्लेबैक रुक गया।",
   "error.network": "सर्वर से जुड़ा नहीं जा सका। कनेक्शन जांचें और दोबारा कोशिश करें।",

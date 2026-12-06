@@ -81,4 +81,21 @@ class CheckForUpdatesTest {
             assertTrue(answer.right - answer.left >= 200.dp, "the answer has the width of the dialog, not a squeezed column")
         }
     }
+
+    // issue: JP-024
+    @Test
+    fun theHelpMenuCheckLeavesTheWholeAnswerInViewInASmallWindowInEnglishAndHindi() {
+        for ((language, answer) in listOf("en" to "Checked just now", "hi" to "अभी जांचा")) {
+            val updates = DevUpdateService("1.16.1-dev+abc")
+            val state = JaiPlayerState(FakeEngine(), UpdateTestHost, MemorySettingsStore(), listOf(language), emptyList(), updates, scope = CoroutineScope(Dispatchers.Unconfined))
+            runDesktopComposeUiTest(width = 600, height = 450) {
+                setContent { JaiPlayerApp(state) }
+                // What the Help menu's "Check for updates" does.
+                state.showSettings = true; state.showUpdatesInSettings = true; updates.checkNow()
+                waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
+                waitForIdle()
+                onNodeWithText(answer, substring = true).assertIsDisplayed()
+            }
+        }
+    }
 }
