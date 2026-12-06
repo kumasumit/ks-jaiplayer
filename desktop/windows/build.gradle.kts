@@ -83,10 +83,13 @@ compose.desktop {
 // Never for a production .msi.
 val allowDevUpgrade = tasks.register<Exec>("allowDevUpgradeInMsi") {
     description = "DEV .msi: a build of the same version replaces the older one, instead of error 1638."
-    onlyIf { dev && org.gradle.internal.os.OperatingSystem.current().isWindows }
+    // Plain values only (no script references), so the configuration cache can store the task.
+    val isDev = dev
+    val onWindows = org.gradle.internal.os.OperatingSystem.current().isWindows
+    onlyIf { isDev && onWindows }
     val script = rootProject.file("scripts/msi-dev-upgrade.ps1").absolutePath
-    val binaries = layout.buildDirectory.dir("compose/binaries")
+    val binaries = layout.buildDirectory.dir("compose/binaries").get().asFile.absolutePath
     commandLine("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-        "\$ErrorActionPreference='Stop'; Get-ChildItem -Recurse '${binaries.get().asFile}' -Filter *.msi | ForEach-Object { & '$script' -Msi \$_.FullName; & '$script' -Msi \$_.FullName -Check; if (\$LASTEXITCODE -ne 0) { exit 1 } }")
+        "\$ErrorActionPreference='Stop'; Get-ChildItem -Recurse '$binaries' -Filter *.msi | ForEach-Object { & '$script' -Msi \$_.FullName; & '$script' -Msi \$_.FullName -Check; if (\$LASTEXITCODE -ne 0) { exit 1 } }")
 }
 tasks.matching { it.name == "packageReleaseMsi" || it.name == "packageMsi" }.configureEach { finalizedBy(allowDevUpgrade) }

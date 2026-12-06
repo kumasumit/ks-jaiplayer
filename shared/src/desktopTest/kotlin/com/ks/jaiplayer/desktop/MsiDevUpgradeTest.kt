@@ -19,6 +19,6 @@ class MsiDevUpgradeTest {
         assertContains(script, "-Check")
         val gradle = File(root, "desktop/windows/build.gradle.kts").readText()
         assertContains(gradle, "scripts/msi-dev-upgrade.ps1")
-        assertContains(gradle, "onlyIf { dev && ")
+        assertContains(gradle, "onlyIf { isDev && ")
     }
 }
