@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -141,11 +142,17 @@ fun runDesktopApp(config: DesktopConfig) {
     if (config.initialFiles.isEmpty()) ExternalOpen.openLinks(config.initialLinks)
     application {
         val engine = remember { VlcPlayerEngine.create(config.vlcLocations, config.vlcArgs, config.hardwareDecoding, config.videoOutput) }
-        val windowState = rememberWindowState(size = DpSize(1120.dp, 720.dp))
+        val settings = remember { PrefsSettingsStore() }
+        // The window comes back where and how big it was, kept on a screen that exists now (JP-014).
+        val restored = remember { loadBounds(settings)?.let { clampToScreens(it, currentScreens()) } }
+        val windowState = rememberWindowState(
+            size = restored?.let { DpSize(it.width.dp, it.height.dp) } ?: DpSize(1120.dp, 720.dp),
+            position = restored?.let { androidx.compose.ui.window.WindowPosition(it.x.dp, it.y.dp) } ?: androidx.compose.ui.window.WindowPosition.PlatformDefault,
+            placement = if (restored?.maximized == true) WindowPlacement.Maximized else WindowPlacement.Floating,
+        )
         val windowRef = remember { arrayOfNulls<Frame>(1) }
         val menusNow = remember { arrayOf<List<TopMenu>>(emptyList()) }
         val fullScreenMemory = remember { FullScreenMemory() }
-        val settings = remember { PrefsSettingsStore() }
         // Built-in plugins plus the jars added to the plugins folder (only those switched on load).
         val pluginManager = remember { DesktopPlugins(settings, config.plugins) }
         val theme = remember { com.ks.jaiplayer.theme.ThemeModeSetting(settings) }
@@ -210,6 +217,19 @@ fun runDesktopApp(config: DesktopConfig) {
                     // Opened from outside (Finder, Explorer, a second launch): bring the window forward.
                     if (window.state == Frame.ICONIFIED) window.state = Frame.NORMAL
                     window.toFront()
+                }
+            }
+            // Never smaller than the layouts are made for; remember the frame (not in full screen).
+            LaunchedEffect(Unit) {
+                window.minimumSize = java.awt.Dimension(com.ks.jaiplayer.ui.MIN_WINDOW_WIDTH_DP, com.ks.jaiplayer.ui.MIN_WINDOW_HEIGHT_DP)
+                snapshotFlow { Triple(windowState.placement, windowState.size, windowState.position) }.collect { (placement, size, position) ->
+                    if (placement == WindowPlacement.Fullscreen || !size.isSpecified || !position.isSpecified) return@collect
+                    val maximized = placement == WindowPlacement.Maximized
+                    val old = loadBounds(settings)
+                    // While maximised keep the floating frame, so un-maximising and restarting find it.
+                    val b = if (maximized && old != null) old.copy(maximized = true)
+                    else WindowBounds(position.x.value.toInt(), position.y.value.toInt(), size.width.value.toInt(), size.height.value.toInt(), maximized)
+                    saveBounds(settings, b)
                 }
             }
             LaunchedEffect(app.fullScreen) {

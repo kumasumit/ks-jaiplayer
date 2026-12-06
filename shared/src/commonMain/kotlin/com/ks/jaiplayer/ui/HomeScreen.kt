@@ -60,17 +60,20 @@ fun HomeScreen(app: JaiPlayerState) {
     val openFocus = remember { FocusRequester() }
     if (form == FormFactor.Tv) LaunchedEffect(Unit) { runCatching { openFocus.requestFocus() } }
 
-    Box(
+    // Laid out by width class (compact under 600 dp, medium to 840 dp, expanded above), so a small window
+    // gives the content room instead of cropping it.
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier.fillMaxSize()
             .mediaDropTarget { files -> app.openAll(files) }
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(m.safe),
     ) {
+        val topGap = homeTopGap(widthClassOf(maxWidth.value))
         IconButton(onClick = { app.showSettings = true }, modifier = Modifier.align(Alignment.TopEnd).tvFocusRing()) {
             Icon(JaiIcons.Settings, stringResource(Res.string.common_settings), Modifier.size(m.icon))
         }
         Column(
-            Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxWidth().padding(top = 48.dp),
+            Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxWidth().padding(top = topGap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Wordmark(dev = app.host.isDev)
@@ -114,6 +117,9 @@ fun HomeScreen(app: JaiPlayerState) {
         }
     }
 }
+
+/** Space above the content: tighter in a compact window. */
+internal fun homeTopGap(width: WidthClass) = if (width == WidthClass.Compact) 24.dp else 48.dp
 
 @Composable
 private fun Wordmark(dev: Boolean) {

@@ -1,6 +1,6 @@
 # 2026-12-06
 
-* **Update**: [Issues](issues.md): JP-014 (window size after full screen) and JP-015 (F11 after closing a menu), Windows.
+* **Update**: [Issues](issues.md): JP-014 (window size after full screen) and JP-015 (F11 after closing a menu), Windows; the window now has a minimum size, remembers its frame (clamped to the screens) and the home screen lays out by width class.
 
 # 2026-12-05
 

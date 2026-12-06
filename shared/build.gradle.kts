@@ -59,6 +59,9 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
                 // Skia's native library for this machine, so tests can draw video frames (VideoColourTest).
                 implementation(compose.desktop.currentOs)
+                // Lays the screens out at several sizes and checks nothing is cut off (LayoutSizesTest).
+                @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+                implementation(compose.uiTest)
             }
         }
         androidMain.get().dependsOn(jvmSharedMain)
