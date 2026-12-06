@@ -17,6 +17,10 @@ tags: [release, notes, windows]
 - The window cannot be made smaller than 600 x 450 (at the screen's scale), and the home screen scrolls, so nothing is cut off in a small window (JP-014).
 - F11 works right after a menu is closed with Escape (JP-015).
 - No more "Reentry into ignoringRedrawRequests" error when leaving full screen for the first time (JP-016).
+- A file that is missing or is not media gives a message ("Can't play …") at once, in English and Hindi, instead of a black player; the message goes away when you open another file, and such a file is not added to Recent files (JP-025, JP-027, JP-028). A missing file given on the command line gets the same message (JP-026).
+- Help, Check for updates shows its whole answer even in a small window, and the Check for updates button stays pressable on a phone and a TV (JP-022, JP-023, JP-024).
+- A DEV build installs over an earlier DEV build of the same version (JP-019).
+- The minimum window size is the same 600 x 450 at every Windows scale (JP-029).
 - The window remembers its size and place when you close the app and open it again, and comes back on a screen that is still there.
 
 ## Known
