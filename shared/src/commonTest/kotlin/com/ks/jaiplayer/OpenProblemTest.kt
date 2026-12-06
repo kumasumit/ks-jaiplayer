@@ -73,4 +73,16 @@ class OpenProblemTest {
         assertNull(app.openProblem)
         assertEquals(Screen.Player, app.screen)
     }
+
+    // issue: JP-025
+    @Test fun anEngineThatEndsWithNothingPlayedGivesTheMessageAtOnceNotAfterTheTimeout() = runBlocking {
+        val uri = "file:///docs/notes.txt"
+        val engine = FakeEngine()
+        val app = state(Host(setOf(uri)), engine).also { it.openTimeoutMs = 60_000 }
+        app.open(MediaRef(uri, "notes.txt"))
+        engine.state.value = engine.state.value.copy(status = PlaybackStatus.Ended, durationMs = 0, positionMs = 0)
+        repeat(40) { if (app.openProblem == null) delay(25) }
+        assertEquals(OpenProblem.CannotPlay, app.openProblem)
+        assertEquals(Screen.Home, app.screen)
+    }
 }

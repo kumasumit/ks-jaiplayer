@@ -32,6 +32,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import com.ks.utility.playbackengine.player.PlayerError
+import com.ks.utility.playbackengine.player.PlaybackState
+import com.ks.utility.playbackengine.player.PlaybackStatus
 import com.ks.jaiplayer.player.SongTags
 import com.ks.jaiplayer.player.isSong
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -194,9 +196,12 @@ class JaiPlayerState(
     private fun watchOpening(media: MediaRef) {
         openWatch?.cancel()
         openWatch = scope.launch {
+            fun PlaybackState.cannotPlay() = (error != null && error != PlayerError.EngineMissing) || status == PlaybackStatus.Error ||
+                (status == PlaybackStatus.Ended && durationMs <= 0 && positionMs <= 0)
+            // At once when the engine reports an error or ends with nothing played (libVLC does so quickly for a text file); the timeout is only the fallback.
             val failed = withTimeoutOrNull(openTimeoutMs) {
-                engine.state.first { it.error != null && it.error != PlayerError.EngineMissing || it.durationMs > 0 || it.positionMs > 0 }
-            }?.let { it.error != null && it.error != PlayerError.EngineMissing } ?: !media.isStream
+                engine.state.first { it.cannotPlay() || it.durationMs > 0 || it.positionMs > 0 }
+            }?.cannotPlay() ?: !media.isStream
             if (failed && playlist?.current?.uri == media.uri) {
                 closePlayer()
                 reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
