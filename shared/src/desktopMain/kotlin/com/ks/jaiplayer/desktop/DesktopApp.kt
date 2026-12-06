@@ -340,6 +340,7 @@ private fun appMenus(app: JaiPlayerState, config: DesktopConfig, quit: () -> Uni
         // Check for updates: the same action as in Settings (a DEV build answers that it looks for no production version).
         if (updates != null) add(MenuItemNode(stringResource(Res.string.common_app_update_check_button), onClick = {
             app.showSettings = true
+            app.showUpdatesInSettings = true
             updates.checkNow()
         }))
         add(MenuItemNode(stringResource(Res.string.menu_help_site), onClick = {

@@ -18,7 +18,6 @@ import com.ks.utility.playbackengine.player.MediaRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 private object UpdateTestHost : PlatformHost {
     override val formFactor = FormFactor.Desktop
@@ -32,6 +31,7 @@ private object UpdateTestHost : PlatformHost {
 @OptIn(ExperimentalTestApi::class)
 class CheckForUpdatesTest {
     // issue: JP-018
+    // issue: JP-020
     @Test
     fun aDevBuildHasTheCheckForUpdatesActionAndSaysItLooksForNoProductionVersion() {
         val updates = DevUpdateService("1.16.1-dev+abc")
@@ -41,8 +41,8 @@ class CheckForUpdatesTest {
             setContent { JaiPlayerApp(state) }
             onNodeWithText("Check for updates").performScrollTo().assertIsDisplayed().performClick()
             waitForIdle()
-            assertEquals(UpdateStatus.DevBuild, updates.status.value)
-            onNodeWithText("does not look for production versions", substring = true).performScrollTo().assertIsDisplayed()
+            waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
+            onNodeWithText("Checked just now", substring = true).performScrollTo().assertIsDisplayed()
         }
     }
 }

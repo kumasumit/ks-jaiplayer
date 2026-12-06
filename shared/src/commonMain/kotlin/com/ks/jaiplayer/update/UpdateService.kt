@@ -1,6 +1,8 @@
 package com.ks.jaiplayer.update
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 /**
  * Where the downloaded update went: handed to the system, or being installed by the Mac app
@@ -64,13 +66,23 @@ fun formatSize(bytes: Long): String {
  * The update service of a DEV build: the "Check for updates" action is there, but it never asks
  * GitHub, because a DEV build must not be offered production files. It says so instead.
  */
-class DevUpdateService(override val currentVersion: String) : UpdateService {
+class DevUpdateService(
+    override val currentVersion: String,
+    private val scope: kotlinx.coroutines.CoroutineScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default),
+) : UpdateService {
     override val isDevBuild = true
     private val _status = kotlinx.coroutines.flow.MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
     override val status: StateFlow<UpdateStatus> = _status
     override val autoCheck: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     override fun setAutoCheck(enabled: Boolean) {}
-    override fun checkNow() { _status.value = UpdateStatus.DevBuild }
+    // Every press gives a visible answer: "Checking…" for a moment, then the DEV sentence again.
+    override fun checkNow() {
+        _status.value = UpdateStatus.Checking
+        scope.launch {
+            delay(400)
+            _status.value = UpdateStatus.DevBuild
+        }
+    }
     override fun install() {}
 }

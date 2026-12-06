@@ -65,6 +65,8 @@ class JaiPlayerState(
     var fullScreen by mutableStateOf(false)
     var languageChoice by mutableStateOf(settings.languageChoice())
         private set
+    /** The Help menu's "Check for updates": Settings opens scrolled to "App updates" and marks it. */
+    var showUpdatesInSettings by mutableStateOf(false)
     var showSettings by mutableStateOf(false)
 
     val language: String get() = resolveLanguage(languageChoice, systemLanguages)

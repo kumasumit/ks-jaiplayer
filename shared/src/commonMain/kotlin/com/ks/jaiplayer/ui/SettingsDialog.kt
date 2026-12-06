@@ -1,10 +1,13 @@
 package com.ks.jaiplayer.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -51,6 +54,17 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsDialog(app: JaiPlayerState) {
+    val updatesInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    var highlightUpdates by remember { mutableStateOf(false) }
+    // Opened from the Help menu's "Check for updates": scroll to the section and mark it.
+    androidx.compose.runtime.LaunchedEffect(app.showUpdatesInSettings) {
+        if (app.showUpdatesInSettings) {
+            highlightUpdates = true
+            androidx.compose.runtime.withFrameNanos { }
+            updatesInView.bringIntoView()
+            app.showUpdatesInSettings = false
+        }
+    }
     AlertDialog(
         onDismissRequest = { app.showSettings = false },
         title = { Text(stringResource(Res.string.common_settings)) },
@@ -94,7 +108,11 @@ fun SettingsDialog(app: JaiPlayerState) {
                 }
                 app.updates?.let {
                     HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                    UpdateSection(it)
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .bringIntoViewRequester(updatesInView)
+                            .then(if (highlightUpdates) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), MaterialTheme.shapes.small).padding(8.dp) else Modifier),
+                    ) { UpdateSection(it) }
                 }
             }
         },
