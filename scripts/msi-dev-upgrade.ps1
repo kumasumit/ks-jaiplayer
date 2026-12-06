@@ -67,6 +67,7 @@ foreach ($r in $all) {
         "$(Literal $r.Code),$(Literal $r.Min),$(Literal $r.Max),$(Literal $r.Language),$($r.Attributes -bor 256),$(Literal $r.Remove),$(Literal $r.Action))")
 }
 Invoke $db 'Commit' 'InvokeMethod' $null | Out-Null
+# (The build runs -Check in a separate PowerShell: this process must exit to free the file.)
 # Let go of the database now: the -Check run in the same PowerShell would find the file still open.
 $db = $null; $view = $null; $rec = $null; $all = $null; $installer = $null
 [GC]::Collect(); [GC]::WaitForPendingFinalizers()

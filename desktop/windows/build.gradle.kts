@@ -80,7 +80,7 @@ compose.desktop {
 }
 
 // JP-019: DEV builds of one version install over each other (scripts/msi-dev-upgrade.ps1, as in KS StreamFlix SF-039).
-// Never for a production .msi.
+// Never for a production .msi. Each step runs in its own powershell.exe: the first must exit to free the .msi file.
 val allowDevUpgrade = tasks.register<Exec>("allowDevUpgradeInMsi") {
     description = "DEV .msi: a build of the same version replaces the older one, instead of error 1638."
     // Plain values only (no script references), so the configuration cache can store the task.
@@ -90,6 +90,6 @@ val allowDevUpgrade = tasks.register<Exec>("allowDevUpgradeInMsi") {
     val script = rootProject.file("scripts/msi-dev-upgrade.ps1").absolutePath
     val binaries = layout.buildDirectory.dir("compose/binaries").get().asFile.absolutePath
     commandLine("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-        "\$ErrorActionPreference='Stop'; Get-ChildItem -Recurse '$binaries' -Filter *.msi | ForEach-Object { & '$script' -Msi \$_.FullName; & '$script' -Msi \$_.FullName -Check; if (\$LASTEXITCODE -ne 0) { exit 1 } }")
+        "\$ErrorActionPreference='Stop'; Get-ChildItem -Recurse '$binaries' -Filter *.msi | ForEach-Object { & powershell -NoProfile -ExecutionPolicy Bypass -File '$script' -Msi \$_.FullName; if (\$LASTEXITCODE -ne 0) { exit 1 }; & powershell -NoProfile -ExecutionPolicy Bypass -File '$script' -Msi \$_.FullName -Check; if (\$LASTEXITCODE -ne 0) { exit 1 } }")
 }
 tasks.matching { it.name == "packageReleaseMsi" || it.name == "packageMsi" }.configureEach { finalizedBy(allowDevUpgrade) }
