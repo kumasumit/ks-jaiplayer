@@ -3,6 +3,7 @@ package com.ks.jaiplayer.desktop
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertFalse
 
 /**
  * JP-019: a DEV .msi over an older build of the same version stopped with error 1638. scripts/msi-dev-upgrade.ps1 sets
@@ -17,6 +18,14 @@ class MsiDevUpgradeTest {
         val script = File(root, "scripts/msi-dev-upgrade.ps1").readText()
         assertContains(script, "-bor 256")
         assertContains(script, "-Check")
+        // Two DEV builds of one version must not share jpackage's deterministic ProductCode (1638 otherwise).
+        assertContains(script, "[guid]::NewGuid()")
+        assertContains(script, "UPDATE ``Property`` SET ``Value``='${'$'}new' WHERE ``Property``='ProductCode'")
+        assertContains(script, "KsJpackageProductCode")
+        assertContains(script, "is still jpackage's deterministic one")
+        // The same version is covered inclusively (flag 256), and the fixed UpgradeCode is not touched.
+        assertContains(script, "-band 256")
+        assertFalse(script.contains("SET ``Value``='${'$'}new' WHERE ``Property``='UpgradeCode'"))
         val gradle = File(root, "desktop/windows/build.gradle.kts").readText()
         assertContains(gradle, "scripts/msi-dev-upgrade.ps1")
         assertContains(gradle, "onlyIf { isDev && ")

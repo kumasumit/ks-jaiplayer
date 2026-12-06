@@ -5,8 +5,13 @@
  installed"). This sets the "maximum version included" flag (256) on the upgrade-detection rows of a DEV .msi, so the
  newer build replaces the older one of the same version. Never run on a production .msi: there a same-version install
  stays refused.
- Usage:  msi-dev-upgrade.ps1 -Msi file.msi           sets the flag (running again changes nothing)
-         msi-dev-upgrade.ps1 -Msi file.msi -Check   exits 1 unless every detection row has the flag
+ The upgrade row alone is not enough: jpackage derives the ProductCode from the name and the version, so two DEV builds
+ of one version share it, and Windows Installer then sees "this product is installed" (1638, maintenance mode) before
+ the upgrade table is consulted. So a DEV .msi also gets a fresh random ProductCode and PackageCode per build; the
+ UpgradeCode stays fixed, so the older DEV install is found and RemoveExistingProducts replaces it.
+ Usage:  msi-dev-upgrade.ps1 -Msi file.msi           sets the flag and the new codes (running again changes nothing)
+         msi-dev-upgrade.ps1 -Msi file.msi -Check   exits 1 unless every detection row has the flag and the
+                                                    ProductCode differs from jpackage's deterministic one
 #>
 param([Parameter(Mandatory)][string]$Msi, [switch]$Check)
 $ErrorActionPreference = 'Stop'
@@ -14,6 +19,7 @@ $Msi = (Resolve-Path $Msi).Path
 $installer = New-Object -ComObject WindowsInstaller.Installer
 function Invoke($obj, $name, $kind, $args_) { $obj.GetType().InvokeMember($name, $kind, $null, $obj, $args_) }
 $db = Invoke $installer 'OpenDatabase' 'InvokeMethod' @($Msi, $(if ($Check) { 0 } else { 1 }))
+function Scalar($sql) { $r = @(Rows $sql 1); if ($r.Count -eq 0) { $null } else { $r[0][0] } }
 function Rows($sql, $columns) {
     $view = Invoke $db 'OpenView' 'InvokeMethod' @($sql)
     Invoke $view 'Execute' 'InvokeMethod' $null | Out-Null
@@ -32,7 +38,13 @@ if ($upgrading.Count -eq 0) { throw "The .msi has no upgrade row to change: $($r
 if ($Check) {
     $bad = @($upgrading | Where-Object { (([int]$_[3]) -band 256) -eq 0 })
     if ($bad) { $bad | ForEach-Object { Write-Error "Upgrade row without the same-version flag: $($_ -join '|')" }; exit 1 }
-    Write-Host "DEV upgrade: a build of the same version replaces the older one ($($upgrading.Count) row)"
+    $product = Scalar "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='ProductCode'"
+    $original = Scalar "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='KsJpackageProductCode'"
+    if (-not $original) { Write-Error "The ProductCode was never replaced (no KsJpackageProductCode): two DEV builds of one version would give 1638"; exit 1 }
+    if ($product -eq $original) { Write-Error "ProductCode $product is still jpackage's deterministic one"; exit 1 }
+    $pkg = Invoke (Invoke $db 'SummaryInformation' 'GetProperty' @([int]0)) 'Property' 'GetProperty' @([int]9)
+    if ($pkg -eq $product -or $pkg -notmatch '^\{[0-9A-F-]{36}\}$') { Write-Error "PackageCode is not fresh: $pkg"; exit 1 }
+    Write-Host "DEV upgrade: a build of the same version replaces the older one ($($upgrading.Count) row), fresh ProductCode $product"
     exit 0
 }
 # Attributes is part of the Upgrade table's primary key, so UPDATE and Modify are refused: each row is deleted by SQL
@@ -65,6 +77,17 @@ foreach ($r in $all) {
     Run "DELETE FROM ``Upgrade`` WHERE ``UpgradeCode``=$(Literal $r.Code) AND ``ActionProperty``=$(Literal $r.Action)"
     Run ("INSERT INTO ``Upgrade`` (``UpgradeCode``,``VersionMin``,``VersionMax``,``Language``,``Attributes``,``Remove``,``ActionProperty``) VALUES (" +
         "$(Literal $r.Code),$(Literal $r.Min),$(Literal $r.Max),$(Literal $r.Language),$($r.Attributes -bor 256),$(Literal $r.Remove),$(Literal $r.Action))")
+}
+# A fresh ProductCode and PackageCode per build (once: the original code is kept as proof and as the guard).
+if (-not (Scalar "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='KsJpackageProductCode'")) {
+    $old = Scalar "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='ProductCode'"
+    $new = '{' + [guid]::NewGuid().ToString().ToUpper() + '}'
+    Run "UPDATE ``Property`` SET ``Value``='$new' WHERE ``Property``='ProductCode'"
+    Run "INSERT INTO ``Property`` (``Property``,``Value``) VALUES ('KsJpackageProductCode','$old')"
+    $summary = Invoke $db 'SummaryInformation' 'GetProperty' @([int]20)
+    Invoke $summary 'Property' 'SetProperty' @([int]9, ('{' + [guid]::NewGuid().ToString().ToUpper() + '}'))
+    Invoke $summary 'Persist' 'InvokeMethod' $null | Out-Null
+    $summary = $null
 }
 Invoke $db 'Commit' 'InvokeMethod' $null | Out-Null
 # (The build runs -Check in a separate PowerShell: this process must exit to free the file.)
