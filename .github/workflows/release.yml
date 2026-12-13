@@ -23,6 +23,11 @@ on:
         required: false
         default: "all"
         type: string
+      production-commit:
+        description: "Production rehearsal: full commit SHA on dev or main (empty: DEV build)."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -45,6 +50,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       platform: ${{ inputs.platform || 'all' }}
+      production-commit: ${{ inputs.production-commit }}
       app-name: ks-jaiplayer
       display-name: KS JaiPlayer
       android-module: ":mobile:android"
