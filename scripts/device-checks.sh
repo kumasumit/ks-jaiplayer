@@ -30,11 +30,20 @@ check() { # check NAME command…
 mkdir -p "$out_root"
 serial_of() { adb devices -l | awk -v m="$1" '$0 ~ m {print $1; exit}'; }
 TV="${TV_SERIAL:-$(serial_of LUMIO_VISION)}"; PIXEL="${PIXEL_SERIAL:-$(serial_of Pixel)}"
+# "skip" leaves that device out (one device at a time, freed as soon as it is done).
+[ "$TV" = skip ] && TV=""; [ "$PIXEL" = skip ] && PIXEL=""
 
 if [ -n "${1:-}" ]; then
   for apk in "$1"/*android*.apk; do [ -n "$PIXEL" ] && check "install-pixel" adb -s "$PIXEL" install -r "$apk"; done
   for apk in "$1"/*google-tv*.apk; do [ -n "$TV" ] && check "install-tv" adb -s "$TV" install -r "$apk"; done
 fi
+
+# A fresh DEV install has not been given the media permissions, and the app asks for them only when a file is opened:
+# the crawl would stop on the system's question (2026-12-14, "LEFT_THE_APP" on open-file). Grant them to the DEV app only.
+for dev in "$TV" "$PIXEL"; do
+  [ -n "$dev" ] || continue
+  for perm in READ_MEDIA_AUDIO READ_MEDIA_VIDEO; do adb -s "$dev" shell pm grant com.ks.jaiplayer.dev "android.permission.$perm" 2>/dev/null || true; done
+done
 
 if [ -n "$TV" ]; then
   # A 1-minute colour-bar clip with sound, made here, pushed to aiDevTest only.
