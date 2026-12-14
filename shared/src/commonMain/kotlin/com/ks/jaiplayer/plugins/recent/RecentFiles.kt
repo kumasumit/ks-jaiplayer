@@ -1,6 +1,7 @@
 package com.ks.jaiplayer.plugins.recent
 
 import com.ks.jaiplayer.player.KnownSongs
+import com.ks.jaiplayer.player.PrivateLinks
 import com.ks.jaiplayer.player.isSong
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.settings.SettingsStore
@@ -9,16 +10,22 @@ import com.ks.jaiplayer.settings.SettingsStore
 class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_RECENT) {
 
     fun load(): List<MediaRef> {
-        store.getString(SONGS_KEY)?.lineSequence()?.filter { it.isNotEmpty() }?.forEach(KnownSongs::add)
+        store.getString(SONGS_KEY)?.lineSequence()?.filter { it.isNotEmpty() && !PrivateLinks.isPrivate(it) }?.forEach(KnownSongs::add)
         val count = store.getString(COUNT_KEY)?.toIntOrNull()?.coerceIn(0, max) ?: 0
-        return (0 until count).mapNotNull { i ->
+        val saved = (0 until count).mapNotNull { i ->
             val uri = store.getString("$PREFIX$i.uri") ?: return@mapNotNull null
             MediaRef(uri, store.getString("$PREFIX$i.title") ?: uri)
         }
+        // Private stream links are never kept (AST-034): ones saved by an earlier version are removed on the first load.
+        val kept = saved.filterNot { PrivateLinks.isPrivate(it.uri) }
+        val songs = store.getString(SONGS_KEY)
+        if (kept.size != saved.size || songs?.lineSequence()?.any(PrivateLinks::isPrivate) == true) save(kept)
+        return kept
     }
 
-    /** Puts [media] first; an entry for the same file moves rather than repeats. */
+    /** Puts [media] first; an entry for the same file moves rather than repeats. A private stream link is never added. */
     fun add(media: MediaRef): List<MediaRef> {
+        if (PrivateLinks.isPrivate(media.uri)) return load()
         // A song named by its tags no longer shows what it is: remember it before the name changes.
         val before = load()
         if (isSong(media)) KnownSongs.add(media.uri)
@@ -40,7 +47,7 @@ class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_R
             store.putString("$PREFIX$i.title", null)
         }
         store.putString(COUNT_KEY, list.size.toString())
-        store.putString(SONGS_KEY, list.filter { KnownSongs.contains(it.uri) }.joinToString("\n") { it.uri }.ifEmpty { null })
+        store.putString(SONGS_KEY, list.filter { KnownSongs.contains(it.uri) && !PrivateLinks.isPrivate(it.uri) }.joinToString("\n") { it.uri }.ifEmpty { null })
         return list
     }
 

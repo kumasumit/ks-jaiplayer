@@ -39,7 +39,7 @@ There is nothing to set up. Open the app and choose a file. The video player is 
 - **Controls:** play and pause, back and forward 10 seconds, volume, playback speed, subtitles, audio track, picture-in-picture, fill the screen, and full screen.
 - **Keyboard (computer):** Space plays or pauses, the arrow keys seek and change volume, F goes full screen (F11 on Windows), Ctrl+O (Command+O on macOS) opens a file.
 - **Remote (Google TV):** the arrow keys move, OK selects, Back goes back.
-- **Recent files** on the home screen lets you continue where you stopped.
+- **Recent files** on the home screen lets you continue where you stopped. A link with a password or a temporary access code in it (such as a signed link) plays but is not remembered.
 - Other apps can hand a video or link to JaiPlayer (Open with…).
 
 ## Settings

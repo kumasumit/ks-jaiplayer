@@ -35,6 +35,7 @@ import com.ks.utility.playbackengine.player.PlayerError
 import com.ks.utility.playbackengine.player.PlaybackState
 import com.ks.utility.playbackengine.player.PlaybackStatus
 import com.ks.jaiplayer.player.SongTags
+import com.ks.jaiplayer.player.PrivateLinks
 import com.ks.jaiplayer.player.isSong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -128,7 +129,8 @@ class JaiPlayerState(
         player = PlayerStateHolder(
             engine, scope, navigator, chapterMarks,
             progress = ProgressListener { uri, positionMs, durationMs ->
-                this.plugins.progress(uri, titles[uri] ?: uri, positionMs, durationMs)
+                // A private stream link's place is never kept (AST-034): it stays in memory only.
+                if (!PrivateLinks.isPrivate(uri)) this.plugins.progress(uri, titles[uri] ?: uri, positionMs, durationMs)
             },
             sound = SoundSettingsStore(settings),
         )
@@ -203,19 +205,39 @@ class JaiPlayerState(
         openWatch = scope.launch {
             fun PlaybackState.cannotPlay() = (error != null && error != PlayerError.EngineMissing) || status == PlaybackStatus.Error ||
                 (status == PlaybackStatus.Ended && durationMs <= 0 && positionMs <= 0)
-            // At once when the engine reports an error or ends with nothing played (libVLC does so quickly for a text file); the timeout is only the fallback.
-            val failed = withTimeoutOrNull(openTimeoutMs) {
-                engine.state.first { it.cannotPlay() || it.durationMs > 0 || it.positionMs > 0 }
-            }?.cannotPlay() ?: !media.isStream
-            if (failed && playlist?.current?.uri == media.uri) {
-                closePlayer()
-                reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
-            } else if (playlist?.current?.uri == media.uri) {
-                // Only a file that opened goes to Recent files (JP-028).
-                confirmedUri = media.uri
-                plugins.mediaOpened(media.copy(title = songTags[media.uri]?.title ?: media.title))
+            // A local file has opened once the engine knows its length or position (JP-028). A stream needs positive playback
+            // evidence (AST-035): playing, its position rising between two states of that stream; a length alone, or a slow
+            // start past the timeout, is not enough.
+            var lastPlaying: Long? = null
+            fun PlaybackState.played(): Boolean {
+                if (!media.isStream) return durationMs > 0 || positionMs > 0
+                if (this.media?.uri != media.uri || !isPlaying || buffering) return false
+                val before = lastPlaying
+                lastPlaying = positionMs
+                return before != null && positionMs > before
             }
+            // At once when the engine reports an error or ends with nothing played (libVLC does so quickly for a text file); the timeout is only the fallback.
+            val first = withTimeoutOrNull(openTimeoutMs) { engine.state.first { it.cannotPlay() || it.played() } }
+            val failed = first?.cannotPlay() ?: !media.isStream
+            if (failed) {
+                if (playlist?.current?.uri == media.uri) {
+                    closePlayer()
+                    reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
+                }
+                return@launch
+            }
+            // A slow stream stays open and may still start: it goes to Recent files only once it is seen to play, never on an error.
+            val played = first ?: engine.state.first { it.cannotPlay() || it.played() }
+            if (played.cannotPlay() || playlist?.current?.uri != media.uri) return@launch
+            // Only a file that opened goes to Recent files (JP-028).
+            confirmedUri = media.uri
+            announceOpened(media.copy(title = songTags[media.uri]?.title ?: media.title))
         }
+    }
+
+    /** Tells the plugins (Recent files) what opened; a private stream link is never told, so never kept (AST-034). */
+    private fun announceOpened(media: MediaRef) {
+        if (!PrivateLinks.isPrivate(media.uri)) plugins.mediaOpened(media)
     }
 
     /** Reads the tags of the songs in [list], the playing one first and with its cover. */
@@ -232,7 +254,7 @@ class JaiPlayerState(
                 songTags[media.uri] = tags
                 tags.title?.let { titles[media.uri] = it }
                 // The recent list keeps the song's name, not the file's.
-                if (isCurrent && tags.title != null && playlist === list && confirmedUri == media.uri) plugins.mediaOpened(media.copy(title = tags.title))
+                if (isCurrent && tags.title != null && playlist === list && confirmedUri == media.uri) announceOpened(media.copy(title = tags.title))
                 if (playlist === list) episodes.value = episodeListOf(list, songTags::get)
                 onTagsChanged()
             }

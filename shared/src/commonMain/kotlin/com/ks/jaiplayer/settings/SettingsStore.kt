@@ -16,4 +16,7 @@ class MemorySettingsStore : SettingsStore {
     override fun putString(key: String, value: String?) {
         if (value == null) values.remove(key) else values[key] = value
     }
+
+    /** Every key and value, `key=value`, for tests that check what was saved. */
+    fun dump(): List<String> = values.map { (k, v) -> "$k=$v" }
 }

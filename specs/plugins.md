@@ -24,6 +24,9 @@ Open a file or a series folder, play and pause, seek, volume and mute, full scre
   - `onMediaOpened(listener)`.
 - The core never knows which plugins exist: each entry point passes the list (`builtInPlugins()`). Two plugins with one id are refused.
 
+## Private stream links (AST-034)
+A stream link that carries temporary access information (a user name or password in it, any query or fragment such as a signed URL's `?token=`, or a path part that looks like a token) plays, but stays in memory only (owner, 2026-12-14: "Leave them out"): the core never reports it to `onMediaOpened` or `onProgress`, so no plugin saves it, and Recent files, Resume and Google TV's Continue watching never hold it; after a restart it is gone. Records an earlier version saved are removed on the first load, and old Continue watching rows with them are deleted. Rows are known by an opaque ID (`jp1-` and a SHA-256 prefix), never the address; logs carry counts only. Plain links and local files keep today's behaviour. Classifier: `player/PrivateLinks.kt`.
+
 ## Built-in plugins
 | Plugin | id | Adds |
 |---|---|---|

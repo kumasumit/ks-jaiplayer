@@ -37,6 +37,7 @@ object StateReport {
 
     /** The last part of [uri]'s path, decoded: `jp-clip.avi` for `file:///C:/Temp/jp-clip.avi`; no host, user, query or fragment. */
     fun mediaName(uri: String): String {
+        if (com.ks.jaiplayer.player.PrivateLinks.isPrivate(uri)) return com.ks.jaiplayer.player.PrivateLinks.safeName(uri) ?: "(private link)"
         val path = runCatching { java.net.URI(uri).let { it.rawPath ?: it.rawSchemeSpecificPart } }.getOrNull()
             ?: uri.substringBefore('#').substringBefore('?')
         val last = path.trimEnd('/').substringAfterLast('/').substringAfterLast('\\')

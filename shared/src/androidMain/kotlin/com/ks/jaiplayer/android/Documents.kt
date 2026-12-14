@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.naturalNameOrder
+import com.ks.jaiplayer.player.PrivateLinks
 
 /** Files through the Storage Access Framework: names, folders (series) and lasting access. */
 internal object Documents {
@@ -19,8 +20,13 @@ internal object Documents {
         runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
-    fun mediaRef(context: Context, uri: Uri, title: String? = null): MediaRef =
-        MediaRef(uri.toString(), title?.takeIf { it.isNotBlank() } ?: displayName(context, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: uri.toString())
+    fun mediaRef(context: Context, uri: Uri, title: String? = null): MediaRef {
+        val address = uri.toString()
+        title?.takeIf { it.isNotBlank() }?.let { return MediaRef(address, it) }
+        // A private stream link is named without its secrets (AST-034): never by a token or the whole address.
+        if (PrivateLinks.isPrivate(address)) return MediaRef(address, PrivateLinks.safeName(address) ?: "")
+        return MediaRef(address, displayName(context, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: address)
+    }
 
     private fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

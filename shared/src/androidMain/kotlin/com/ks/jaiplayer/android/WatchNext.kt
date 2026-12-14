@@ -10,6 +10,7 @@ import androidx.tvprovider.media.tv.PreviewChannelHelper
 import androidx.tvprovider.media.tv.TvContractCompat
 import androidx.tvprovider.media.tv.WatchNextProgram
 import com.ks.jaiplayer.plugins.resume.ResumeEntry
+import com.ks.jaiplayer.plugins.resume.WatchNextRows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,7 +23,8 @@ import java.io.File
  * with the files left unfinished ([ResumeEntry]). Each program opens the file in the app through
  * its VIEW intent, with the position, the length and a frame from where it was left.
  *
- * A program the viewer removed from the row is not put back until the file is watched again.
+ * A program the viewer removed from the row is not put back until the file is watched again. Rows are known by an opaque
+ * ID, never the file's address, and a private stream link never gets one (AST-034, [WatchNextRows]).
  * Work runs off the main thread; a newer list replaces one still being published.
  */
 class WatchNext(private val context: Context) {
@@ -32,28 +34,35 @@ class WatchNext(private val context: Context) {
     fun publish(entries: List<ResumeEntry>) {
         job?.cancel()
         job = scope.launch {
-            runCatching { sync(entries.take(MAX_PROGRAMS)) }
-                .onSuccess { android.util.Log.i(TAG, "Continue watching: ${entries.size.coerceAtMost(MAX_PROGRAMS)} files") }
-                .onFailure { android.util.Log.w(TAG, "Continue watching could not be updated", it) }
+            // Counts only, never an address or a title (AST-034).
+            runCatching { sync(entries) }
+                .onSuccess { android.util.Log.i(TAG, "Continue watching: $it files") }
+                .onFailure { android.util.Log.w(TAG, "Continue watching could not be updated: ${it.javaClass.simpleName}") }
         }
     }
 
+    /** Publishes the rows [WatchNextRows] plans; returns how many are wanted. */
     @SuppressLint("RestrictedApi")
-    private fun sync(entries: List<ResumeEntry>) {
+    private fun sync(entries: List<ResumeEntry>): Int {
         val helper = PreviewChannelHelper(context)
         val existing = existingPrograms()
-        val wanted = entries.map { it.uri }.toSet()
-        for ((uri, program) in existing) {
-            if (uri !in wanted) context.contentResolver.delete(TvContractCompat.buildWatchNextProgramUri(program.id), null, null)
+        val plan = WatchNextRows.plan(entries, existing.keys)
+        for (key in plan.delete) {
+            existing[key]?.let { context.contentResolver.delete(TvContractCompat.buildWatchNextProgramUri(it.id), null, null) }
         }
-        for (entry in entries) {
-            val old = existing[entry.uri]
+        for ((entry, key) in plan.publish) {
+            val old = key?.let(existing::get)
             // Removed by the viewer: only a newer viewing brings it back.
-            if (old != null && !old.isBrowsable && entry.updatedAtMs <= old.lastEngagementTimeUtcMillis) continue
+            if (old != null && !old.isBrowsable && entry.updatedAtMs <= old.lastEngagementTimeUtcMillis) {
+                // A row of an earlier version keeps its state but takes the opaque ID.
+                if (key != WatchNextRows.idOf(entry.uri)) helper.updateWatchNextProgram(WatchNextProgram.Builder(old).setInternalProviderId(WatchNextRows.idOf(entry.uri)).build(), old.id)
+                continue
+            }
             val program = program(entry, old)
             if (old == null) helper.publishWatchNextProgram(program) else helper.updateWatchNextProgram(program, old.id)
         }
-        Thumbnails.keepOnly(context, wanted)
+        Thumbnails.keepOnly(context, plan.publish.map { it.first.uri }.toSet())
+        return plan.publish.size
     }
 
     @SuppressLint("RestrictedApi")
@@ -80,7 +89,7 @@ class WatchNext(private val context: Context) {
             .setLastEngagementTimeUtcMillis(e.updatedAtMs)
             .setLastPlaybackPositionMillis(e.positionMs.toInt())
             .setDurationMillis(e.durationMs.toInt())
-            .setInternalProviderId(e.uri)
+            .setInternalProviderId(WatchNextRows.idOf(e.uri))
             .setIntent(open)
             .setBrowsable(true)
         Thumbnails.frame(context, e)?.let { builder.setPosterArtUri(it).setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_16_9) }
@@ -88,7 +97,6 @@ class WatchNext(private val context: Context) {
     }
 
     private companion object {
-        const val MAX_PROGRAMS = 10
         const val TAG = "JaiPlayer"
     }
 }

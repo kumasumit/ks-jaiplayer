@@ -1,5 +1,6 @@
 package com.ks.jaiplayer.plugins.resume
 
+import com.ks.jaiplayer.player.PrivateLinks
 import com.ks.jaiplayer.settings.SettingsStore
 
 /** Where a file was left: its position and length, when that was, and the title to show. */
@@ -19,18 +20,23 @@ class ResumePositions(private val store: SettingsStore, private val max: Int = M
 
     fun load(): List<ResumeEntry> {
         val count = store.getString(COUNT_KEY)?.toIntOrNull()?.coerceIn(0, max) ?: 0
-        return (0 until count).mapNotNull { i ->
+        val saved = (0 until count).mapNotNull { i ->
             val uri = store.getString("$PREFIX$i.uri") ?: return@mapNotNull null
             val fields = store.getString("$PREFIX$i.at")?.split(',')?.mapNotNull { it.toLongOrNull() }
             if (fields == null || fields.size != 3) return@mapNotNull null
             ResumeEntry(uri, store.getString("$PREFIX$i.title") ?: uri, fields[0], fields[1], fields[2])
         }
+        // Private stream links are never kept (AST-034): ones saved by an earlier version are removed on the first load.
+        val kept = saved.filterNot { PrivateLinks.isPrivate(it.uri) }
+        if (kept.size != saved.size) save(kept)
+        return kept
     }
 
     fun get(uri: String): ResumeEntry? = load().firstOrNull { it.uri == uri }
 
     /** Keeps where [uri] is now, or forgets it when there is nothing worth resuming. */
     fun record(uri: String, title: String, positionMs: Long, durationMs: Long, nowMs: Long): List<ResumeEntry> {
+        if (PrivateLinks.isPrivate(uri)) return load()
         val others = load().filterNot { it.uri == uri }
         val list = if (worthResuming(positionMs, durationMs)) {
             (listOf(ResumeEntry(uri, title, positionMs, durationMs, nowMs)) + others).take(max)
