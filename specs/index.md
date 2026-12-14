@@ -37,6 +37,7 @@ okf_version: "0.2"
 
 # Policies
 
+* [Dependency verification](dependency-verification.md) - Every library and plugin Gradle downloads, ks-utility's included builds too, must match the SHA-256 in gradle/verification-metadata.xml, or the build stops; how to update the file when a dependency changes.
 * [Constraints](constraints.md) - The platform constraints every change to KS JaiPlayer must keep.
 * [Dependencies](dependencies.md) - Third-party dependencies are kept to the minimum; the order of preference and what must be reported for each new one.
 
