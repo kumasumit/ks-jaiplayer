@@ -72,6 +72,15 @@ if [ -n "$PIXEL" ]; then
   pixel_language() { # pixel_language hindi|system: Settings, then the language row by its label, then Close (touch taps, guarded)
     ( export ADB_SERIAL="$PIXEL" LANG_CODE=en OUT="$out_root/pixel-lang" PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity ALLOW="JaiPlayer,DEV,KS"
       source "$CRAWL_LIB"; crawl_start
+      # The Language drop-down's list is the app's own pop-up window over its activity: allowed only while the focused
+      # app is the DEV app; anything else stops the run as before.
+      guard_focus() {
+        local w focus; w="$(A shell dumpsys window)"; focus="$(grep -m1 mCurrentFocus <<<"$w")"
+        case "$focus" in *"$PKG"*) return 0;; esac
+        case "$focus" in *"Pop-Up Window"*) grep -m1 mFocusedApp <<<"$w" | grep -q "$PKG/" && return 0;; esac
+        echo "STOP: the window in front is not $PKG or its pop-up, so nothing is tapped: $focus" >&2
+        printf 'LEFT_THE_APP\t%s\t-\t-\n' "tap-guard" >> "$OUT/findings.tsv"; exit 3
+      }
       A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
       tap "Settings" || tap "सेटिंग"
       # Language is a drop-down showing its value (JP-031): open it by that value, then pick.
