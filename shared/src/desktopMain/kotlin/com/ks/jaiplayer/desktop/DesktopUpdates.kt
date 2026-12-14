@@ -37,12 +37,16 @@ class DesktopInstaller(
         return try {
             when (val result = installer.install(file, signed.sums, signed.signature, trust)) {
                 Installer.Installation.Installing -> OpenedOn.MacInstalling
-                is Installer.Installation.Handed -> opened(result.how)
+                is Installer.Installation.Handed -> handedOn(result.how, result.why)
             }
         } catch (e: Installer.RefusedException) {
             throw UpdateRefused(e)
         }
     }
+
+    /** KU-038: when macOS quarantine remains, explain the hand-off before opening the disk image. */
+    internal fun handedOn(how: Installer.Opened, why: Installer.Why): OpenedOn =
+        if (why == Installer.Why.QUARANTINE_REMAINS) OpenedOn.MacQuarantined else opened(how)
 
     private fun opened(how: Installer.Opened) = when (how) {
         Installer.Opened.MAC -> OpenedOn.Mac
@@ -55,7 +59,6 @@ fun desktopUpdater(settings: SettingsStore, beforeQuit: () -> Unit): UpdateServi
     if (DesktopVariant.isDev) return DevUpdateService(desktopAppVersion())
     val platform = UpdatePlatform.current() ?: return null
     val installer = DesktopInstaller(beforeQuit)
-    removeInstalledUpdates(installer.downloadDir(), desktopAppVersion())
     return GitHubUpdater(GitHubUpdater.REPO, desktopAppVersion(), platform, settings, installer).also { it.start() }
 }
 

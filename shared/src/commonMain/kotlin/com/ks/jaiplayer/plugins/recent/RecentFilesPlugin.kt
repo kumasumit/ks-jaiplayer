@@ -21,8 +21,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -114,8 +116,15 @@ private fun RecentSection(
 @Composable
 private fun RecentRow(media: MediaRef, host: PlatformHost, open: (MediaRef) -> Unit, remove: (MediaRef) -> Unit) {
     val m = LocalMetrics.current
-    // A stream cannot be checked without the network, so it is never shown as missing.
-    val exists = remember(media) { media.isStream || host.exists(media) }
+    // Check local/content files off the UI thread so Home composes without blocking on Binder IPC or disk stat.
+    val initial = true to (if (media.isStream) media.streamHost else "")
+    val (exists, location) = produceState(initial, media, host) {
+        if (!media.isStream) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { host.exists(media) to host.location(media) }.getOrDefault(false to "")
+            }
+        }
+    }.value
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(10.dp),
@@ -130,7 +139,7 @@ private fun RecentRow(media: MediaRef, host: PlatformHost, open: (MediaRef) -> U
             Column(Modifier.weight(1f).alpha(if (exists) 1f else 0.5f)) {
                 Text(media.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
                 Text(
-                    if (exists) (if (media.isStream) media.streamHost else host.location(media)) else stringResource(Res.string.home_recent_missing),
+                    if (exists) location else stringResource(Res.string.home_recent_missing),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

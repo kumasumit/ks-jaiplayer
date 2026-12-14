@@ -27,6 +27,7 @@ object SingleInstance {
             serve()
             return true
         }
+        runCatching { channel.close() }
         // Another instance runs: send it the files (nothing to send still brings it forward).
         val sent = runCatching {
             val port = File(dir, "instance.port").readText().trim().toInt()

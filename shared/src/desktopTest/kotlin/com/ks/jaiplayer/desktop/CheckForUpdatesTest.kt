@@ -14,11 +14,17 @@ import com.ks.jaiplayer.ui.FormFactor
 import com.ks.jaiplayer.ui.JaiPlayerApp
 import com.ks.jaiplayer.ui.JaiPlayerState
 import com.ks.jaiplayer.ui.PlatformHost
+import com.ks.jaiplayer.ui.ProvideLanguage
+import com.ks.jaiplayer.ui.UpdateSection
 import com.ks.jaiplayer.update.DevUpdateService
+import com.ks.jaiplayer.update.OpenedOn
+import com.ks.jaiplayer.update.UpdateService
 import com.ks.jaiplayer.update.UpdateStatus
 import com.ks.utility.playbackengine.player.MediaRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -95,6 +101,29 @@ class CheckForUpdatesTest {
                 waitUntil(timeoutMillis = 3_000) { updates.status.value == UpdateStatus.DevBuild }
                 waitForIdle()
                 onNodeWithText(answer, substring = true).assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun quarantineRemainsShowsMacHandOffExplanationInEnglishAndHindi() {
+        val service = object : UpdateService {
+            override val currentVersion = "1.16.1"
+            override val isDevBuild = false
+            override val status: StateFlow<UpdateStatus> = MutableStateFlow(UpdateStatus.Opened(OpenedOn.MacQuarantined))
+            override val autoCheck: StateFlow<Boolean> = MutableStateFlow(true)
+            override fun setAutoCheck(enabled: Boolean) {}
+            override fun checkNow() {}
+            override fun install() {}
+        }
+        val cases = listOf(
+            "en" to "could not be installed in place",
+            "hi" to "अपने आप इंस्टॉल नहीं हो सका",
+        )
+        for ((lang, snippet) in cases) {
+            runDesktopComposeUiTest(width = 600, height = 450) {
+                setContent { ProvideLanguage(lang) { UpdateSection(service) } }
+                onNodeWithText(snippet, substring = true).assertIsDisplayed()
             }
         }
     }

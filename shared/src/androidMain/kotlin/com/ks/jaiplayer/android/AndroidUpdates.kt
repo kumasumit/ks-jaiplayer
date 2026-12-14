@@ -29,7 +29,9 @@ class AndroidInstaller(private val activity: Activity) : UpdateInstaller {
     }
 
     override fun openPermissionSettings() {
-        activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+        }
     }
 }
 

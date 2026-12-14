@@ -47,6 +47,7 @@ import com.ks.jaiplayer.resources.common_app_update_refused
 import com.ks.jaiplayer.resources.common_app_update_section
 import com.ks.jaiplayer.resources.common_app_update_unreadable
 import com.ks.jaiplayer.resources.update_dev_build
+import com.ks.jaiplayer.resources.update_quarantine_remains
 import com.ks.jaiplayer.resources.common_app_update_up_to_date
 import com.ks.jaiplayer.update.DevUpdateService
 import com.ks.jaiplayer.update.OpenedOn
@@ -135,6 +136,7 @@ private fun statusText(status: UpdateStatus): String? = when (status) {
         // The Mac app quits a few seconds after opening the disk image, so Finder can replace it.
         OpenedOn.Mac -> stringResource(Res.string.common_app_update_opened_mac_closes, stringResource(Res.string.app_name))
         OpenedOn.MacInstalling -> stringResource(Res.string.common_app_update_installing, stringResource(Res.string.app_name))
+        OpenedOn.MacQuarantined -> stringResource(Res.string.update_quarantine_remains, stringResource(Res.string.app_name))
         OpenedOn.Windows -> stringResource(Res.string.common_app_update_opened_windows)
         OpenedOn.Android -> stringResource(Res.string.common_app_update_opened_android)
     }

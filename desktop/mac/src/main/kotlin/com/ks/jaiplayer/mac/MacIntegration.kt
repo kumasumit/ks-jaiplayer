@@ -164,7 +164,7 @@ private class ObjC {
     private val mediaPlayer = NativeLibrary.getInstance("/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer")
     private val msgSend = runtime.getFunction("objc_msgSend")
 
-    private fun cls(name: String): Pointer = runtime.getFunction("objc_getClass").invokePointer(arrayOf(name))
+    private fun cls(name: String): Pointer? = runtime.getFunction("objc_getClass").invokePointer(arrayOf(name))
     private fun sel(name: String): Pointer = runtime.getFunction("sel_registerName").invokePointer(arrayOf(name))
     private fun send(target: Pointer?, selector: String, vararg args: Any?): Pointer? =
         target?.let { msgSend.invokePointer(arrayOf(it, sel(selector), *args)) }
@@ -201,9 +201,9 @@ private class ObjC {
     /** Routes the system's media commands (keys, Control Centre, AirPods) to [onAction]. */
     fun registerCommands(onAction: (PlayerAction) -> Unit) {
         val center = send(cls("MPRemoteCommandCenter"), "sharedCommandCenter") ?: return
-        val nsObject = cls("NSObject")
-        val targetClass = runtime.getFunction("objc_allocateClassPair").invokePointer(arrayOf(nsObject, "KSJaiPlayerRemoteTarget", 0L))
-            ?: cls("KSJaiPlayerRemoteTarget")
+        val nsObject = cls("NSObject") ?: return
+        val existing = cls("KSJaiPlayerRemoteTarget")
+        val targetClass = existing ?: runtime.getFunction("objc_allocateClassPair").invokePointer(arrayOf(nsObject, "KSJaiPlayerRemoteTarget", 0L)) ?: return
         val handlers = mapOf(
             "playCommand" to { _: Pointer? -> onAction(PlayerAction.TogglePlay) },
             "pauseCommand" to { _: Pointer? -> onAction(PlayerAction.TogglePlay) },
@@ -214,12 +214,14 @@ private class ObjC {
             "skipBackwardCommand" to { _: Pointer? -> onAction(PlayerAction.SeekBack) },
         )
         val selectors = handlers.keys.associateWith { "ks_$it:" }
-        for ((command, handler) in handlers) {
-            val imp = RemoteHandler { _, _, event -> runCatching { handler(event) }; HANDLER_SUCCESS }
-            keep += imp
-            runtime.getFunction("class_addMethod").invokeInt(arrayOf(targetClass, sel(selectors.getValue(command)), imp, "q@:@"))
+        if (existing == null) {
+            for ((command, handler) in handlers) {
+                val imp = RemoteHandler { _, _, event -> runCatching { handler(event) }; HANDLER_SUCCESS }
+                keep += imp
+                runtime.getFunction("class_addMethod").invokeInt(arrayOf(targetClass, sel(selectors.getValue(command)), imp, "q@:@"))
+            }
+            runtime.getFunction("objc_registerClassPair").invokeVoid(arrayOf(targetClass))
         }
-        runtime.getFunction("objc_registerClassPair").invokeVoid(arrayOf(targetClass))
         val target = send(send(targetClass, "alloc"), "init") ?: return
         keep += target
         for (command in handlers.keys) {

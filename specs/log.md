@@ -1,3 +1,7 @@
+# 2026-12-14
+
+* **Update**: [Issues](issues.md) and [Progress](progress.md): bumped `ks-utility` to `v0.28.0`; fixed JP-010 (compact phone landscape empty Home clipping) and JP-011 (Google TV Settings overscan safe-area margins); wired `AppUpdate.removeInstalledDownloads` (`KU-037`) in `GitHubUpdater.start()` off the main thread and `Why.QUARANTINE_REMAINS` (`KU-038`) with English and Hindi texts; moved `RecentRow` file existence checks, desktop window bounds flushes, and `reduceMotion` pre-warming off the UI thread.
+
 # 2026-12-06
 
 * **Update**: [Issues](issues.md): JP-027 (opening a file closes an earlier "Can't play" dialog) and JP-028 (only a file that played goes to Recent files).

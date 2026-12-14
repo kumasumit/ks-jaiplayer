@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
  * Where the downloaded update went: handed to the system, or being installed by the Mac app
  * itself, which then closes and opens again. Each has its own sentence.
  */
-enum class OpenedOn { Mac, MacInstalling, Windows, Android }
+enum class OpenedOn { Mac, MacInstalling, MacQuarantined, Windows, Android }
 
 /** What can go wrong, each with its own sentence (`common.appUpdate.*`). */
 enum class UpdateFailure { Check, Unreadable, Download, Damaged, Refused, Install, Open }

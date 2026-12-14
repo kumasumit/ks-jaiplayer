@@ -158,6 +158,11 @@ fun Modifier.tvFocusRing(shape: Shape = CircleShape): Modifier {
         .border(if (focused) 3.dp else 0.dp, if (focused) Color.White else Color.Transparent, shape)
 }
 
+/** Keeps TV overlays and dialogs inside the suite's 48 dp / 27 dp overscan margins (JP-011). */
+@Composable
+fun Modifier.tvSafeArea(): Modifier =
+    if (LocalFormFactor.current == FormFactor.Tv) padding(LocalMetrics.current.safe) else this
+
 /** On desktop, the sliders never take keyboard focus: the arrow keys always seek and change the volume. */
 @Composable
 fun Modifier.desktopNoFocus(): Modifier =

@@ -38,6 +38,7 @@ fun JaiPlayerApp(app: JaiPlayerState) {
                 app.openProblem?.let { problem ->
                     AlertDialog(
                         onDismissRequest = { app.openProblem = null },
+                        modifier = Modifier.tvSafeArea(),
                         text = {
                             Text(
                                 if (problem == OpenProblem.NotFound) stringResource(Res.string.error_not_found, app.openProblemName)

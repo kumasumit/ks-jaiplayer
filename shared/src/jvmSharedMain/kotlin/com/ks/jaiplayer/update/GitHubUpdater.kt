@@ -81,9 +81,14 @@ class GitHubUpdater(
     private data class Found(val version: String, val asset: ReleaseAsset, val release: Release?)
     private var job: Job? = null
 
-    /** Starts the automatic schedule. */
+    /** Deletes downloaded installers of this version and older from the update cache (KU-037). */
+    internal fun cleanUp(): Int =
+        runCatching { AppUpdate.removeInstalledDownloads(installer.downloadDir(), currentVersion) }.getOrDefault(0)
+
+    /** Starts the automatic schedule and removes already-installed installers off the main thread. */
     fun start() {
         scope.launch {
+            cleanUp()
             delay(AppUpdate.STARTUP_DELAY_MS)
             while (isActive) {
                 checkIfDue()

@@ -67,6 +67,7 @@ fun SettingsDialog(app: JaiPlayerState) {
     }
     AlertDialog(
         onDismissRequest = { app.showSettings = false },
+        modifier = Modifier.tvSafeArea(),
         title = { Text(stringResource(Res.string.common_settings)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {

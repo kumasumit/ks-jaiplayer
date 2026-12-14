@@ -5,7 +5,6 @@ import com.ks.utility.playbackengine.desktop.isWebLink
 import com.ks.utility.playbackengine.desktop.mediaRefOf
 import com.ks.utility.playbackengine.desktop.mediaRefOfLink
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +56,7 @@ import com.ks.utility.playbackengine.vlc.VlcLocation
 import com.ks.utility.playbackengine.vlc.VlcPlayerEngine
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.FileDialog
@@ -237,10 +237,13 @@ fun runDesktopApp(config: DesktopConfig) {
                     window.toFront()
                 }
             }
+            // Pre-warm reduceMotion off the UI thread so the first Player open never forks a process synchronously.
+            LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { host.reduceMotion } }
             // Never smaller than the layouts are made for; remember the frame (not in full screen).
             LaunchedEffect(Unit) {
                 val scale = { screenScale(window) }
                 window.minimumSize = minimumPixels(scale()).let { java.awt.Dimension(it.first, it.second) }
+                var lastSaved = restored
                 snapshotFlow { Triple(windowState.placement, windowState.size, windowState.position) }.collect { (placement, size, position) ->
                     if (placement == WindowPlacement.Fullscreen || !size.isSpecified || !position.isSpecified) return@collect
                     // The window system's own minimum is not scaled the same way at every Windows scale: keep 480x360 dp here.
@@ -251,11 +254,13 @@ fun runDesktopApp(config: DesktopConfig) {
                     }
                     if (placement == WindowPlacement.Floating) fullScreenMemory.noteNormal(FrameAccess(window))
                     val maximized = placement == WindowPlacement.Maximized
-                    val old = loadBounds(settings)
                     // While maximised keep the floating frame, so un-maximising and restarting find it.
-                    val b = if (maximized && old != null) old.copy(maximized = true)
+                    val b = if (maximized && lastSaved != null) lastSaved!!.copy(maximized = true)
                     else WindowBounds(position.x.value.toInt(), position.y.value.toInt(), size.width.value.toInt(), size.height.value.toInt(), maximized)
-                    saveBounds(settings, b)
+                    if (b != lastSaved) {
+                        lastSaved = b
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { saveBounds(settings, b) }
+                    }
                 }
             }
             LaunchedEffect(app.fullScreen) {
@@ -425,8 +430,8 @@ private const val MAC_TITLE_BAR_DP = 28
 private val windowIcon: androidx.compose.ui.graphics.painter.Painter? by lazy {
     runCatching {
         val stream = DesktopConfig::class.java.getResourceAsStream("/jaiplayer-icon.png") ?: return@runCatching null
-        val image = stream.use { javax.imageio.ImageIO.read(it) }
-        androidx.compose.ui.graphics.painter.BitmapPainter(image.toComposeImageBitmap())
+        val bitmap = stream.use { it.readBytes() }.decodeToImageBitmap()
+        androidx.compose.ui.graphics.painter.BitmapPainter(bitmap)
     }.getOrNull()
 }
 
