@@ -35,6 +35,8 @@
   "error.vlcMissing.body": "KS JaiPlayer could not start its built-in video player. Reinstall KS JaiPlayer, then open it again.",
   "error.notFound": "{name} can't be found. Check the name and try again.",
   "error.cannotOpen": "Can't play {name}.",
+  "error.folderEmpty": "No video or audio files in {name}.",
+  "error.folderUnreadable": "{name} can't be read. Pick it again or choose another folder.",
   "error.playback": "Playback stopped because of an error.",
   "error.network": "Can't reach the server. Check the connection and try again.",
   "error.unauthorized": "The server refused this link. Open it again from the app that sent it.",

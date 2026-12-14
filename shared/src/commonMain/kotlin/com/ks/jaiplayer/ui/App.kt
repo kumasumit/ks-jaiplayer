@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.common_close
 import com.ks.jaiplayer.resources.error_cannot_open
+import com.ks.jaiplayer.resources.error_folder_empty
+import com.ks.jaiplayer.resources.error_folder_unreadable
 import com.ks.jaiplayer.resources.error_not_found
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Modifier
@@ -41,8 +43,12 @@ fun JaiPlayerApp(app: JaiPlayerState) {
                         modifier = Modifier.tvSafeArea(),
                         text = {
                             Text(
-                                if (problem == OpenProblem.NotFound) stringResource(Res.string.error_not_found, app.openProblemName)
-                                else stringResource(Res.string.error_cannot_open, app.openProblemName),
+                                when (problem) {
+                                    OpenProblem.NotFound -> stringResource(Res.string.error_not_found, app.openProblemName)
+                                    OpenProblem.CannotPlay -> stringResource(Res.string.error_cannot_open, app.openProblemName)
+                                    OpenProblem.FolderEmpty -> stringResource(Res.string.error_folder_empty, app.openProblemName)
+                                    OpenProblem.FolderUnreadable -> stringResource(Res.string.error_folder_unreadable, app.openProblemName)
+                                },
                             )
                         },
                         confirmButton = { TextButton(onClick = { app.openProblem = null }) { Text(stringResource(Res.string.common_close)) } },

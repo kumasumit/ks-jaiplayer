@@ -10,6 +10,8 @@ import android.provider.OpenableColumns
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.player.naturalNameOrder
 import com.ks.jaiplayer.player.PrivateLinks
+import com.ks.jaiplayer.player.FolderEntry
+import com.ks.jaiplayer.player.FolderSource
 
 /** Files through the Storage Access Framework: names, folders (series) and lasting access. */
 internal object Documents {
@@ -34,33 +36,38 @@ internal object Documents {
         }
     }.getOrNull()
 
-    /** Every video and audio file in the chosen folder and its subfolders, in episode order. */
-    fun mediaInTree(context: Context, tree: Uri, maxDepth: Int = 4): List<MediaRef> {
-        val found = mutableListOf<Pair<String, MediaRef>>()
-        fun walk(documentId: String, path: String, depth: Int) {
-            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentId)
-            val columns = arrayOf(
-                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE,
-            )
-            context.contentResolver.query(children, columns, null, null, null)?.use { c ->
+    /**
+     * The picked document tree as a [FolderSource] (AST-037): each folder is one provider query, made on the caller's thread
+     * (the scanner's I/O thread); a folder the provider will not list throws, so it counts as unread, never as empty.
+     */
+    fun folderSource(context: Context, tree: Uri): FolderSource = FolderSource { documentId ->
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentId)
+        val columns = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        val cursor = context.contentResolver.query(children, columns, null, null, null)
+            ?: throw java.io.IOException("the provider did not list a folder")
+        cursor.use { c ->
+            buildList {
                 while (c.moveToNext()) {
-                    val id = c.getString(0)
+                    val id = c.getString(0) ?: continue
                     val name = c.getString(1) ?: continue
                     val mime = c.getString(2).orEmpty()
-                    if (name.startsWith(".")) continue
-                    if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
-                        if (depth < maxDepth) walk(id, "$path$name/", depth + 1)
-                    } else if (mediaMime.matches(mime)) {
-                        val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-                        found += "$path$name" to MediaRef(uri.toString(), name)
-                    }
+                    val isFolder = mime == DocumentsContract.Document.MIME_TYPE_DIR
+                    val uri = if (isFolder) "" else DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()
+                    add(FolderEntry(id, name, isFolder, !isFolder && mediaMime.matches(mime), uri))
                 }
             }
         }
-        runCatching { walk(DocumentsContract.getTreeDocumentId(tree), "", 0) }
-        return found.sortedWith(compareBy(naturalNameOrder) { it.first }).map { it.second }
+    }
+
+    /** The picked folder's name for messages: its display name, else the end of its document ID. */
+    fun folderName(context: Context, tree: Uri): String {
+        val root = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull().orEmpty()
+        return runCatching { displayName(context, DocumentsContract.buildDocumentUriUsingTree(tree, root)) }.getOrNull()
+            ?: root.substringAfterLast(':').substringAfterLast('/').ifBlank { root }
     }
 
     fun exists(context: Context, media: MediaRef): Boolean = runCatching {

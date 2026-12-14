@@ -36,6 +36,7 @@ import com.ks.utility.playbackengine.player.PlaybackState
 import com.ks.utility.playbackengine.player.PlaybackStatus
 import com.ks.jaiplayer.player.SongTags
 import com.ks.jaiplayer.player.PrivateLinks
+import com.ks.jaiplayer.player.FolderScan
 import com.ks.jaiplayer.player.isSong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -49,7 +50,8 @@ enum class Screen { Home, Player }
 
 /** The state of the whole app, the same on every platform. */
 /** A file that could not be opened (JP-025). */
-enum class OpenProblem { NotFound, CannotPlay }
+/** Why nothing opened. FolderEmpty and FolderUnreadable: a picked folder held no media, or could not be read (AST-037). */
+enum class OpenProblem { NotFound, CannotPlay, FolderEmpty, FolderUnreadable }
 
 class JaiPlayerState(
     val engine: PlayerEngine,
@@ -192,6 +194,21 @@ class JaiPlayerState(
         screen = Screen.Player
         confirmedUri = null
         watchOpening(media)
+    }
+
+    /**
+     * The result of searching the folder [name] the viewer picked (AST-037): its files are handed to [open]; an empty folder
+     * and one that could not be read each get their message instead of nothing happening. Where only some subfolders could
+     * be read, the files found play.
+     */
+    fun folderScanned(name: String, result: FolderScan, open: (List<MediaRef>) -> Unit) {
+        when (result) {
+            is FolderScan.Complete ->
+                if (result.items.isEmpty()) reportOpenProblem(OpenProblem.FolderEmpty, name) else open(result.items)
+            is FolderScan.Partial ->
+                if (result.items.isEmpty()) reportOpenProblem(OpenProblem.FolderUnreadable, name) else open(result.items)
+            FolderScan.Failed -> reportOpenProblem(OpenProblem.FolderUnreadable, name)
+        }
     }
 
     private fun reportOpenProblem(problem: OpenProblem, name: String) {

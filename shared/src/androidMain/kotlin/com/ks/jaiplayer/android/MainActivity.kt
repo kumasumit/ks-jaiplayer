@@ -24,6 +24,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import com.ks.jaiplayer.player.FolderScan
+import com.ks.jaiplayer.player.FolderScanner
+import android.provider.DocumentsContract
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -104,9 +109,16 @@ class MainActivity : ComponentActivity() {
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         tree ?: return@registerForActivityResult
         Documents.keepAccess(this, tree)
-        val items = Documents.mediaInTree(this, tree)
-        if (items.isNotEmpty()) onFolderPicked?.invoke(items)
+        // Searched on an I/O thread (AST-037): the screen stays usable, a new pick replaces this one, and an empty or
+        // unreadable folder gets its message.
+        val root = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull()
+        if (root == null) return@registerForActivityResult app.folderScanned(tree.lastPathSegment.orEmpty(), FolderScan.Failed) {}
+        val context = applicationContext
+        folderScanner.scan(Documents.folderSource(context, tree), root, name = { Documents.folderName(context, tree) }) { name, result ->
+            app.folderScanned(name, result) { items -> onFolderPicked?.invoke(items) }
+        }
     }
+    private val folderScanner by lazy { FolderScanner(lifecycleScope, Dispatchers.IO) }
     private var onPermission: ((Boolean) -> Unit)? = null
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         onPermission?.invoke(result.values.any { it })
