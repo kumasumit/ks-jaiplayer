@@ -1,5 +1,7 @@
 package com.ks.jaiplayer.player
 
+import com.ks.utility.playbackengine.player.MediaRef
+
 /**
  * Stream links that carry temporary access information (AST-034; owner, 2026-12-14: "Leave them out"). Such a link plays,
  * but is kept in memory only: never saved to Recent files, resume positions or Google TV's Continue watching, and never
@@ -28,6 +30,18 @@ object PrivateLinks {
         if ('@' in authority) return true
         val path = if (rest.startsWith("//")) afterSlashes.substringAfter('/', "") else rest
         return path.split('/', ';').any(::looksLikeToken)
+    }
+
+    /** The name to show for [media] in a message: its title, else its address, but never a private link's secrets. */
+    fun shownName(media: MediaRef): String = media.title.ifBlank {
+        if (isPrivate(media.uri)) safeName(media.uri).orEmpty() else media.uri
+    }
+
+    /** A link's [media] with a title that carries none of its secrets: unchanged unless the link is private. */
+    fun safeTitled(media: MediaRef): MediaRef {
+        if (!isPrivate(media.uri)) return media
+        val safe = safeName(media.uri).orEmpty()
+        return if (media.title.isBlank() || media.title == media.uri || looksLikeToken(media.title)) media.copy(title = safe) else media
     }
 
     /** Whether a path part looks like an access token (a JWT, or a long run of letters and digits). */

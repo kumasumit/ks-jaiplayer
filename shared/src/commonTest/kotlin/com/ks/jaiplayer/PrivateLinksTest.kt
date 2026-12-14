@@ -64,6 +64,12 @@ class PrivateLinksTest {
             assertFalse(marker in name, "the safe name of $link is $name")
         }
         assertEquals("film.mkv", PrivateLinks.safeName("https://cdn.example.com/v/film.mkv?token=$marker"))
+        // Messages and desktop links never show a private link's token as its name.
+        val tokenPath = "https://home.example/play/${marker}0123456789abcdefABCDEF"
+        assertEquals("home.example", PrivateLinks.shownName(MediaRef(tokenPath, "")))
+        assertEquals("home.example", PrivateLinks.safeTitled(MediaRef(tokenPath, "${marker}0123456789abcdefABCDEF")).title)
+        assertEquals("Film", PrivateLinks.safeTitled(MediaRef(privateLinks.first(), "Film")).title)
+        assertEquals(plainLinks.first(), PrivateLinks.shownName(MediaRef(plainLinks.first(), "")))
         assertEquals("home.example", PrivateLinks.safeName("https://home.example/s/abc.def.ghi0123456789/${marker}0123456789abcdefABCDEF"))
     }
 

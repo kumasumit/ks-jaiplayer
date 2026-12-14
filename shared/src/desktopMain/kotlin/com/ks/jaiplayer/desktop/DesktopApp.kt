@@ -4,6 +4,7 @@ import com.ks.utility.playbackengine.desktop.fileUri
 import com.ks.utility.playbackengine.desktop.isWebLink
 import com.ks.utility.playbackengine.desktop.mediaRefOf
 import com.ks.utility.playbackengine.desktop.mediaRefOfLink
+import com.ks.jaiplayer.player.PrivateLinks
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.foundation.layout.height
@@ -134,7 +135,8 @@ object ExternalOpen {
     /** Plays the http and https links among [links]; anything else is left alone. */
     fun openLinks(links: List<String>) {
         val web = links.filter(::isWebLink)
-        if (web.isNotEmpty()) requests.trySend { web.map(::mediaRefOfLink) }
+        // A private link is never named by its token (AST-034).
+        if (web.isNotEmpty()) requests.trySend { web.map { PrivateLinks.safeTitled(mediaRefOfLink(it)) } }
     }
 }
 

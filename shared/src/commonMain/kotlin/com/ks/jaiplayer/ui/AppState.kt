@@ -149,7 +149,7 @@ class JaiPlayerState(
         val first = items[start.coerceIn(items.indices)]
         // A missing file or an empty name opens nothing: a message, and the screen stays (JP-025).
         if (first.uri.isBlank() || (!first.isStream && !host.exists(first))) {
-            reportOpenProblem(OpenProblem.NotFound, first.title.ifBlank { first.uri })
+            reportOpenProblem(OpenProblem.NotFound, PrivateLinks.shownName(first))
             return
         }
         play(Playlist(items, start.coerceIn(items.indices)), resume = true)
@@ -239,7 +239,7 @@ class JaiPlayerState(
             if (failed) {
                 if (playlist?.current?.uri == media.uri) {
                     closePlayer()
-                    reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
+                    reportOpenProblem(OpenProblem.CannotPlay, PrivateLinks.shownName(media))
                 }
                 return@launch
             }
