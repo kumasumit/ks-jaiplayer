@@ -47,19 +47,23 @@ class DependencyVerificationTest {
     }
 
     // issue: JP-040
-    @Test fun pluginMarkersFromTheGradlePluginPortalAreTrustedByTheirOwnChecksum() {
-        // Maven Central and the Gradle Plugin Portal serve different bytes for these markers; a runner whose Central request
+    @Test fun pluginFilesFromTheGradlePluginPortalAreTrustedByTheirOwnChecksum() {
+        // Maven Central and the Gradle Plugin Portal serve different bytes for these files; a runner whose Central request
         // fails gets the Portal's copy, so both reviewed checksums are listed (and nothing else is trusted).
         for (marker in listOf(
             "org.jetbrains.compose.gradle.plugin-1.12.2.pom",
             "org.jetbrains.kotlin.jvm.gradle.plugin-2.4.21.pom",
             "org.jetbrains.kotlin.multiplatform.gradle.plugin-2.4.21.pom",
             "org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.21.pom",
+            "compose-gradle-plugin-1.12.2.module",
+            "hot-reload-gradle-plugin-1.2.0.jar",
+            "hot-reload-gradle-plugin-1.2.0.module",
         )) {
             val entry = Regex("""<artifact name="${Regex.escape(marker)}">(.*?)</artifact>""", RegexOption.DOT_MATCHES_ALL).find(metadata)
             assertTrue(entry != null, "$marker is listed")
             assertEquals(2, Regex("""[0-9a-f]{64}""").findAll(entry.groupValues[1]).count(), "$marker: Central's and the Portal's checksum")
         }
-        assertEquals(4, Regex("<also-trust ").findAll(metadata).count(), "only the reviewed markers have a second checksum")
+        assertEquals(7, Regex("<also-trust ").findAll(metadata).count(), "only the reviewed files have a second checksum")
+        assertTrue(File(root, "gradle/verification-portal-first.init.gradle.kts").isFile)
     }
 }

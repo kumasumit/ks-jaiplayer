@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Dependency verification](dependency-verification.md): plugin files from two repositories (seven reviewed `also-trust` values) and step 3, the Portal-first write (JP-040).
 * **Update**: [Dependency verification](dependency-verification.md), plugin markers from two repositories; [Issues](issues.md) JP-040.
 * **Update**: [Issues](issues.md) JP-039: Android folder opening searches on an I/O thread, keeps only the latest pick, and tells an empty or unreadable folder apart (AST-037).
 * **Update**: [Issues](issues.md) JP-038: history writes only what changed, saved to disk once per batch off the playback path, and at quit (AST-036).

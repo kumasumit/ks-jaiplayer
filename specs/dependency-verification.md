@@ -30,7 +30,11 @@ After a dependency, plugin, Gradle or ks-utility pin changes (the ks-utility bum
 # 2. The Linux and Windows builds of the per-system libraries, at the versions step 1 recorded
 ./gradlew --no-configuration-cache --refresh-dependencies --write-verification-metadata sha256 \
   --init-script gradle/verification-other-os.init.gradle.kts resolveOtherOsArtifacts
-# 3. The DEV variant, checked (not written): must pass
+# 3. The Plugin Portal's copies of plugin files it serves differently from Maven Central (see below)
+./gradlew --no-configuration-cache --continue --refresh-dependencies --write-verification-metadata sha256 \
+  --init-script gradle/verification-portal-first.init.gradle.kts -m help :shared:desktopTest :shared:check \
+  :mobile:android:assembleRelease :tv:google-tv:assembleRelease :desktop:mac:createReleaseDistributable :desktop:windows:compileKotlin
+# 4. The DEV variant, checked (not written): must pass
 ./gradlew -PksVariant=dev -PksDevVersion=0.0.0-dev+local :mobile:android:assembleRelease :desktop:mac:createReleaseDistributable
 ```
 
@@ -40,5 +44,5 @@ Then review the diff before committing: only the changed libraries' entries shou
 
 A ks-utility pin that brings new dependencies fails verification until this is done: the bump commit then also carries the updated file.
 
-## Plugin markers from two repositories
-Maven Central and the Gradle Plugin Portal serve different bytes for some plugin markers (`*.gradle.plugin-*.pom`; on 2026-12-14 the Kotlin JVM, Kotlin Multiplatform, Kotlin Compose compiler and Compose markers). A runner whose Central request fails, or a reused cache filled that way, gets the Portal's copy, so such a marker lists Central's checksum with the Portal's as `<also-trust>` (JP-040). This is the only use of `also-trust`: each value is one reviewed file (fetched from `https://plugins.gradle.org/m2/…`, its `<dependency>` checked to name the same plugin artifact and version), never a pattern or a key. When a plugin version changes, compare the new marker on both repositories and update the pair; `DependencyVerificationTest` counts them.
+## Plugin files from two repositories
+Maven Central and the Gradle Plugin Portal serve different bytes for some plugin files. On 2026-12-14 these were the Kotlin JVM, Kotlin Multiplatform, Kotlin Compose compiler and Compose markers (`*.gradle.plugin-*.pom`), Compose's `compose-gradle-plugin-1.12.2.module`, and the hot-reload plugin's `.jar` and `.module`. The settings ask Central first and the Portal after it, so a runner whose Central request fails gets the Portal's copy, and a restored Gradle cache can hold it too. The DEV rehearsal and CI stopped on this (JP-040). Each such file therefore lists Central's checksum with the Portal's as `<also-trust>`, written by step 3. This is the only use of `also-trust`, and each value is one reviewed file, never a pattern or a key: a marker's `<dependency>` names the same plugin artifact and version, the hot-reload jars hold the same 1,111 files with the same contents (only the zip entries' metadata differs), and the `.module` files differ only in the checksums and sizes of their listed files. After step 3, review each new `also-trust` the same way; `DependencyVerificationTest` lists them.
