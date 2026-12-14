@@ -9,14 +9,29 @@
  command line gives the "can't be found" state), JP-025 (a non-media file gives "can't play" within 12 s and the screen stays Home),
  JP-027 (a valid file opened by a second launch closes that message), JP-024 and the window minimum are covered by unit tests (SKIP here).
 #>
-param([Parameter(Mandatory)][string]$Msi, [string]$PreviousMsi, [string]$Media, [string]$Work = (Join-Path $env:TEMP 'jp-checks'))
+param([Parameter(Mandatory)][string]$Msi, [string]$PreviousMsi, [string]$Media, [string]$Work = (Join-Path $env:TEMP 'jp-checks'), [string]$RunId = 'manual', [string]$StatusFile = (Join-Path $Work 'status.txt'))
 $ErrorActionPreference = 'Stop'
 $failed = 0
-function Check($name, [scriptblock]$body) {
-    try { $ok = & $body; if ($ok -eq $true) { Write-Host "PASS  $name" } else { Write-Host "FAIL  $name  ($ok)"; $script:failed++ } }
-    catch { Write-Host "FAIL  $name  ($($_.Exception.Message))"; $script:failed++ }
+
+$lines = New-Object System.Collections.Generic.List[string]
+function Log($line) { Write-Host $line; $script:lines.Add([string]$line) }
+function Write-Status {
+    # The run-bound final status line (AST-008): all log lines first, then {"runId":"...","result":"PASS|FAIL"} as the LAST line. The whole file is
+    # written to <path>.tmp and moved into place as the last action, so a reader never sees a half-written file.
+    $result = if ($script:failed -gt 0) { 'FAIL' } else { 'PASS' }
+    $final = [ordered]@{ runId = $RunId; result = $result } | ConvertTo-Json -Compress
+    $all = @($script:lines) + $final
+    $tmp = "$StatusFile.tmp"
+    New-Item -ItemType Directory -Force (Split-Path -Parent $StatusFile) | Out-Null
+    [IO.File]::WriteAllLines($tmp, [string[]]$all, (New-Object Text.UTF8Encoding($true)))
+    Move-Item -LiteralPath $tmp -Destination $StatusFile -Force
 }
-function Skip($name, $why) { Write-Host "SKIP  $name  ($why)" }
+function Check($name, [scriptblock]$body) {
+    try { $ok = & $body; if ($ok -eq $true) { Log "PASS  $name" } else { Log "FAIL  $name  ($ok)"; $script:failed++ } }
+    catch { Log "FAIL  $name  ($($_.Exception.Message))"; $script:failed++ }
+}
+function Skip($name, $why) { Log "SKIP  $name  ($why)" }
+try {
 New-Item -ItemType Directory -Force $Work | Out-Null
 $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $Msi = (Resolve-Path $Msi).Path
@@ -38,13 +53,13 @@ Check 'JP-019 exactly one KS JaiPlayer DEV entry in Apps and features' { $n = @(
 
 $exe = @("$env:ProgramFiles", "${env:ProgramFiles(x86)}", "$env:LOCALAPPDATA\Programs", "$env:LOCALAPPDATA") |
     ForEach-Object { Get-ChildItem -Path $_ -Filter 'KS JaiPlayer DEV.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 } | Select-Object -First 1
-if (-not $exe) { Write-Host 'FAIL  find the installed KS JaiPlayer DEV.exe'; exit 1 }
+if (-not $exe) { throw 'find the installed KS JaiPlayer DEV.exe' }
 
 $state = Join-Path $Work 'state.json'
 function Launch([string[]]$arguments) {
     Remove-Item $state -ErrorAction SilentlyContinue
     $env:JAIPLAYER_STATE_FILE = $state
-    if ($script:elevated) { Write-Host 'NOTE  the script is elevated, so the app starts elevated too; run it from a normal window after the install step for a true user launch' }
+    if ($script:elevated) { Log 'NOTE  the script is elevated, so the app starts elevated too; run it from a normal window after the install step for a true user launch' }
     # Paths with spaces are quoted; no argument list at all when there is nothing to pass (PowerShell 5.1 refuses an empty one).
     $quoted = @($arguments | Where-Object { $_ } | ForEach-Object { '"' + $_ + '"' })
     if ($quoted.Count -gt 0) { Start-Process -FilePath $exe.FullName -ArgumentList $quoted | Out-Null }
@@ -88,5 +103,8 @@ StopApp
 Skip 'JP-024 Check for updates answer visible at 600x450' 'unit-tested in CheckForUpdatesTest; no UI driver on Windows yet'
 Skip 'minimum window 480x360 dp at every scale' 'unit-tested in FullScreenMemoryTest'
 Remove-Item Env:JAIPLAYER_STATE_FILE -ErrorAction SilentlyContinue
-Write-Host "jp-checks: $failed failed"
+Log "jp-checks: $failed failed"
+}
+catch { Log "FAIL  the checks stopped early ($($_.Exception.Message))"; $failed++ }
+finally { Write-Status }
 exit $(if ($failed -gt 0) { 1 } else { 0 })
