@@ -3,6 +3,7 @@ package com.ks.jaiplayer
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -22,7 +23,8 @@ class DependencyVerificationTest {
         for (blanket in listOf("trusted-artifacts", "trusted-key", "ignored-keys", "<trust ", "<pgp ", "<md5 ", "<sha1 ")) {
             assertFalse(metadata.contains(blanket), "no $blanket in the verification metadata")
         }
-        val artifacts = Regex("""<artifact name="[^"]+">\s*(<sha256 value="[0-9a-f]{64}"[^>]*/>\s*)+</artifact>""").findAll(metadata).count()
+        val sha256 = """<sha256 value="[0-9a-f]{64}"[^>/]*(/>|>\s*(<also-trust value="[0-9a-f]{64}"/>\s*)+</sha256>)"""
+        val artifacts = Regex("""<artifact name="[^"]+">\s*($sha256\s*)+</artifact>""").findAll(metadata).count()
         assertTrue(artifacts > 500, "every artifact has a SHA-256 ($artifacts)")
         assertTrue(Regex("<artifact ").findAll(metadata).count() == artifacts, "no artifact without its SHA-256")
         // The plugins and ks-utility's included builds are covered as well as the libraries.
@@ -42,5 +44,22 @@ class DependencyVerificationTest {
             assertContains(metadata, "$name-$version-linux.jar")
         }
         assertTrue(File(root, "gradle/verification-other-os.init.gradle.kts").isFile)
+    }
+
+    // issue: JP-040
+    @Test fun pluginMarkersFromTheGradlePluginPortalAreTrustedByTheirOwnChecksum() {
+        // Maven Central and the Gradle Plugin Portal serve different bytes for these markers; a runner whose Central request
+        // fails gets the Portal's copy, so both reviewed checksums are listed (and nothing else is trusted).
+        for (marker in listOf(
+            "org.jetbrains.compose.gradle.plugin-1.12.2.pom",
+            "org.jetbrains.kotlin.jvm.gradle.plugin-2.4.21.pom",
+            "org.jetbrains.kotlin.multiplatform.gradle.plugin-2.4.21.pom",
+            "org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.21.pom",
+        )) {
+            val entry = Regex("""<artifact name="${Regex.escape(marker)}">(.*?)</artifact>""", RegexOption.DOT_MATCHES_ALL).find(metadata)
+            assertTrue(entry != null, "$marker is listed")
+            assertEquals(2, Regex("""[0-9a-f]{64}""").findAll(entry.groupValues[1]).count(), "$marker: Central's and the Portal's checksum")
+        }
+        assertEquals(4, Regex("<also-trust ").findAll(metadata).count(), "only the reviewed markers have a second checksum")
     }
 }

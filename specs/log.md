@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Dependency verification](dependency-verification.md), plugin markers from two repositories; [Issues](issues.md) JP-040.
 * **Update**: [Issues](issues.md) JP-039: Android folder opening searches on an I/O thread, keeps only the latest pick, and tells an empty or unreadable folder apart (AST-037).
 * **Update**: [Issues](issues.md) JP-038: history writes only what changed, saved to disk once per batch off the playback path, and at quit (AST-036).
 * **Update**: [Plugins](plugins.md) (private stream links), [Issues](issues.md) JP-036 and JP-037, PRIVACY.md and both user guides: a stream goes to Recent files only once it is seen to play (AST-035); private stream links are kept in memory only, removed from saved state and TV rows, and rows use opaque IDs (AST-034; owner, 2026-12-14).
