@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 # One command reruns JaiPlayer's device checks on the Android devices (owner rule 2026-12-06: no hand tests; every check is code).
 #   scripts/device-checks.sh [apk-folder]      installs the DEV apk from the folder first, when given
-# Needs adb, the device-screen-crawl skill (~/.claude/skills/device-screen-crawl) and the DEV build. Each check prints PASS or FAIL;
+# Needs adb, the device-screen-crawl skill (../ks-suite-private, ~/.gemini/config, or ~/.claude) and the DEV build. Each check prints PASS or FAIL;
 # the exit code is 1 when any failed. Devices are found by model (override with TV_SERIAL, PIXEL_SERIAL). Test files go to aiDevTest only.
 # The Windows laptop runs scripts/windows/jp-checks.ps1; the Mac runs scripts/mac-checks.sh.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
+find_crawl_lib() {
+  local p
+  for p in \
+    "$root/../ks-suite-private/skills/device-screen-crawl/scripts/crawl-lib.sh" \
+    "$HOME/.gemini/config/skills/device-screen-crawl/scripts/crawl-lib.sh" \
+    "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"; do
+    if [ -f "$p" ]; then printf '%s\n' "$p"; return 0; fi
+  done
+  echo "crawl-lib.sh not found in ../ks-suite-private, ~/.gemini/config, or ~/.claude" >&2
+  return 1
+}
+CRAWL_LIB="$(find_crawl_lib)" || exit 1
+export CRAWL_LIB
 export ANDROID_HOME="${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' "$root/local.properties" 2>/dev/null)}"
 export PATH="$PATH:${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}/platform-tools"
 stamp="$(date +%Y%m%d-%H%M%S)"; out_root="${OUT_ROOT:-$root/build/device-checks/$stamp}"
@@ -49,7 +62,7 @@ if [ -n "$PIXEL" ]; then
   pixel_pass() { ( export ADB_SERIAL="$PIXEL" LANG_CODE="$1" OUT="$out_root/pixel-$1"; "$root/scripts/jaiplayer-crawl.sh" ); }
   pixel_language() { # pixel_language hindi|system: Settings, then the language row by its label, then Close (touch taps, guarded)
     ( export ADB_SERIAL="$PIXEL" LANG_CODE=en OUT="$out_root/pixel-lang" PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity ALLOW="JaiPlayer,DEV,KS"
-      source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"; crawl_start
+      source "$CRAWL_LIB"; crawl_start
       A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
       tap "Settings" || tap "सेटिंग"
       if [ "$1" = hindi ]; then tap "हिंदी"; else tap "Same as the system" || tap "सिस्टम की भाषा"; fi

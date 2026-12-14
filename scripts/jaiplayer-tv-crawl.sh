@@ -5,7 +5,12 @@ set -u
 export PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export LANG_EN=$root/shared/src/commonMain/lang/en.json LANG_HI=$root/shared/src/commonMain/lang/hi.json ALLOW="JaiPlayer,DEV,KS"
-source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"
+if [ -z "${CRAWL_LIB:-}" ]; then
+  for p in "$root/../ks-suite-private/skills/device-screen-crawl/scripts/crawl-lib.sh" "$HOME/.gemini/config/skills/device-screen-crawl/scripts/crawl-lib.sh" "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"; do
+    if [ -f "$p" ]; then CRAWL_LIB="$p"; break; fi
+  done
+fi
+source "${CRAWL_LIB:?crawl-lib.sh not found}"
 # k KEY...: D-pad keys (UP DOWN LEFT RIGHT CENTER BACK HOME), each only while the app (or a known picker) is in front.
 k() {
   local key code

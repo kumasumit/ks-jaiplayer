@@ -4,7 +4,12 @@ set -u
 export PKG=com.ks.jaiplayer.dev ACTIVITY=com.ks.jaiplayer.dev/com.ks.jaiplayer.android.MainActivity
 export LANG_EN=$(cd "$(dirname "$0")/.." && pwd)/shared/src/commonMain/lang/en.json LANG_HI=$(cd "$(dirname "$0")/.." && pwd)/shared/src/commonMain/lang/hi.json
 export ALLOW="JaiPlayer,DEV,KS"
-source "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"
+if [ -z "${CRAWL_LIB:-}" ]; then
+  for p in "$(cd "$(dirname "$0")/../.." && pwd)/ks-suite-private/skills/device-screen-crawl/scripts/crawl-lib.sh" "$HOME/.gemini/config/skills/device-screen-crawl/scripts/crawl-lib.sh" "$HOME/.claude/skills/device-screen-crawl/scripts/crawl-lib.sh"; do
+    if [ -f "$p" ]; then CRAWL_LIB="$p"; break; fi
+  done
+fi
+source "${CRAWL_LIB:?crawl-lib.sh not found}"
 t() { tap "$1" || tap "$2"; }
 # "Open file" and "Open series" open Android's own picker: that is the expected result, not leaving the app.
 shot_picker() { local n="$1"; sleep 1.2; A exec-out screencap -p > "$OUT/$n.png"; A shell uiautomator dump /sdcard/crawl.xml >/dev/null 2>&1; A pull -q /sdcard/crawl.xml "$OUT/$n.xml"
