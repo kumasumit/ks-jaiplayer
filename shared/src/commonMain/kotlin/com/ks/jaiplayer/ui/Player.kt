@@ -28,9 +28,12 @@ fun Player(app: JaiPlayerState) {
     val state by app.player.state.collectAsState()
     val host = app.host
     val brightness = host.brightness
+    // Phone: the player turns (the setting, the Rotate and Lock buttons, Back from full screen). A song keeps its cover.
+    val isSongNow = state.episodes?.current?.song != null
+    val turning = host.rememberRotation(video = !isSongNow)
     PlayerScreen(
         state = state,
-        onEvent = app::onPlayerEvent,
+        onEvent = { event -> if (turning?.handle(event) != true) app.onPlayerEvent(event) },
         config = PlayerConfig(
             formFactor = when (host.formFactor) {
                 FormFactor.Desktop -> PlayerFormFactor.Desktop
@@ -45,6 +48,7 @@ fun Player(app: JaiPlayerState) {
             inPictureInPicture = host.inPictureInPicture,
             reduceMotion = host.reduceMotion,
             titleBarInset = host.titleBarInsetDp.dp,
+            rotation = turning?.state?.takeIf { !isSongNow },
             brightness = brightness?.let {
                 object : ScreenBrightness {
                     override fun current() = it.current()

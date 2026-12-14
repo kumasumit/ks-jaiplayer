@@ -52,6 +52,18 @@ interface PlatformHost {
     /** The screen's brightness for the player (the phone's left-side swipe); null where it cannot be set. */
     val brightness: BrightnessControl? get() = null
 
+    /**
+     * The phone's player turns with the phone (Settings, Playback, Screen rotation): holds the
+     * orientation for as long as the player is shown and gives the state for ks-utility's player.
+     * [video] is false for a song, which has no picture to turn. Null where the player does not
+     * turn (desktop and TV). Called while the player is composed.
+     */
+    @Composable
+    fun rememberRotation(video: Boolean): PhoneRotation? = null
+
+    /** The choice for [rememberRotation] (Settings, Playback, Screen rotation); null where the player does not turn. */
+    val screenRotation: com.ks.jaiplayer.settings.ScreenRotationSetting? get() = null
+
     /** The plugins and their switches (desktop, where plugins can be added as jars); null elsewhere. */
     val plugins: PluginManager? get() = null
 
@@ -67,6 +79,14 @@ interface PlatformHost {
 
     /** Switches that only make sense on this platform, shown under "This device" in Settings. */
     val deviceSettings: List<DeviceSetting> get() = emptyList()
+}
+
+/** The phone player's rotation as the shared player uses it: the state, and the events it takes. */
+interface PhoneRotation {
+    val state: com.ks.utility.playbackui.rotation.PlayerRotation
+
+    /** True when [event] was a turn (Rotate, lock, Full screen, or Back from a sideways screen that was upright before): nothing more to do. */
+    fun handle(event: com.ks.utility.playbackui.PlayerEvent): Boolean
 }
 
 /** Sets the brightness of the app's window only, 0 to 1; [reset] gives it back to the system setting. */

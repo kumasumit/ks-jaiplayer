@@ -19,7 +19,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -32,7 +35,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.AwayRules
 import com.ks.jaiplayer.plugins.builtInPlugins
+import com.ks.jaiplayer.settings.ScreenRotationSetting
 import com.ks.jaiplayer.settings.SettingsStore
+import com.ks.jaiplayer.ui.PhoneRotation
+import com.ks.utility.playbackui.PlayerEvent
+import com.ks.utility.playbackui.rotation.rememberPlayerRotation
 import com.ks.jaiplayer.ui.DeviceSetting
 import com.ks.jaiplayer.resources.Res
 import com.ks.jaiplayer.resources.settings_match_frame_rate
@@ -68,14 +75,16 @@ class MainActivity : ComponentActivity() {
     /** Picture-in-picture now; Compose state, so the player's controls follow it. */
     private val inPip = androidx.compose.runtime.mutableStateOf(false)
 
-    /** The orientation the player wants (its picture's); not applied while in picture-in-picture. */
-    private var videoOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    /** The player's sideways screen hides the system bars; upright (the phone's turning player) they stay. Not read outside the player. */
+    private val playerFullScreen = androidx.compose.runtime.mutableStateOf(true)
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPip.value = isInPictureInPictureMode
-        // A landscape lock kept in the small window would turn the whole home screen sideways.
-        requestedOrientation = if (isInPictureInPictureMode) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else videoOrientation
+        // A landscape lock kept in the small window would turn the whole home screen sideways: the
+        // player's rotation (rememberPlayerRotation) leaves the orientation alone while it is paused there,
+        // so give it back to the system here and let the rotation ask again when the window is large.
+        if (isInPictureInPictureMode) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         if (isInPictureInPictureMode) {
             if (away.takeResumeInPictureInPicture()) engine.play()
             held.value = away.held
@@ -128,7 +137,7 @@ class MainActivity : ComponentActivity() {
             ) else null
         app = JaiPlayerState(
             engine = engine,
-            host = host(form),
+            host = host(form, settings),
             settings = settings,
             systemLanguages = LocaleList.getDefault().let { list -> (0 until list.size()).map { list[it].toLanguageTag() } },
             // Google TV: unfinished files appear on the home screen's Continue watching row.
@@ -173,24 +182,10 @@ class MainActivity : ComponentActivity() {
             }
             // Immersive full screen and screen kept on while a video plays.
             LaunchedEffect(Unit) {
-                snapshotFlow { app.screen == Screen.Player }.collect { inPlayer ->
-                    applyImmersive(inPlayer)
+                // The phone's player keeps the system bars while upright (the picture is on top of the details).
+                snapshotFlow { (app.screen == Screen.Player) to playerFullScreen.value }.collect { (inPlayer, sideways) ->
+                    applyImmersive(inPlayer, hideBars = sideways)
                     if (!inPlayer) app.host.brightness?.reset()
-                }
-            }
-            // Phone: a video plays in the orientation of its picture (either way round, by the
-            // sensor); the rest of the app follows the phone.
-            if (form == FormFactor.Phone) LaunchedEffect(Unit) {
-                combine(snapshotFlow { app.screen == Screen.Player }, engine.state.map { engine.videoSize() }) { inPlayer, size ->
-                    val (w, h) = size
-                    when {
-                        !inPlayer || w <= 0 || h <= 0 -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                        w >= h -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                        else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                    }
-                }.distinctUntilChanged().collect {
-                    videoOrientation = it
-                    if (!isInPictureInPictureMode) requestedOrientation = it
                 }
             }
             LaunchedEffect(Unit) { snapshotFlow { app.playlist }.collect { session.playlistChanged() } }
@@ -233,11 +228,11 @@ class MainActivity : ComponentActivity() {
         app.open(Documents.mediaRef(this, uri, intent.getStringExtra(Intent.EXTRA_TITLE)))
     }
 
-    private fun applyImmersive(on: Boolean) {
+    private fun applyImmersive(on: Boolean, hideBars: Boolean = true) {
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         WindowCompat.setDecorFitsSystemWindows(window, !on)
         if (on) {
-            controller.hide(WindowInsetsCompat.Type.systemBars())
+            if (hideBars) controller.hide(WindowInsetsCompat.Type.systemBars()) else controller.show(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
@@ -380,7 +375,7 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) engine.release()
     }
 
-    private fun host(form: FormFactor) = object : PlatformHost {
+    private fun host(form: FormFactor, settings: SettingsStore) = object : PlatformHost {
         override val formFactor = form
 
         override val isDev: Boolean = packageName.endsWith(".dev")
@@ -390,6 +385,25 @@ class MainActivity : ComponentActivity() {
         // "Remove animations" in Android's accessibility settings sets the animator scale to 0.
         override val reduceMotion: Boolean
             get() = android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+        // Phone: ks-utility's rotation holds the orientation (the setting, Rotate, lock, Back from full screen).
+        override val screenRotation: ScreenRotationSetting? = if (form == FormFactor.Phone) ScreenRotationSetting(settings) else null
+
+        @Composable
+        override fun rememberRotation(video: Boolean): PhoneRotation? {
+            val setting = screenRotation ?: return null
+            val holder = rememberPlayerRotation(this@MainActivity, setting.chosen, video, paused = inPip.value)
+            // Sideways the picture fills the screen and the system bars go; upright they stay.
+            val sideways = holder.state.fullScreen
+            LaunchedEffect(sideways) { playerFullScreen.value = sideways }
+            DisposableEffect(Unit) { onDispose { playerFullScreen.value = true } }
+            return remember(holder) {
+                object : PhoneRotation {
+                    override val state get() = holder.state
+                    override fun handle(event: PlayerEvent) = holder.handle(event)
+                }
+            }
+        }
 
         override val brightness: BrightnessControl? = if (form != FormFactor.Phone) null else object : BrightnessControl {
             override fun current(): Float = window.attributes.screenBrightness.takeIf { it >= 0f }

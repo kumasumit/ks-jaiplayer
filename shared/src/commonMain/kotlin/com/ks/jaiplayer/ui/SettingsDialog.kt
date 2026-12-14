@@ -33,7 +33,15 @@ import com.ks.jaiplayer.resources.common_theme_light
 import com.ks.jaiplayer.resources.common_theme_system
 import com.ks.jaiplayer.resources.common_theme_title
 import com.ks.jaiplayer.resources.settings_appearance
+import com.ks.jaiplayer.resources.settings_playback
+import com.ks.jaiplayer.resources.settings_rotation_follow
+import com.ks.jaiplayer.resources.settings_rotation_hint
+import com.ks.jaiplayer.resources.settings_rotation_landscape
+import com.ks.jaiplayer.resources.settings_rotation_title
+import com.ks.jaiplayer.resources.settings_rotation_upright
+import com.ks.jaiplayer.settings.ScreenRotationSetting
 import com.ks.jaiplayer.settings.ThemeSetting
+import com.ks.utility.playbackui.rotation.ScreenRotation
 import com.ks.jaiplayer.settings.LanguageChoice
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
@@ -94,6 +102,10 @@ fun SettingsDialog(app: JaiPlayerState) {
                 }
                 HorizontalDivider(Modifier.padding(vertical = 16.dp))
                 AppearanceSection(app.host.theme)
+                app.host.screenRotation?.let { setting ->
+                    HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                    PlaybackSection(setting)
+                }
                 app.host.deviceSettings.takeIf { it.isNotEmpty() }?.let { settings ->
                     HorizontalDivider(Modifier.padding(vertical = 16.dp))
                     Text(
@@ -154,6 +166,45 @@ private fun AppearanceSection(theme: ThemeSetting) {
             Text(stringResource(label), Modifier.padding(start = 12.dp))
         }
     }
+}
+
+/** Settings, Playback, Screen rotation (phone only): three choices, remembered per OS user, with the hint about the system's auto-rotate. */
+@Composable
+private fun PlaybackSection(setting: ScreenRotationSetting) {
+    var chosen by remember(setting) { mutableStateOf(setting.chosen) }
+    Text(
+        stringResource(Res.string.settings_playback),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
+    Text(
+        stringResource(Res.string.settings_rotation_title),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+    ScreenRotationSetting.choices.forEach { choice ->
+        val label = when (choice) {
+            ScreenRotation.FollowPhone -> Res.string.settings_rotation_follow
+            ScreenRotation.LandscapeForVideo -> Res.string.settings_rotation_landscape
+            ScreenRotation.KeepUpright -> Res.string.settings_rotation_upright
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .selectable(chosen == choice, role = Role.RadioButton) { chosen = choice; setting.chosen = choice }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = chosen == choice, onClick = null)
+            Text(stringResource(label), Modifier.padding(start = 12.dp))
+        }
+    }
+    Text(
+        stringResource(Res.string.settings_rotation_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }
 
 @Composable

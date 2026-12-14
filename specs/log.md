@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Per-platform optimization plan](plan-per-platform.md): the phone player now turns with the phone (owner, 2026-12-14; ks-utility playback-ui `PlayerConfig.rotation`, pinned at `29c39fa`): upright, the picture stands on top in 16:9 with the title below it, with Rotate and Full screen buttons; sideways it fills the screen with a lock button and Exit full screen. Settings, Playback, Screen rotation: follow the phone (default), landscape for video, keep upright, in English and Hindi. This replaces the earlier rule that a video played in its picture's orientation. A song keeps its full-screen cover.
 * **Update**: [Issues](issues.md) and [Progress](progress.md): bumped `ks-utility` to `v0.28.0`; fixed JP-010 (compact phone landscape empty Home clipping) and JP-011 (Google TV Settings overscan safe-area margins); wired `AppUpdate.removeInstalledDownloads` (`KU-037`) in `GitHubUpdater.start()` off the main thread and `Why.QUARANTINE_REMAINS` (`KU-038`) with English and Hindi texts; moved `RecentRow` file existence checks, desktop window bounds flushes, and `reduceMotion` pre-warming off the UI thread.
 
 # 2026-12-06
