@@ -5,6 +5,7 @@ import com.ks.jaiplayer.player.PrivateLinks
 import com.ks.jaiplayer.player.isSong
 import com.ks.utility.playbackengine.player.MediaRef
 import com.ks.jaiplayer.settings.SettingsStore
+import com.ks.jaiplayer.settings.writeChanges
 
 /** The recently played files, newest first, kept in the app's settings. */
 class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_RECENT) {
@@ -36,18 +37,21 @@ class RecentFiles(private val store: SettingsStore, private val max: Int = MAX_R
 
     fun clear(): List<MediaRef> = save(emptyList())
 
+    /** Writes only the values that changed, in one batch (AST-036). */
     private fun save(list: List<MediaRef>): List<MediaRef> {
         val old = store.getString(COUNT_KEY)?.toIntOrNull() ?: 0
+        val wanted = LinkedHashMap<String, String?>()
         list.forEachIndexed { i, m ->
-            store.putString("$PREFIX$i.uri", m.uri)
-            store.putString("$PREFIX$i.title", m.title)
+            wanted["$PREFIX$i.uri"] = m.uri
+            wanted["$PREFIX$i.title"] = m.title
         }
         for (i in list.size until old) {
-            store.putString("$PREFIX$i.uri", null)
-            store.putString("$PREFIX$i.title", null)
+            wanted["$PREFIX$i.uri"] = null
+            wanted["$PREFIX$i.title"] = null
         }
-        store.putString(COUNT_KEY, list.size.toString())
-        store.putString(SONGS_KEY, list.filter { KnownSongs.contains(it.uri) && !PrivateLinks.isPrivate(it.uri) }.joinToString("\n") { it.uri }.ifEmpty { null })
+        wanted[COUNT_KEY] = list.size.toString()
+        wanted[SONGS_KEY] = list.filter { KnownSongs.contains(it.uri) && !PrivateLinks.isPrivate(it.uri) }.joinToString("\n") { it.uri }.ifEmpty { null }
+        store.writeChanges(wanted)
         return list
     }
 

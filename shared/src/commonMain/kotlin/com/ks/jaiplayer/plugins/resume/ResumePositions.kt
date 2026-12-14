@@ -2,6 +2,7 @@ package com.ks.jaiplayer.plugins.resume
 
 import com.ks.jaiplayer.player.PrivateLinks
 import com.ks.jaiplayer.settings.SettingsStore
+import com.ks.jaiplayer.settings.writeChanges
 
 /** Where a file was left: its position and length, when that was, and the title to show. */
 data class ResumeEntry(
@@ -48,19 +49,22 @@ class ResumePositions(private val store: SettingsStore, private val max: Int = M
 
     fun remove(uri: String): List<ResumeEntry> = save(load().filterNot { it.uri == uri })
 
+    /** Writes only the values that changed, in one batch (AST-036): a playing file's update every ten seconds is one value. */
     private fun save(list: List<ResumeEntry>): List<ResumeEntry> {
         val old = store.getString(COUNT_KEY)?.toIntOrNull() ?: 0
+        val wanted = LinkedHashMap<String, String?>()
         list.forEachIndexed { i, e ->
-            store.putString("$PREFIX$i.uri", e.uri)
-            store.putString("$PREFIX$i.title", e.title)
-            store.putString("$PREFIX$i.at", "${e.positionMs},${e.durationMs},${e.updatedAtMs}")
+            wanted["$PREFIX$i.uri"] = e.uri
+            wanted["$PREFIX$i.title"] = e.title
+            wanted["$PREFIX$i.at"] = "${e.positionMs},${e.durationMs},${e.updatedAtMs}"
         }
         for (i in list.size until old) {
-            store.putString("$PREFIX$i.uri", null)
-            store.putString("$PREFIX$i.title", null)
-            store.putString("$PREFIX$i.at", null)
+            wanted["$PREFIX$i.uri"] = null
+            wanted["$PREFIX$i.title"] = null
+            wanted["$PREFIX$i.at"] = null
         }
-        store.putString(COUNT_KEY, list.size.toString())
+        wanted[COUNT_KEY] = list.size.toString()
+        store.writeChanges(wanted)
         return list
     }
 

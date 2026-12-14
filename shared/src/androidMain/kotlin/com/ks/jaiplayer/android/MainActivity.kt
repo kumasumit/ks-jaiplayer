@@ -504,10 +504,22 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Settings in SharedPreferences. */
+/** Settings in SharedPreferences; a [batch] is one edit, applied (written in the background) once (AST-036). */
 private class PrefsStore(private val prefs: SharedPreferences) : SettingsStore {
+    private var editor: SharedPreferences.Editor? = null
+
     override fun getString(key: String): String? = prefs.getString(key, null)
     override fun putString(key: String, value: String?) {
-        prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply()
+        val open = editor
+        val edit = open ?: prefs.edit()
+        if (value == null) edit.remove(key) else edit.putString(key, value)
+        if (open == null) edit.apply()
+    }
+
+    override fun batch(block: () -> Unit) {
+        if (editor != null) return block()
+        val edit = prefs.edit()
+        editor = edit
+        try { block() } finally { editor = null; edit.apply() }
     }
 }

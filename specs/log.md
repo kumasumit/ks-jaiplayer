@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Issues](issues.md) JP-038: history writes only what changed, saved to disk once per batch off the playback path, and at quit (AST-036).
 * **Update**: [Plugins](plugins.md) (private stream links), [Issues](issues.md) JP-036 and JP-037, PRIVACY.md and both user guides: a stream goes to Recent files only once it is seen to play (AST-035); private stream links are kept in memory only, removed from saved state and TV rows, and rows use opaque IDs (AST-034; owner, 2026-12-14).
 * **Update**: [Issues](issues.md) JP-034 and JP-035: one GitHub updater and schedule per process on Android and Google TV; automatic checks, manual checks and installs never overlap, and a failed automatic check counts as the day's check (AST-032, AST-033).
 * **Update**: [Dependency verification](dependency-verification.md): the metadata is written with `--refresh-dependencies`, so files a warm cache skips (an imported BOM's `.pom`) are recorded too; the first CI run stopped on one (JP-033).

@@ -44,12 +44,48 @@ fun shortLocation(file: File): String {
     return if (parent.startsWith(home)) "~" + parent.removePrefix(home) else parent
 }
 
-/** Settings in `java.util.prefs`: a plist in ~/Library/Preferences on macOS, the registry on Windows. */
-class PrefsSettingsStore(private val prefs: Preferences = Preferences.userRoot().node(DesktopVariant.prefsNode)) : SettingsStore {
+/**
+ * Settings in `java.util.prefs`: a plist in ~/Library/Preferences on macOS, the registry on Windows.
+ *
+ * Saving to disk (`flush`) happens off the caller's thread and once for many values (AST-036): a write asks for one flush on
+ * [later], a [batch] asks once after all its writes, and a flush already asked for covers what comes before it runs. Values
+ * are in memory at once, so reads see them; [flushNow] saves before the app quits.
+ */
+class PrefsSettingsStore(
+    private val prefs: Preferences = Preferences.userRoot().node(DesktopVariant.prefsNode),
+    private val flush: () -> Unit = { prefs.flush() },
+    private val later: (Runnable) -> Unit = FLUSHER::execute,
+) : SettingsStore {
+    private val asked = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val depth = ThreadLocal.withInitial { 0 }
+
     override fun getString(key: String): String? = prefs.get(key, null)
 
     override fun putString(key: String, value: String?) {
         if (value == null) prefs.remove(key) else prefs.put(key, value.take(Preferences.MAX_VALUE_LENGTH))
-        runCatching { prefs.flush() }
+        if (depth.get() == 0) askFlush()
+    }
+
+    override fun batch(block: () -> Unit) {
+        depth.set(depth.get() + 1)
+        try { block() } finally { depth.set(depth.get() - 1) }
+        if (depth.get() == 0) askFlush()
+    }
+
+    private fun askFlush() {
+        if (asked.compareAndSet(false, true)) later(Runnable { asked.set(false); runCatching { flush() } })
+    }
+
+    /** Saves everything now, on this thread (the app quits). */
+    fun flushNow() {
+        asked.set(false)
+        runCatching { flush() }
+    }
+
+    private companion object {
+        /** One background thread for every store's flushes; it never keeps the app alive. */
+        val FLUSHER: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "settings-flush").apply { isDaemon = true }
+        }
     }
 }

@@ -138,4 +138,5 @@ class PluginRegistry {
 internal class PrefixedSettings(private val store: SettingsStore, private val prefix: String) : SettingsStore {
     override fun getString(key: String) = store.getString(prefix + key)
     override fun putString(key: String, value: String?) = store.putString(prefix + key, value)
+    override fun batch(block: () -> Unit) = store.batch(block)
 }

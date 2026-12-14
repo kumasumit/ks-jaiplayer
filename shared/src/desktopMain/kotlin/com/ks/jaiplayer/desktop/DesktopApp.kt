@@ -174,7 +174,8 @@ fun runDesktopApp(config: DesktopConfig) {
         val updater = remember { desktopUpdater(settings) { engine.release() } }
         val app = remember { JaiPlayerState(engine, host, settings, config.systemLanguages, pluginManager.active(), updater) }
 
-        val quit = { app.onBackground(); config.integration?.stop(); engine.release(); exitApplication() }
+        // The last position is recorded, then saved to disk before the app goes (AST-036).
+        val quit = { app.onBackground(); settings.flushNow(); config.integration?.stop(); engine.release(); exitApplication() }
         Window(
             onCloseRequest = quit,
             state = windowState,

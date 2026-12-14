@@ -7,6 +7,19 @@ package com.ks.jaiplayer.settings
 interface SettingsStore {
     fun getString(key: String): String?
     fun putString(key: String, value: String?)
+
+    /**
+     * Runs [block], whose writes are saved together (AST-036): a store that saves to disk does so once, after it and off the
+     * caller's thread, not once per value. Reads inside [block] may not see its own writes yet on Android.
+     */
+    fun batch(block: () -> Unit) = block()
+}
+
+/** Writes the entries of [values] that differ from what is stored, all in one batch; nothing at all when none differs (AST-036). */
+fun SettingsStore.writeChanges(values: Map<String, String?>) {
+    val changed = values.filter { (key, value) -> getString(key) != value }
+    if (changed.isEmpty()) return
+    batch { changed.forEach { (key, value) -> putString(key, value) } }
 }
 
 /** A store in memory only, for tests and previews. */
