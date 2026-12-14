@@ -74,12 +74,15 @@ if [ -n "$PIXEL" ]; then
       source "$CRAWL_LIB"; crawl_start
       A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 2
       tap "Settings" || tap "सेटिंग"
-      if [ "$1" = hindi ]; then tap "हिंदी"; else tap "Same as the system" || tap "सिस्टम की भाषा"; fi
-      tap "Close" || tap "बंद करें" )
+      # Language is a drop-down showing its value (JP-031): open it by that value, then pick.
+      if [ "$1" = hindi ]; then tap "System language" && tap "हिंदी"; else tap "हिंदी" && tap "सिस्टम की भाषा"; fi
+      local picked=$?
+      tap "Close" || tap "बंद करें"
+      return $picked )
   }
   check "pixel-english-crawl" pixel_pass en
-  pixel_language hindi; check "pixel-hindi-crawl" pixel_pass hi
-  pixel_language system
+  check "pixel-language-hindi" pixel_language hindi; check "pixel-hindi-crawl" pixel_pass hi
+  check "pixel-language-system" pixel_language system
 else
   echo "SKIP  pixel (no Pixel connected)"
 fi
