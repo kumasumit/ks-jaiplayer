@@ -25,7 +25,7 @@ Through `PluginContext`: add a control to the player bar, a home-screen section,
 
 ## How the app handles it
 - **Folder**: macOS `~/Library/Application Support/KS JaiPlayer/plugins`, Windows `%APPDATA%\KS JaiPlayer\plugins`. Settings › Plugins › Open folder opens it.
-- **Off until turned on**: Settings lists every plugin, built-in or added, with a switch. Built-in plugins start on, added ones off, with a plain warning that an added plugin runs with all of the app's rights. Changes apply the next time the app starts.
+- **Off until turned on**: Settings lists every plugin, built-in or added, with an On/Off drop-down (the suite's [Settings choices](https://github.com/kumasumit/KS-Suite/blob/main/specs/conventions.md) rule). Built-in plugins start on, added ones off, with a plain warning that an added plugin runs with all of the app's rights. Changes apply the next time the app starts.
 - **Loading**: only plugins that are on and whose `JaiPlayer-Plugin-Api` equals the app's version are loaded, each jar in its own class loader. A jar without the manifest attributes, with a built-in id, or for another API version is listed with the reason and cannot be switched on. A plugin that fails to load is skipped and the app starts without it.
 - **No store, no downloads**: the user copies the file in by hand.
 

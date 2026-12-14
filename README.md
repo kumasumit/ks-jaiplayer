@@ -44,11 +44,11 @@ There is nothing to set up. Open the app and choose a file. The video player is 
 
 ## Settings
 
-Open **Settings** (the sliders button at the top right).
-- **Language:** same as the system, English or Hindi (हिंदी). It changes at once.
-- **Appearance → Theme:** system default, Light or Dark. It changes at once.
-- **Plugins:** switch on or off recent files, resume, subtitles and audio tracks, and picture-in-picture.
-- **This device (Google TV):** match the video's frame rate, and tunnelled playback.
+Open **Settings** (the sliders button at the top right). Every setting with a choice is a drop-down that shows its current value: click or tap it (on Google TV press OK), pick a value (Up and Down, then OK; Back closes without a change). Buttons, such as Check for updates, do things.
+- **General → Language:** System language (it says which language that is now), English or Hindi (हिंदी). It changes at once.
+- **Appearance → Theme:** System default (it says Light or Dark now), Light or Dark. It changes at once.
+- **Plugins:** set to On or Off recent files, resume, subtitles and audio tracks, and picture-in-picture.
+- **This device (Google TV):** On or Off for: match the video's frame rate, and tunnelled playback.
 
 ## Privacy
 

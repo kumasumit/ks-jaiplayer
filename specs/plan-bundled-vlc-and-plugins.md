@@ -34,7 +34,7 @@ The app is a small core plus `JaiPlugin`s ([Plugins](plugins.md)); today all plu
 **Proposal.**
 - **Desktop only.** A plugin is a `.jar` in the app's plugins folder (`~/Library/Application Support/KS JaiPlayer/plugins`, `%APPDATA%\KS JaiPlayer\plugins`), found with Java's `ServiceLoader` through `JaiPlugin`.
 - **Versioned API.** `JaiPlugin` gets an `apiVersion`; a plugin built for another major version is not loaded, and Settings says why.
-- **Visible and switchable.** Settings lists every plugin, built-in or added, with an on/off switch. Added plugins are off until the user turns them on. A plain warning says a plugin runs with the app's full rights.
+- **Visible and switchable.** Settings lists every plugin, built-in or added, with an On/Off drop-down. Added plugins are off until the user turns them on. A plain warning says a plugin runs with the app's full rights.
 - **No store, no downloads.** The user copies the file in by hand.
 - **Not on Android or Google TV.** Loading code from files breaks Google Play's rules, so the Android apps keep built-in plugins only.
 - **For plugin authors:** a small sample plugin and a page on writing one.

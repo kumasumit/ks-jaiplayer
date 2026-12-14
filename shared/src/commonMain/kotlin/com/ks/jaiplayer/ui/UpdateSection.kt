@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
@@ -80,14 +79,9 @@ fun UpdateSection(updates: UpdateService) {
         )
         Spacer(Modifier.height(8.dp))
         if (updates !is DevUpdateService) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.common_app_update_auto), Modifier.weight(1f))
-                Switch(checked = auto, onCheckedChange = updates::setAutoCheck)
-            }
-            Text(
-                stringResource(Res.string.common_app_update_auto_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            OnOffDropDown(
+                "update.auto", stringResource(Res.string.common_app_update_auto), auto, updates::setAutoCheck,
+                description = stringResource(Res.string.common_app_update_auto_hint),
             )
         }
         Spacer(Modifier.height(10.dp))
