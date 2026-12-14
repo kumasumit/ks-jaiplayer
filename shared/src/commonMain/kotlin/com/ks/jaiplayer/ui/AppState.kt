@@ -81,7 +81,8 @@ class JaiPlayerState(
     var openProblem by mutableStateOf<OpenProblem?>(null)
     var openProblemName by mutableStateOf("")
     /** The address of the item that has been seen to play: only then it is added to Recent files (JP-028). */
-    private var openedUri: String? = null
+    var confirmedUri by mutableStateOf<String?>(null)
+        private set
 
     /** How long a file may stay without a length, position or error before it counts as "can't be played" (a non-media file opens silently). */
     var openTimeoutMs = 8_000L
@@ -187,7 +188,7 @@ class JaiPlayerState(
         val saved = if (resume) plugins.savedPosition(media.uri) else null
         if (resume) player.open(media, saved?.first ?: 0, saved?.second ?: 0) else engine.open(media)
         screen = Screen.Player
-        openedUri = null
+        confirmedUri = null
         watchOpening(media)
     }
 
@@ -211,7 +212,7 @@ class JaiPlayerState(
                 reportOpenProblem(OpenProblem.CannotPlay, media.title.ifBlank { media.uri })
             } else if (playlist?.current?.uri == media.uri) {
                 // Only a file that opened goes to Recent files (JP-028).
-                openedUri = media.uri
+                confirmedUri = media.uri
                 plugins.mediaOpened(media.copy(title = songTags[media.uri]?.title ?: media.title))
             }
         }
@@ -231,7 +232,7 @@ class JaiPlayerState(
                 songTags[media.uri] = tags
                 tags.title?.let { titles[media.uri] = it }
                 // The recent list keeps the song's name, not the file's.
-                if (isCurrent && tags.title != null && playlist === list && openedUri == media.uri) plugins.mediaOpened(media.copy(title = tags.title))
+                if (isCurrent && tags.title != null && playlist === list && confirmedUri == media.uri) plugins.mediaOpened(media.copy(title = tags.title))
                 if (playlist === list) episodes.value = episodeListOf(list, songTags::get)
                 onTagsChanged()
             }

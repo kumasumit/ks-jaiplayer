@@ -56,6 +56,10 @@ import com.ks.utility.playbackengine.vlc.VlcLocation
 import com.ks.utility.playbackengine.vlc.VlcPlayerEngine
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -185,9 +189,15 @@ fun runDesktopApp(config: DesktopConfig) {
             // DEV test hook: what is on screen, to the file named by JAIPLAYER_STATE_FILE (StateReport).
             StateReport.target(DesktopVariant.isDev)?.let { file ->
                 LaunchedEffect(Unit) {
-                    snapshotFlow {
-                        StateReport.json(app.screen.name, app.openProblem?.name, app.openProblemName, app.playlist?.current?.title, app.showSettings, window.width, window.height)
-                    }.collect { StateReport.write(file, it) }
+                    val version = desktopAppVersion()
+                    // What plays (AST-031): the clip's name, playing, its position; a checker samples it twice.
+                    val playback = combine(engine.state, snapshotFlow { app.confirmedUri }) { s, confirmed -> StateReport.playback(s, confirmed) }
+                    combine(
+                        snapshotFlow { ReportedUi(app.screen.name, app.openProblem?.name, app.openProblemName, app.playlist?.current?.title, app.showSettings, window.width, window.height) },
+                        playback,
+                    ) { u, p -> StateReport.json(u.screen, u.openProblem, u.openProblemName, u.title, u.settingsOpen, u.widthPx, u.heightPx, playback = p, version = version) }
+                        .distinctUntilChanged()
+                        .collect { json -> withContext(Dispatchers.IO) { StateReport.write(file, json) } }
                 }
             }
             // Packaging only (desktop/AppCds.kt): show the home screen, then the player, then quit,
@@ -424,6 +434,11 @@ private fun systemReducesMotion(): Boolean = runCatching {
 }.getOrDefault(false)
 
 /** The height of the macOS title bar, kept free at the top when the content runs under it. */
+/** The screen's part of the DEV state report (StateReport). */
+private data class ReportedUi(
+    val screen: String, val openProblem: String?, val openProblemName: String, val title: String?, val settingsOpen: Boolean, val widthPx: Int, val heightPx: Int,
+)
+
 private const val MAC_TITLE_BAR_DP = 28
 
 /** KS JaiPlayer's icon from the app's resources, or null to keep the system's default. */

@@ -24,4 +24,12 @@ class StateReportTest {
         assertEquals(json, file.readText())
         file.delete()
     }
+
+    // issue: JP-032
+    @Test fun theReportNamesTheFileOnlyNeverItsFolderHostOrQuery() {
+        assertEquals("jp-clip.avi", StateReport.mediaName("file:///C:/Users/x/AppData/Local/Temp/jp-checks/jp-clip.avi"))
+        assertEquals("My film (2).mkv", StateReport.mediaName("file:///Users/x/Films/My%20film%20(2).mkv"))
+        assertEquals("master.m3u8", StateReport.mediaName("https://user:secret@example.com/v/master.m3u8?token=abc#t=1"))
+        assertEquals("a+b.mp4", StateReport.mediaName("http://host/a+b.mp4"))
+    }
 }
