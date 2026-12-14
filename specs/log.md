@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Dependency verification](dependency-verification.md): the metadata is written with `--refresh-dependencies`, so files a warm cache skips (an imported BOM's `.pom`) are recorded too; the first CI run stopped on one (JP-033).
 * **New**: [Dependency verification](dependency-verification.md) and [Issues](issues.md) JP-033: strict SHA-256 Gradle dependency verification for the whole build, ks-utility's included builds and the Linux and Windows builds of per-system libraries included (owner D44, D45).
 * **Update**: [Issues](issues.md) JP-032: the Windows checks prove coverage (own clip, playing evidence, previous and new build, blocked cases; AST-031).
 * **Update**: [Issues](issues.md) JP-031 and [Writing plugins](writing-plugins.md): every Settings choice (Language, Theme, Screen rotation, On/Off device settings, plugins, automatic update check) is a drop-down showing its current value, on every platform, by one shared component (`SettingDropDown`); the suite's "Settings choices" rule.

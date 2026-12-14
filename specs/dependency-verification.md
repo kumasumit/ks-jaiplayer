@@ -24,15 +24,17 @@ After a dependency, plugin, Gradle or ks-utility pin changes (the ks-utility bum
 
 ```bash
 # 1. Everything CI builds, on every platform it can build here (Android, Google TV, the Play bundles, macOS, the Windows code, tests)
-./gradlew --no-configuration-cache --continue --write-verification-metadata sha256 help \
+./gradlew --no-configuration-cache --continue --refresh-dependencies --write-verification-metadata sha256 help \
   :shared:desktopTest :shared:check :mobile:android:assembleRelease :tv:google-tv:assembleRelease \
   :mobile:android:bundlePlay :tv:google-tv:bundlePlay :desktop:mac:createReleaseDistributable :desktop:windows:compileKotlin
 # 2. The Linux and Windows builds of the per-system libraries, at the versions step 1 recorded
-./gradlew --no-configuration-cache --write-verification-metadata sha256 \
+./gradlew --no-configuration-cache --refresh-dependencies --write-verification-metadata sha256 \
   --init-script gradle/verification-other-os.init.gradle.kts resolveOtherOsArtifacts
 # 3. The DEV variant, checked (not written): must pass
 ./gradlew -PksVariant=dev -PksDevVersion=0.0.0-dev+local :mobile:android:assembleRelease :desktop:mac:createReleaseDistributable
 ```
+
+`--refresh-dependencies` matters: with a warm cache Gradle skips files it has already parsed (such as an imported BOM's `.pom`), never records them, and a fresh CI runner then stops on the missing entry (seen on the first CI run, 2026-12-14). Starting from an empty file (delete it first) also drops entries no longer used.
 
 Then review the diff before committing: only the changed libraries' entries should change, each new entry must come from the expected group and repository, and the file must still have no `trusted-artifacts`, `trusted-key` or `ignored-keys`. Gradle adds entries and keeps the old ones; entries no longer used may be removed by hand. Commit the file with the change that needed it, run `scripts/prepush.sh`, and let the next DEV build confirm Linux, macOS and Windows.
 
