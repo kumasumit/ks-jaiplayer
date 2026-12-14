@@ -46,7 +46,7 @@ object StateReport {
 
     fun json(
         screen: String, openProblem: String?, openProblemName: String, title: String?, settingsOpen: Boolean, widthPx: Int, heightPx: Int,
-        playback: Playback? = null, version: String? = null,
+        playback: Playback? = null, version: String? = null, language: String? = null,
     ): String =
         "{" +
             "\"screen\":" + quote(screen) +
@@ -56,6 +56,7 @@ object StateReport {
             ",\"settingsOpen\":" + settingsOpen +
             ",\"widthPx\":" + widthPx + ",\"heightPx\":" + heightPx +
             (version?.let { ",\"version\":" + quote(it) } ?: "") +
+            (language?.let { ",\"language\":" + quote(it) } ?: "") +
             (playback?.let {
                 ",\"media\":" + (it.media?.let(::quote) ?: "null") + ",\"playing\":" + it.playing +
                     ",\"positionMs\":" + it.positionMs + ",\"durationMs\":" + it.durationMs + ",\"confirmed\":" + it.confirmed

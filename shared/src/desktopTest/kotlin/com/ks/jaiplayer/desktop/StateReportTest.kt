@@ -3,6 +3,8 @@ package com.ks.jaiplayer.desktop
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 class StateReportTest {
@@ -31,5 +33,12 @@ class StateReportTest {
         assertEquals("My film (2).mkv", StateReport.mediaName("file:///Users/x/Films/My%20film%20(2).mkv"))
         assertEquals("master.m3u8", StateReport.mediaName("https://user:secret@example.com/v/master.m3u8?token=abc#t=1"))
         assertEquals("a+b.mp4", StateReport.mediaName("http://host/a+b.mp4"))
+    }
+
+    // issue: JP-031
+    @Test fun theReportNamesTheShownLanguageForTheWindowsLanguageCheck() {
+        val json = StateReport.json("Home", null, "", null, false, 800, 600, version = "1.16.3-dev+abc1234", language = "hi")
+        assertTrue(json.endsWith(",\"version\":\"1.16.3-dev+abc1234\",\"language\":\"hi\"}"), json)
+        assertFalse("language" in StateReport.json("Home", null, "", null, false, 800, 600), "older checks see the same report")
     }
 }

@@ -250,6 +250,35 @@ Case 'JP-027' "JP-027 a valid clip opened by a second launch closes the Can't pl
     return $true
 }
 StopApp
+
+# JP-031: the language choice is kept across a restart (the drop-down itself is unit-tested in SettingDropDownTest). The DEV
+# build's settings are in its own registry node, never the production one; the value there before is put back.
+$prefs = 'HKCU:\Software\JavaSoft\Prefs\com\ks\jaiplayer-dev'
+$savedLanguage = (Get-ItemProperty -Path $prefs -Name language -ErrorAction SilentlyContinue).language
+try {
+    if (-not (Test-Path $prefs)) { New-Item -Path $prefs | Out-Null }
+    Set-ItemProperty -Path $prefs -Name language -Value 'hi'
+    Launch @()
+    $s = Until 30 { param($s) $s.screen -eq 'Home' }
+    if ($s -and $null -eq $s.language) { Skip 'JP-031 language kept across a restart' 'this build reports no language' }
+    else {
+        Check 'JP-031 a saved Hindi choice is shown after a restart, and English after the choice changes to English' {
+            if (-not $s) { return 'no Home state in 30 s with Hindi chosen' }
+            if ($s.language -ne 'hi') { return "Hindi chosen, the app shows $($s.language)" }
+            StopApp
+            Set-ItemProperty -Path $prefs -Name language -Value 'en'
+            Launch @()
+            $e = Until 30 { param($s) $s.screen -eq 'Home' }
+            if (-not $e) { return 'no Home state in 30 s with English chosen' }
+            if ($e.language -ne 'en') { return "English chosen, the app shows $($e.language)" }
+            return $true
+        }
+    }
+} finally {
+    StopApp
+    if ($null -eq $savedLanguage) { Remove-ItemProperty -Path $prefs -Name language -ErrorAction SilentlyContinue }
+    else { Set-ItemProperty -Path $prefs -Name language -Value $savedLanguage }
+}
 Skip 'JP-024 Check for updates answer visible at 600x450' 'unit-tested in CheckForUpdatesTest; no UI driver on Windows yet'
 Skip 'minimum window 480x360 dp at every scale' 'unit-tested in FullScreenMemoryTest'
 Remove-Item Env:JAIPLAYER_STATE_FILE -ErrorAction SilentlyContinue

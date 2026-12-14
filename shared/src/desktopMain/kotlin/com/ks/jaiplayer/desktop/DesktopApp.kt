@@ -194,9 +194,9 @@ fun runDesktopApp(config: DesktopConfig) {
                     // What plays (AST-031): the clip's name, playing, its position; a checker samples it twice.
                     val playback = combine(engine.state, snapshotFlow { app.confirmedUri }) { s, confirmed -> StateReport.playback(s, confirmed) }
                     combine(
-                        snapshotFlow { ReportedUi(app.screen.name, app.openProblem?.name, app.openProblemName, app.playlist?.current?.title, app.showSettings, window.width, window.height) },
+                        snapshotFlow { ReportedUi(app.screen.name, app.openProblem?.name, app.openProblemName, app.playlist?.current?.title, app.showSettings, window.width, window.height, app.language) },
                         playback,
-                    ) { u, p -> StateReport.json(u.screen, u.openProblem, u.openProblemName, u.title, u.settingsOpen, u.widthPx, u.heightPx, playback = p, version = version) }
+                    ) { u, p -> StateReport.json(u.screen, u.openProblem, u.openProblemName, u.title, u.settingsOpen, u.widthPx, u.heightPx, playback = p, version = version, language = u.language) }
                         .distinctUntilChanged()
                         .collect { json -> withContext(Dispatchers.IO) { StateReport.write(file, json) } }
                 }
@@ -438,6 +438,7 @@ private fun systemReducesMotion(): Boolean = runCatching {
 /** The screen's part of the DEV state report (StateReport). */
 private data class ReportedUi(
     val screen: String, val openProblem: String?, val openProblemName: String, val title: String?, val settingsOpen: Boolean, val widthPx: Int, val heightPx: Int,
+    val language: String,
 )
 
 private const val MAC_TITLE_BAR_DP = 28
