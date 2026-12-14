@@ -130,7 +130,8 @@ class MainActivity : ComponentActivity() {
         // The Play build has no updater (the store updates it). A DEV build (ID ending .dev) never offers production
         // files, but has the "Check for updates" action, which says so.
         val isDev = packageName.endsWith(".dev")
-        updater = if (isPlayBuild(this) || isDev) null else androidUpdater(this, settings, updatePlatformOf(form))
+        // One updater per process, kept by the application (AST-032): a recreated activity gets the same one and schedule.
+        updater = AndroidUpdates.obtain(this, settings, updatePlatformOf(form), enabled = !isPlayBuild(this) && !isDev)
         val updates: com.ks.jaiplayer.update.UpdateService? = updater
             ?: if (isDev) com.ks.jaiplayer.update.DevUpdateService(
                 runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0.0.0",
@@ -372,6 +373,8 @@ class MainActivity : ComponentActivity() {
         session.release()
         pipActions.unregister()
         app.dispose()
+        // The installer no longer opens from this screen; an install in progress goes on and opens from the next one.
+        AndroidUpdates.detach(this)
         if (isFinishing) engine.release()
     }
 

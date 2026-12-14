@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Issues](issues.md) JP-034 and JP-035: one GitHub updater and schedule per process on Android and Google TV; automatic checks, manual checks and installs never overlap, and a failed automatic check counts as the day's check (AST-032, AST-033).
 * **Update**: [Dependency verification](dependency-verification.md): the metadata is written with `--refresh-dependencies`, so files a warm cache skips (an imported BOM's `.pom`) are recorded too; the first CI run stopped on one (JP-033).
 * **New**: [Dependency verification](dependency-verification.md) and [Issues](issues.md) JP-033: strict SHA-256 Gradle dependency verification for the whole build, ks-utility's included builds and the Linux and Windows builds of per-system libraries included (owner D44, D45).
 * **Update**: [Issues](issues.md) JP-032: the Windows checks prove coverage (own clip, playing evidence, previous and new build, blocked cases; AST-031).
