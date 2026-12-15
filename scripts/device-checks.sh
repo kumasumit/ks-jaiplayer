@@ -53,16 +53,25 @@ if [ -n "$TV" ]; then
   tv_pass() { # tv_pass LANG OUTDIR: one D-pad crawl pass (Home, Settings, Check for updates twice, Open file with the clip, the player)
     ( export ADB_SERIAL="$TV" LANG_CODE="$1" OUT="$out_root/tv-$1"; source "$root/scripts/jaiplayer-tv-crawl.sh"; crawl_start; crawl_pass; crawl_end )
   }
-  tv_language() { # tv_language english|hindi|system: Settings, Language, by D-pad (first row system, second English, third Hindi)
+  tv_language() { # tv_language hindi|system: Settings, then the Language drop-down (JP-031) by D-pad: OK opens it on the
+    # chosen value (list: system, English, Hindi), Up and Down move, OK picks and closes it, Back closes Settings.
     ( export ADB_SERIAL="$TV" LANG_CODE=en OUT="$out_root/tv-lang"; source "$root/scripts/jaiplayer-tv-crawl.sh"; mkdir -p "$OUT"; FAILS=0
+      # The drop-down's list is the app's own pop-up window: allowed only while the focused app is the DEV app.
+      guard_focus() {
+        local w focus; w="$(A shell dumpsys window)"; focus="$(grep -m1 mCurrentFocus <<<"$w")"
+        case "$focus" in *"$PKG"*) return 0;; esac
+        case "$focus" in *"Pop-Up Window"*) grep -m1 mFocusedApp <<<"$w" | grep -q "$PKG/" && return 0;; esac
+        echo "STOP: the window in front is not $PKG or its pop-up, so nothing is tapped: $focus" >&2; exit 3
+      }
       A shell am force-stop "$PKG"; A shell am start -n "$ACTIVITY" >/dev/null; sleep 3
-      k UP UP UP UP UP CENTER; sleep 1
-      case "$1" in system) ;; english) k DOWN;; hindi) k DOWN DOWN;; esac
-      k CENTER; sleep 1; k BACK )
+      k UP UP UP UP UP CENTER; sleep 1   # Settings, focus on the Language drop-down
+      k CENTER; sleep 1                  # the list opens on the chosen value
+      case "$1" in hindi) k DOWN DOWN;; system) k UP UP;; esac
+      k CENTER; sleep 1; shot "language-$1"; k BACK )
   }
   check "tv-english-crawl" tv_pass en
-  tv_language hindi; check "tv-hindi-crawl" tv_pass hi
-  tv_language system   # leave the device on its own language
+  check "tv-language-hindi" tv_language hindi; check "tv-hindi-crawl" tv_pass hi
+  check "tv-language-system" tv_language system   # leave the device on its own language
 else
   echo "SKIP  tv (no Lumio TV connected)"
 fi
