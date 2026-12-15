@@ -48,8 +48,8 @@ shot() { A exec-out screencap -p > "$OUT/$1.png"; }
 base=/sdcard/aiDevTest; series=$base/jp-series; empty=$base/jp-empty
 tmp="$OUT/media"; mkdir -p "$tmp"
 ffmpeg -loglevel error -y -f lavfi -i testsrc=duration=20:size=320x180:rate=24 -c:v libx264 -pix_fmt yuv420p "$tmp/clip.mp4" || { echo "FAIL  ffmpeg"; exit 1; }
-A shell rm -rf "$series" "$empty"
-A shell mkdir -p "$series/Season 2" "$series/Season 10" "$empty"
+A shell rm -rf "'$series'" "'$empty'"
+A shell mkdir -p "'$series/Season 2'" "'$series/Season 10'" "'$empty'"
 for f in "Season 2/E10.mp4" "Season 2/E2.mp4" "Season 10/E1.mp4"; do A push -q "$tmp/clip.mp4" "$series/$f"; done
 
 # pick NAME: Open series or folder…, then in the picker: the phone's storage, aiDevTest, NAME, Use this folder, Allow.
